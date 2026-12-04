@@ -53,6 +53,8 @@ struct __MacApp: App {
                 .environment(model)
         }
         .windowResizability(.contentSize)
+        // Top-centre, where the Finder puts its own copy progress.
+        .defaultPosition(UnitPoint(x: 0.5, y: 0.2))
         .handlesExternalEvents(matching: [])
 
         Window("7-Zip Engine", id: WindowID.engine) {

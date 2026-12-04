@@ -14,46 +14,50 @@ struct JobRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: icon)
-                .font(.title3)
-                .foregroundStyle(tint)
-                .frame(width: 22)
-                .padding(.top, 2)
+            // Combined on its own, without the controls: folding the buttons
+            // into one element left VoiceOver no way to reach Cancel.
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: icon)
+                    .font(.title3)
+                    .foregroundStyle(tint)
+                    .frame(width: 22)
+                    .padding(.top, 2)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(job.title)
-                    .font(.body.weight(.medium))
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-
-                if job.state == .running {
-                    ProgressView(value: job.fractionCompleted)
-                        .progressViewStyle(.linear)
-                        .accessibilityLabel(job.title)
-                }
-
-                Text(job.statusLine)
-                    .font(.caption)
-                    .foregroundStyle(job.state == .failed ? Color.red : .secondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .help(job.skippedDetail ?? "")
-
-                if job.state == .running, !job.currentPath.isEmpty {
-                    Text(job.currentPath)
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(job.title)
+                        .font(.body.weight(.medium))
                         .lineLimit(1)
                         .truncationMode(.middle)
+
+                    if job.state == .running {
+                        ProgressView(value: job.fractionCompleted)
+                            .progressViewStyle(.linear)
+                            .accessibilityLabel(job.title)
+                    }
+
+                    Text(job.statusLine)
+                        .font(.caption)
+                        .foregroundStyle(job.state == .failed ? Color.red : .secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .help(job.skippedDetail ?? "")
+
+                    if job.state == .running, !job.currentPath.isEmpty {
+                        Text(job.currentPath)
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    }
                 }
             }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(job.title), \(job.statusLine)")
 
             Spacer(minLength: 8)
             controls
         }
         .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(job.title), \(job.statusLine)")
     }
 
     @ViewBuilder

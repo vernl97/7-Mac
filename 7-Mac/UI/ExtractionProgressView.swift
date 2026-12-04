@@ -14,50 +14,75 @@ struct ExtractionProgressView: View {
 
     var body: some View {
         @Bindable var model = model
+        let jobs = model.progressJobs
+        let isActive = model.hasActiveProgressJobs
+        let hasProblems = model.hasProgressProblems
 
         VStack(spacing: 0) {
-            if model.progressJobs.count <= 4 {
-                jobList
-            } else {
-                ScrollView {
-                    jobList
-                }
-                .frame(height: 260)
+            // One scroll view at every count, sized to its rows up to a cap:
+            // switching between a plain list and a fixed-height scroll view
+            // shrank the window when a fifth job arrived, and rebuilt the rows.
+            ScrollView {
+                jobList(jobs)
             }
+            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxHeight: 360)
+            .fixedSize(horizontal: false, vertical: true)
 
-            if !model.hasActiveProgressJobs && model.hasProgressProblems {
-                Divider()
-                HStack {
-                    Spacer()
+            if isActive {
+                footer {
+                    Button(jobs.count(where: { !$0.isFinished }) > 1 ? "Cancel All" : "Cancel") {
+                        model.cancelProgressJobs()
+                    }
+                    .keyboardShortcut(.cancelAction)
+                }
+            } else if hasProblems {
+                footer {
                     Button("Done") { dismiss() }
                         .keyboardShortcut(.defaultAction)
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 10)
             }
         }
         .frame(width: 380)
+        .navigationTitle(title(jobs: jobs, isActive: isActive))
         .sheet(item: $model.progressPasswordPrompt) { PasswordSheet(prompt: $0) }
         .onAppear {
             model.setProgressWindowOpen(true)
-            dismissIfFinishedCleanly()
         }
         .onDisappear {
             model.setProgressWindowOpen(false)
         }
-        .onChange(of: model.hasActiveProgressJobs) {
-            dismissIfFinishedCleanly()
+        // Closing the instant the last job succeeds made a quick extraction
+        // a flicker. The pause lets the checkmark register; a job arriving
+        // meanwhile changes the id and cancels it.
+        .task(id: !isActive && !hasProblems) {
+            guard !isActive && !hasProblems else { return }
+            try? await Task.sleep(for: .milliseconds(800))
+            guard !Task.isCancelled else { return }
+            dismiss()
         }
-        .onChange(of: model.progressJobs.isEmpty) {
-            if model.progressJobs.isEmpty {
+        .onChange(of: jobs.isEmpty) {
+            if jobs.isEmpty {
                 dismiss()
             }
         }
     }
 
-    private var jobList: some View {
+    private func footer(@ViewBuilder _ content: () -> some View) -> some View {
         VStack(spacing: 0) {
-            ForEach(Array(model.progressJobs.enumerated()), id: \.element.id) { index, job in
+            Divider()
+            HStack {
+                Spacer()
+                content()
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+        }
+    }
+
+    private func jobList(_ jobs: [Job]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(jobs.enumerated()), id: \.element.id) { index, job in
                 if index > 0 {
                     Divider()
                 }
@@ -68,10 +93,20 @@ struct ExtractionProgressView: View {
         }
     }
 
-    private func dismissIfFinishedCleanly() {
-        if !model.hasActiveProgressJobs && !model.hasProgressProblems {
-            dismiss()
+    /// The static scene title said "Extracting" even over a list of failures.
+    private func title(jobs: [Job], isActive: Bool) -> String {
+        if isActive {
+            guard jobs.count > 1 else { return String(localized: "Extracting") }
+            let current = min(jobs.count(where: \.isFinished) + 1, jobs.count)
+            return String(localized: "Extracting \(current) of \(jobs.count)")
         }
+        if jobs.contains(where: { $0.state == .failed }) {
+            return String(localized: "Extraction Failed")
+        }
+        if jobs.contains(where: \.finishedWithSkips) {
+            return String(localized: "Extraction Finished with Warnings")
+        }
+        return String(localized: "Extracting")
     }
 }
 

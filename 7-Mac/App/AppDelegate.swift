@@ -50,9 +50,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// The Dock icon with no window open: the main window, as ever.
+    /// The Dock icon with no window open: the main window, as ever — unless
+    /// the progress window was closed while its extractions carry on, in
+    /// which case that is what the click is looking for.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        if !hasVisibleWindows { AppModel.shared.show(.main) }
+        if !hasVisibleWindows {
+            AppModel.shared.show(AppModel.shared.hasActiveProgressJobs ? .progress : .main)
+        }
         return false
     }
 

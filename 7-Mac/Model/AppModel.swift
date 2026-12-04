@@ -218,6 +218,12 @@ final class AppModel: JobInteraction {
     }
 
     private func handleQueueIdle() {
+        // Closing the progress window mid-run hides it, it does not cancel.
+        // A failure would otherwise finish unseen, possibly with no window
+        // left at all, so bring the window back to say so.
+        if !isProgressWindowOpen && hasProgressProblems {
+            show(.progress)
+        }
         guard shouldTerminateAfterProgress else { return }
         shouldTerminateAfterProgress = false
         guard !queue.isBusy, !hasActiveProgressJobs, !hasProgressProblems, !hasOtherVisibleWindows else {
@@ -241,7 +247,18 @@ final class AppModel: JobInteraction {
     }
 
     var progressJobs: [Job] {
-        progressJobIDs.compactMap { id in queue.jobs.first { $0.id == id } }
+        let jobsByID = Dictionary(queue.jobs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return progressJobIDs.compactMap { jobsByID[$0] }
+    }
+
+    /// The progress window's "Cancel All": only its own jobs, not whatever
+    /// the main window has queued.
+    func cancelProgressJobs() {
+        let jobs = progressJobs
+        // Waiting ones first: cancelling the running job is asynchronous,
+        // and the queue would otherwise start the next one in the meantime.
+        for job in jobs where job.state == .waiting { job.cancel() }
+        for job in jobs where job.state == .running { job.cancel() }
     }
 
     var hasActiveProgressJobs: Bool {

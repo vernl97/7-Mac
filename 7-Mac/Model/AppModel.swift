@@ -261,6 +261,13 @@ final class AppModel: JobInteraction {
         for job in jobs where job.state == .running { job.cancel() }
     }
 
+    /// A finished row's ⓧ in the progress window: it has been seen, so it
+    /// stops holding the window open (and stops blocking the quit after a
+    /// Finder extraction).
+    func dismissProgressJob(_ job: Job) {
+        progressJobIDs.removeAll { $0 == job.id }
+    }
+
     var hasActiveProgressJobs: Bool {
         progressJobs.contains { !$0.isFinished }
     }

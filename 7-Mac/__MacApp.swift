@@ -53,6 +53,8 @@ struct __MacApp: App {
                 .environment(model)
         }
         .windowResizability(.contentSize)
+        // No title over the rows, as in the Finder's copy window.
+        .windowStyle(.hiddenTitleBar)
         // Top-centre, where the Finder puts its own copy progress.
         .defaultPosition(UnitPoint(x: 0.5, y: 0.2))
         .handlesExternalEvents(matching: [])

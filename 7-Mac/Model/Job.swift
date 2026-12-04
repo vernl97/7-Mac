@@ -70,6 +70,9 @@ final class Job: Identifiable {
     private(set) var bytesPerSecond: Double?
     private(set) var secondsRemaining: TimeInterval?
 
+    /// The folder an extraction writes into, once the queue has settled it —
+    /// the progress window names it the way the Finder names a copy's target.
+    var destinationFolder: URL?
     /// Set when the job ends: the folder written to, or the archive created.
     var resultURL: URL?
     var outcome: ArchiveOutcome?

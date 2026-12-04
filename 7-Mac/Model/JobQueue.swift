@@ -140,6 +140,7 @@ final class JobQueue {
         }
 
         let base = try await destinationFolder(for: archiveURL, job: job)
+        job.destinationFolder = base
         let destination = ArchiveNaming.extractionDestination(entries: archive.entries,
                                                               archive: archiveURL,
                                                               in: base)
@@ -194,6 +195,7 @@ final class JobQueue {
             folder = chosen
             job.note = nil
         }
+        job.destinationFolder = folder
 
         // A selection goes straight into the folder, the way a file dragged
         // out of a window would. The whole archive is a drop by another name,

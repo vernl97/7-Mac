@@ -354,3 +354,80 @@ final class DropStagingTests: XCTestCase {
         XCTAssertTrue(model.stagedArchives.isEmpty)
     }
 }
+
+@MainActor
+final class ExtractionWindowRoutingTests: XCTestCase {
+    private var suiteName: String!
+    private var defaults: UserDefaults!
+    private var model: AppModel!
+
+    override func setUp() {
+        suiteName = "ExtractionWindowRoutingTests-\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suiteName)!
+        model = AppModel(preferences: Preferences(defaults: defaults))
+    }
+
+    override func tearDown() {
+        model?.queue.cancelAll()
+        model = nil
+        if let suiteName {
+            defaults?.removePersistentDomain(forName: suiteName)
+        }
+        defaults = nil
+        suiteName = nil
+    }
+
+    func testOpeningArchiveWithExtractPreferenceRequestsProgressWindowOnly() {
+        model.preferences.openAction = .extract
+        let archive = URL(filePath: "/nowhere/sample.7z")
+
+        model.open([archive])
+
+        XCTAssertTrue(model.hasRequestedWindow)
+        XCTAssertEqual(model.pendingWindows, [.progress])
+        XCTAssertEqual(model.progressJobIDs, model.queue.jobs.map(\.id))
+    }
+
+    func testOpeningNonArchiveRequestsMainWindowAndCompressionDraft() {
+        model.preferences.openAction = .extract
+        let document = URL(filePath: "/nowhere/notes.txt")
+
+        model.open([document])
+
+        XCTAssertEqual(model.pendingWindows, [.main])
+        XCTAssertNotNil(model.compressionDraft)
+        XCTAssertTrue(model.progressJobIDs.isEmpty)
+    }
+
+    func testExtractWhenMainWindowClosedRequestsProgressWindow() {
+        model.setMainWindowOpen(false)
+        let archive = URL(filePath: "/nowhere/sample.zip")
+
+        model.extract([archive])
+
+        XCTAssertEqual(model.pendingWindows, [.progress])
+        XCTAssertEqual(model.progressJobIDs.count, 1)
+    }
+
+    func testExtractStagedInOpenMainWindowDoesNotOpenProgressWindow() {
+        model.setMainWindowOpen(true)
+        let archive = URL(filePath: "/nowhere/sample.7z")
+        model.stageArchives([archive])
+
+        model.extractStaged()
+
+        XCTAssertTrue(model.pendingWindows.isEmpty)
+        XCTAssertTrue(model.progressJobIDs.isEmpty)
+        XCTAssertEqual(model.queue.jobs.count, 1)
+    }
+
+    func testExtractWithExplicitProgressWindowWhenMainWindowOpenRequestsProgressWindow() {
+        model.setMainWindowOpen(true)
+        let archive = URL(filePath: "/nowhere/sample.7z")
+
+        model.extract([archive], inProgressWindow: true)
+
+        XCTAssertEqual(model.pendingWindows, [.progress])
+        XCTAssertEqual(model.progressJobIDs.count, 1)
+    }
+}

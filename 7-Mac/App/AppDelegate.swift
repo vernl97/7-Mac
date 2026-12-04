@@ -108,7 +108,7 @@ final class ServicesProvider: NSObject {
             return
         }
         NSApp.activate()
-        AppModel.shared.extract(urls)
+        AppModel.shared.extract(urls, inProgressWindow: true)
     }
 
     @objc

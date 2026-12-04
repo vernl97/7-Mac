@@ -34,6 +34,7 @@ protocol JobInteraction: AnyObject {
 final class JobQueue {
     private(set) var jobs: [Job] = []
     weak var interaction: (any JobInteraction)?
+    @ObservationIgnored var onEnqueue: (([Job]) -> Void)?
 
     private let preferences: Preferences
     private var pumping = false
@@ -53,6 +54,7 @@ final class JobQueue {
     func enqueue(_ requests: [JobRequest]) -> [Job] {
         let new = requests.map(Job.init)
         jobs.append(contentsOf: new)
+        onEnqueue?(new)
         pumpIfNeeded()
         return new
     }
@@ -415,6 +417,12 @@ final class JobQueue {
         guard let password else { return nil }
         return { password }
     }
+
+    #if DEBUG
+    func seedForPreview(_ jobs: [Job]) {
+        self.jobs = jobs
+    }
+    #endif
 }
 
 /// `SetCompleted` fires far more often than a screen refreshes. Dropping the

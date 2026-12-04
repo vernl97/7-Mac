@@ -22,11 +22,13 @@ final class AppModel: JobInteraction {
     /// during launch — so passing it down from the scene is not an option.
     static let shared = AppModel()
 
-    let preferences = Preferences()
+    let preferences: Preferences
     let queue: JobQueue
 
-    /// Non-nil while a password sheet is up.
-    var passwordPrompt: PasswordPrompt?
+    /// Non-nil while a password sheet is up in the main window.
+    var mainPasswordPrompt: PasswordPrompt?
+    /// Non-nil while a password sheet is up in the extraction progress window.
+    var progressPasswordPrompt: PasswordPrompt?
     /// Non-nil while the compress sheet is up.
     var compressionDraft: CompressionDraft?
     /// Files and folders gathered in the main window's "create archive"
@@ -37,8 +39,9 @@ final class AppModel: JobInteraction {
     private(set) var stagedArchives: [URL] = []
 
     /// A window to open once there is a way to open one.
-    enum WindowRequest {
+    enum WindowRequest: Equatable {
         case main
+        case progress
         case browser(BrowserTarget)
         case checksums(ChecksumTarget)
     }
@@ -47,16 +50,31 @@ final class AppModel: JobInteraction {
     /// arrive from the Finder before any window exists — so the menu bar
     /// installs it, and anything that came in earlier waits here.
     @ObservationIgnored private var openWindow: OpenWindowAction?
-    @ObservationIgnored private var pendingWindows: [WindowRequest] = []
+    @ObservationIgnored private(set) var pendingWindows: [WindowRequest] = []
     /// Whether anything has asked for a window since launch. If a Finder
     /// "Open With" only asked for a browser, the main window stays shut.
     @ObservationIgnored private(set) var hasRequestedWindow = false
+    @ObservationIgnored private(set) var isMainWindowOpen = false
+    @ObservationIgnored private(set) var isProgressWindowOpen = false
+    /// IDs of jobs currently tracked by the small extraction progress window.
+    private(set) var progressJobIDs: [UUID] = []
     /// Non-nil while a test report sheet is up in the main window.
     var shownTestReport: TestReport?
 
-    init() {
+    init(preferences: Preferences? = nil) {
+        let preferences = preferences ?? Preferences()
+        self.preferences = preferences
         queue = JobQueue(preferences: preferences)
         queue.interaction = self
+        queue.onEnqueue = { [weak self] jobs in
+            let browserExtractions = jobs.filter {
+                if case .extractEntries = $0.request { return true }
+                return false
+            }
+            if !browserExtractions.isEmpty {
+                self?.presentInProgressWindow(browserExtractions)
+            }
+        }
     }
 
     // MARK: - Taking work in
@@ -70,7 +88,7 @@ final class AppModel: JobInteraction {
         guard !urls.isEmpty else { return }
 
         if urls.allSatisfy(ArchiveNaming.looksLikeArchive) {
-            extract(urls)
+            extract(urls, inProgressWindow: true)
         } else {
             beginCompression(of: urls)
         }
@@ -93,8 +111,6 @@ final class AppModel: JobInteraction {
            !urls.isEmpty, urls.allSatisfy({ !ArchiveNaming.isDirectory($0) }) {
             browse(urls)
         } else {
-            // The queue and the compress sheet live in the main window.
-            show(.main)
             accept(urls)
         }
     }
@@ -106,8 +122,7 @@ final class AppModel: JobInteraction {
         guard !urls.isEmpty, await reachFolders(around: urls) else { return }
         switch request.action {
         case .extract:
-            show(.main)
-            extract(urls)
+            extract(urls, inProgressWindow: true)
         case .browse:
             browse(urls)
         case .test:
@@ -168,6 +183,46 @@ final class AppModel: JobInteraction {
         Task { @MainActor in self.drainPendingWindows() }
     }
 
+    func setMainWindowOpen(_ open: Bool) {
+        isMainWindowOpen = open
+    }
+
+    #if DEBUG
+    func seedProgressPreview(_ jobs: [Job]) {
+        queue.seedForPreview(jobs)
+        progressJobIDs = jobs.map(\.id)
+    }
+    #endif
+
+    func setProgressWindowOpen(_ open: Bool) {
+        isProgressWindowOpen = open
+        if !open && !hasActiveProgressJobs {
+            progressJobIDs = []
+        }
+    }
+
+    var progressJobs: [Job] {
+        progressJobIDs.compactMap { id in queue.jobs.first { $0.id == id } }
+    }
+
+    var hasActiveProgressJobs: Bool {
+        progressJobs.contains { !$0.isFinished }
+    }
+
+    var hasProgressProblems: Bool {
+        progressJobs.contains { $0.state == .failed || $0.finishedWithSkips }
+    }
+
+    func presentInProgressWindow(_ jobs: [Job]) {
+        guard !jobs.isEmpty else { return }
+        if !isProgressWindowOpen || (!hasActiveProgressJobs && !hasProgressProblems) {
+            progressJobIDs = jobs.map(\.id)
+        } else {
+            progressJobIDs.append(contentsOf: jobs.map(\.id))
+        }
+        show(.progress)
+    }
+
     private func drainPendingWindows() {
         guard let openWindow else { return }
         let requests = pendingWindows
@@ -175,14 +230,19 @@ final class AppModel: JobInteraction {
         for request in requests {
             switch request {
             case .main: openWindow(id: WindowID.main)
+            case .progress: openWindow(id: WindowID.progress)
             case .browser(let target): openWindow(id: WindowID.browser, value: target)
             case .checksums(let target): openWindow(id: WindowID.checksums, value: target)
             }
         }
     }
 
-    func extract(_ urls: [URL]) {
-        queue.enqueue(urls.map { .extract(archive: $0) })
+    func extract(_ urls: [URL], inProgressWindow: Bool? = nil) {
+        guard !urls.isEmpty else { return }
+        let jobs = queue.enqueue(urls.map { .extract(archive: $0) })
+        if inProgressWindow ?? !isMainWindowOpen {
+            presentInProgressWindow(jobs)
+        }
     }
 
     func beginCompression(of urls: [URL]) {
@@ -236,7 +296,7 @@ final class AppModel: JobInteraction {
     }
 
     func extractStaged() {
-        extract(stagedArchives)
+        extract(stagedArchives, inProgressWindow: false)
         stagedArchives = []
     }
 
@@ -341,12 +401,28 @@ final class AppModel: JobInteraction {
     // MARK: - JobInteraction
 
     func askPassword(for archive: URL, incorrect: Bool) async -> PasswordAnswer? {
-        await withCheckedContinuation { continuation in
-            passwordPrompt = PasswordPrompt(archiveName: archive.lastPathComponent,
-                                            incorrect: incorrect,
-                                            offersKeychain: preferences.offersKeychain) { [weak self] answer in
-                self?.passwordPrompt = nil
+        let useProgressWindow = isProgressWindowOpen || (queue.runningJob.map { progressJobIDs.contains($0.id) } ?? false)
+        if useProgressWindow {
+            if !isProgressWindowOpen { show(.progress) }
+        } else if !isMainWindowOpen {
+            show(.main)
+        }
+        if let app = NSApp { app.activate() }
+        return await withCheckedContinuation { continuation in
+            let prompt = PasswordPrompt(archiveName: archive.lastPathComponent,
+                                        incorrect: incorrect,
+                                        offersKeychain: preferences.offersKeychain) { [weak self] answer in
+                if useProgressWindow {
+                    self?.progressPasswordPrompt = nil
+                } else {
+                    self?.mainPasswordPrompt = nil
+                }
                 continuation.resume(returning: answer)
+            }
+            if useProgressWindow {
+                progressPasswordPrompt = prompt
+            } else {
+                mainPasswordPrompt = prompt
             }
         }
     }

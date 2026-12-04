@@ -64,14 +64,20 @@ struct ContentView: View {
                 .disabled(!model.queue.hasFinishedJobs)
             }
         }
-        .sheet(item: $model.passwordPrompt) { PasswordSheet(prompt: $0) }
+        .sheet(item: $model.mainPasswordPrompt) { PasswordSheet(prompt: $0) }
         .sheet(item: $model.compressionDraft) { CompressSheet(draft: $0) }
         .sheet(item: $model.shownTestReport) { report in
             TestReportView(report: report) { model.shownTestReport = nil }
         }
         // The first time the window opens, however the app was launched.
         .sheet(isPresented: $showsWelcome) { WelcomeView() }
-        .onAppear { showsWelcome = !model.preferences.hasShownWelcome }
+        .onAppear {
+            model.setMainWindowOpen(true)
+            showsWelcome = !model.preferences.hasShownWelcome
+        }
+        .onDisappear {
+            model.setMainWindowOpen(false)
+        }
     }
 }
 
@@ -390,3 +396,14 @@ private extension View {
         }
     }
 }
+
+#if DEBUG
+#Preview {
+    let prefs = Preferences(defaults: UserDefaults(suiteName: "Preview-\(UUID().uuidString)")!)
+    prefs.hasShownWelcome = true
+    let model = AppModel(preferences: prefs)
+    return ContentView()
+        .environment(model)
+        .frame(width: 640, height: 480)
+}
+#endif

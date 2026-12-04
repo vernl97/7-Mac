@@ -48,6 +48,13 @@ struct __MacApp: App {
         .windowResizability(.contentSize)
         .handlesExternalEvents(matching: [])
 
+        Window("Extracting", id: WindowID.progress) {
+            ExtractionProgressView()
+                .environment(model)
+        }
+        .windowResizability(.contentSize)
+        .handlesExternalEvents(matching: [])
+
         Window("7-Zip Engine", id: WindowID.engine) {
             EngineInfoView()
         }
@@ -63,6 +70,7 @@ struct __MacApp: App {
 
 enum WindowID {
     static let main = "main"
+    static let progress = "progress"
     static let about = "about"
     static let engine = "engine"
     static let browser = "browser"

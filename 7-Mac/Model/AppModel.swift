@@ -56,6 +56,13 @@ final class AppModel: JobInteraction {
     @ObservationIgnored private(set) var hasRequestedWindow = false
     @ObservationIgnored private(set) var isMainWindowOpen = false
     @ObservationIgnored private(set) var isProgressWindowOpen = false
+    @ObservationIgnored private(set) var shouldTerminateAfterProgress = false
+    @ObservationIgnored var hasOtherOpenWindows: (() -> Bool)?
+    @ObservationIgnored var onRequestTerminate: () -> Void = {
+        Task { @MainActor in
+            if let app = NSApp { app.terminate(nil) }
+        }
+    }
     /// IDs of jobs currently tracked by the small extraction progress window.
     private(set) var progressJobIDs: [UUID] = []
     /// Non-nil while a test report sheet is up in the main window.
@@ -75,6 +82,9 @@ final class AppModel: JobInteraction {
                 self?.presentInProgressWindow(browserExtractions)
             }
         }
+        queue.onIdle = { [weak self] in
+            self?.handleQueueIdle()
+        }
     }
 
     // MARK: - Taking work in
@@ -88,7 +98,7 @@ final class AppModel: JobInteraction {
         guard !urls.isEmpty else { return }
 
         if urls.allSatisfy(ArchiveNaming.looksLikeArchive) {
-            extract(urls, inProgressWindow: true)
+            extract(urls, inProgressWindow: true, terminateWhenDone: true)
         } else {
             beginCompression(of: urls)
         }
@@ -122,7 +132,7 @@ final class AppModel: JobInteraction {
         guard !urls.isEmpty, await reachFolders(around: urls) else { return }
         switch request.action {
         case .extract:
-            extract(urls, inProgressWindow: true)
+            extract(urls, inProgressWindow: true, terminateWhenDone: true)
         case .browse:
             browse(urls)
         case .test:
@@ -165,6 +175,9 @@ final class AppModel: JobInteraction {
 
     func show(_ request: WindowRequest) {
         hasRequestedWindow = true
+        if request != .progress {
+            shouldTerminateAfterProgress = false
+        }
         pendingWindows.append(request)
         drainPendingWindows()
     }
@@ -185,6 +198,32 @@ final class AppModel: JobInteraction {
 
     func setMainWindowOpen(_ open: Bool) {
         isMainWindowOpen = open
+        if open {
+            shouldTerminateAfterProgress = false
+        }
+    }
+
+    var hasOtherVisibleWindows: Bool {
+        if let override = hasOtherOpenWindows { return override() }
+        if isMainWindowOpen { return true }
+        guard let app = NSApp else { return false }
+        return app.windows.contains { window in
+            guard window.isVisible, window.canBecomeMain else { return false }
+            if let id = window.identifier?.rawValue,
+               id == WindowID.progress || id.hasPrefix("\(WindowID.progress)-") {
+                return false
+            }
+            return true
+        }
+    }
+
+    private func handleQueueIdle() {
+        guard shouldTerminateAfterProgress else { return }
+        shouldTerminateAfterProgress = false
+        guard !queue.isBusy, !hasActiveProgressJobs, !hasProgressProblems, !hasOtherVisibleWindows else {
+            return
+        }
+        onRequestTerminate()
     }
 
     #if DEBUG
@@ -237,8 +276,11 @@ final class AppModel: JobInteraction {
         }
     }
 
-    func extract(_ urls: [URL], inProgressWindow: Bool? = nil) {
+    func extract(_ urls: [URL], inProgressWindow: Bool? = nil, terminateWhenDone: Bool = false) {
         guard !urls.isEmpty else { return }
+        if terminateWhenDone && !hasOtherVisibleWindows {
+            shouldTerminateAfterProgress = true
+        }
         let jobs = queue.enqueue(urls.map { .extract(archive: $0) })
         if inProgressWindow ?? !isMainWindowOpen {
             presentInProgressWindow(jobs)

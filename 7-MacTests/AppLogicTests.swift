@@ -357,19 +357,27 @@ final class DropStagingTests: XCTestCase {
 
 @MainActor
 final class ExtractionWindowRoutingTests: XCTestCase {
+    private var fixtures: Fixtures!
     private var suiteName: String!
     private var defaults: UserDefaults!
     private var model: AppModel!
 
-    override func setUp() {
+    override func setUpWithError() throws {
+        fixtures = try Fixtures()
         suiteName = "ExtractionWindowRoutingTests-\(UUID().uuidString)"
         defaults = UserDefaults(suiteName: suiteName)!
-        model = AppModel(preferences: Preferences(defaults: defaults))
+        let preferences = Preferences(defaults: defaults)
+        preferences.revealWhenDone = false
+        model = AppModel(preferences: preferences)
+        model.hasOtherOpenWindows = { false }
+        model.onRequestTerminate = {}
     }
 
     override func tearDown() {
         model?.queue.cancelAll()
         model = nil
+        fixtures?.destroy()
+        fixtures = nil
         if let suiteName {
             defaults?.removePersistentDomain(forName: suiteName)
         }
@@ -429,5 +437,61 @@ final class ExtractionWindowRoutingTests: XCTestCase {
 
         XCTAssertEqual(model.pendingWindows, [.progress])
         XCTAssertEqual(model.progressJobIDs.count, 1)
+    }
+
+    func testOpeningArchiveToExtractRequestsTerminationAfterCleanExtraction() async throws {
+        let archive = fixtures.path("sample.7z")
+        try await Archive.create(at: archive, from: [fixtures.tree])
+        model.preferences.openAction = .extract
+        var terminateCount = 0
+        model.onRequestTerminate = { terminateCount += 1 }
+
+        model.open([archive])
+        while model.queue.isBusy {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        XCTAssertEqual(model.queue.jobs.first?.state, .finished)
+        XCTAssertEqual(terminateCount, 1)
+    }
+
+    func testOpeningArchiveToExtractDoesNotTerminateWhenOtherWindowsAreOpen() async throws {
+        let archive = fixtures.path("sample.7z")
+        try await Archive.create(at: archive, from: [fixtures.tree])
+        model.preferences.openAction = .extract
+        model.hasOtherOpenWindows = { true }
+        var terminateCount = 0
+        model.onRequestTerminate = { terminateCount += 1 }
+
+        model.open([archive])
+        while model.queue.isBusy {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        XCTAssertEqual(model.queue.jobs.first?.state, .finished)
+        XCTAssertEqual(terminateCount, 0)
+    }
+
+    func testOpeningArchiveToExtractDoesNotTerminateOnFailure() async throws {
+        model.preferences.openAction = .extract
+        var terminateCount = 0
+        model.onRequestTerminate = { terminateCount += 1 }
+
+        model.open([fixtures.path("missing.7z")])
+        while model.queue.isBusy {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        XCTAssertEqual(model.queue.jobs.first?.state, .failed)
+        XCTAssertEqual(terminateCount, 0)
+    }
+
+    func testOpeningMainWindowCancelsAutoTermination() {
+        model.preferences.openAction = .extract
+        model.open([URL(filePath: "/nowhere/sample.7z")])
+        XCTAssertTrue(model.shouldTerminateAfterProgress)
+
+        model.show(.main)
+        XCTAssertFalse(model.shouldTerminateAfterProgress)
     }
 }

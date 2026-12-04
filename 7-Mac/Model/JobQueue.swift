@@ -35,6 +35,7 @@ final class JobQueue {
     private(set) var jobs: [Job] = []
     weak var interaction: (any JobInteraction)?
     @ObservationIgnored var onEnqueue: (([Job]) -> Void)?
+    @ObservationIgnored var onIdle: (() -> Void)?
 
     private let preferences: Preferences
     private var pumping = false
@@ -71,9 +72,12 @@ final class JobQueue {
         guard !pumping else { return }
         pumping = true
         Task { @MainActor in
-            defer { pumping = false }
             while let next = jobs.first(where: { $0.state == .waiting }) {
                 await run(next)
+            }
+            pumping = false
+            if !isBusy {
+                onIdle?()
             }
         }
     }

@@ -29,7 +29,7 @@ VERSION=${1:?usage: Scripts/release.sh <version> [--publish]}
 PUBLISH=${2:-}
 VERSION=${VERSION#v}
 TAG="v$VERSION"
-REPO=Michediana/7-Mac
+REPO=vernl97/7-Mac
 TEAM_ID=ALUYQV47T2
 
 REPO_ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)

@@ -335,7 +335,7 @@
 	     Scripts/release.sh writes: one item, signed with the EdDSA key whose
 	     public half is below. -->
 	<key>SUFeedURL</key>
-	<string>https://github.com/Michediana/7-Mac/releases/latest/download/appcast.xml</string>
+	<string>https://github.com/vernl97/7-Mac/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>$(SPARKLE_PUBLIC_ED_KEY)</string>
 	<!-- The app is sandboxed: Sparkle installs through its own XPC service,

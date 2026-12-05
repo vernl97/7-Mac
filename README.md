@@ -64,9 +64,9 @@ You don't need Homebrew, a separate binary or a terminal.
 
 ## Install
 
-Signed and notarized builds will be published on the
-[Releases](https://github.com/Michediana/7-Mac/releases) page. Until then, build the app
-from source as shown below.
+Download the signed and notarized `7-Mac-<version>.zip` from the
+[Releases](https://github.com/vernl97/7-Mac/releases) page, unzip it and move 7-Mac to
+Applications. Or build the app from source as shown below.
 
 To show the Finder menu, enable it once in **System Settings → General → Login Items &
 Extensions → Finder**. Go to 7-Mac **Settings → General** to see whether it's enabled.
@@ -77,7 +77,7 @@ You need Xcode 26 or later. The 7-Zip source is vendored as a pinned release tar
 in `Vendor/7zip/`, and its checksum is verified when you build.
 
 ```sh
-git clone https://github.com/Michediana/7-Mac.git
+git clone https://github.com/vernl97/7-Mac.git
 cd 7-Mac
 open 7-Mac.xcodeproj        # build and run the "7-Mac" scheme
 ```

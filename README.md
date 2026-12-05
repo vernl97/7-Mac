@@ -48,6 +48,7 @@ You don't need Homebrew, a separate binary or a terminal.
 - Previews files inside the archive with Quick Look (press space)
 
 **Create and edit**
+- Compresses through the standard macOS save panel, with format, profile and password options alongside
 - Creates 7z, zip, tar, wim, gzip, bzip2 and xz archives
 - Saves compression profiles for format, level, dictionary, method, solid block and threads, with a memory estimate
 - Splits archives into multiple volumes and encrypts 7z headers
@@ -105,6 +106,10 @@ git tag v1.1 && git push origin v1.1
 To build the same release locally, run `Scripts/release.sh 1.1` (add `--publish` to
 create the GitHub release too). The build number is the commit count on `HEAD`. Builds
 from source carry no Sparkle key, so they never offer updates.
+
+A weekly [workflow](.github/workflows/update-7zip-engine.yml) runs
+`Scripts/bump-7zip-engine.sh`, which looks for a newer upstream 7-Zip release and updates
+the vendored tarball, its pinned checksum and the version references.
 
 ## How it's built
 

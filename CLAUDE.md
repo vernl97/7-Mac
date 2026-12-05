@@ -23,6 +23,9 @@ xcodebuild -project 7-Mac.xcodeproj -scheme 7-Mac test -only-testing:7-MacTests/
 # @rpath install_name, signing, licence files, entitlements and engine format count
 Scripts/smoke-test.sh Release   # or Debug
 
+# Check ip7z/7zip for a newer upstream engine and update tarball, SHA-256 pin and version refs
+Scripts/bump-7zip-engine.sh [--dry-run]   # also run weekly by .github/workflows/update-7zip-engine.yml
+
 # Local release (archive, Developer ID sign, notarize, appcast); --publish creates the GitHub release
 Scripts/release.sh 1.1 [--publish]
 ```
@@ -60,9 +63,10 @@ There is no linter configured.
 - `7-Mac/__MacApp.swift`: scenes — main `Window`, per-archive browser `WindowGroup`, checksums, about, extraction progress. All use `.handlesExternalEvents(matching: [])`; file opens are routed by `App/AppDelegate.swift`, which also disables window restoration.
 - `Model/AppModel.swift`: `AppModel.shared` singleton (needed by the delegate before any window exists); owns `Preferences` and `JobQueue`, and implements `JobInteraction` (password prompts, folder-grant panels).
 - `Model/JobQueue.swift` + `Job.swift`: jobs run strictly one at a time by design.
+- `UI/`: SwiftUI views in a Finder-style single-list main window (`ContentView`, `BrowserView` + `BrowserInspectorView`, `ColumnHeaderStyle`). Extraction runs in its own small progress window (`ExtractionProgressView`) styled after the Finder's copy window; Finder-initiated extractions quit the app when done. `CompressPanel.swift` compresses through the real system save panel (shown as a sheet by `CompressPanelPresenter`) with format/profile/password in its accessory view and the advanced options sliding out — don't rebuild it as a hand-made sheet (it can't open the panel's folder browser).
 - `Model/ArchiveBrowser.swift`, `ArchiveTree.swift`, `ArchiveEditor.swift`: browsing (incl. nested archives like `.tar.gz` as one tree) and in-place edits with undo/redo.
 - `Model/FolderAccess.swift`: sandbox write access via app-scoped security-scoped bookmarks, one panel per folder; `~/Downloads` has its own entitlement. Entitlements are deliberately minimal and checked by the smoke test — don't add new ones casually.
-- `Model/PasswordStore.swift`: optional Keychain storage, keyed by archive path (intentional).
+- `Model/PasswordStore.swift`: optional Keychain storage, keyed by archive path (intentional). The password prompt (`UI/PasswordSheet.swift`) offers "remember" only when the `Preferences` toggle allows it.
 - `App/Updater.swift`: Sparkle; source builds have no Sparkle public key and never offer updates.
 
 ### Extensions
@@ -75,4 +79,5 @@ There is no linter configured.
 - Project-wide `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` with approachable concurrency: engine-facing / background types must be marked `nonisolated` explicitly.
 - Localization uses String Catalogs (`*.xcstrings`, with generated symbols) for 8 languages: en, it, de, fr, es, nl, pl, pt. New user-facing strings need entries in the relevant catalog.
 - Test fixtures are generated at runtime (`7-MacTests/Fixtures.swift`), not committed archives, so both reader and writer are exercised.
+- Every UI element should fit into macOS as closely as possible and resemble stock Apple apps (Finder, System Settings, Mail): prefer native controls, system panels and standard layouts over custom chrome, and match current macOS conventions (the `macos-golden-gate-design` skill in `.claude/skills/` covers them).
 - Comments explain *why* (often a past failure); preserve that style.

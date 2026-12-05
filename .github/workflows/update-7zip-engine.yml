@@ -1,0 +1,138 @@
+name: Update 7-Zip Engine
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: update-7zip-engine
+  cancel-in-progress: false
+
+jobs:
+  update-engine:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for upstream 7-Zip release
+        id: bump
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: Scripts/bump-7zip-engine.sh
+
+      - name: Build SevenZipKit (universal Release)
+        if: steps.bump.outputs.updated == 'true'
+        run: |
+          xcodebuild -project 7-Mac.xcodeproj \
+            -target SevenZipKit \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Verify SevenZipKit.framework
+        if: steps.bump.outputs.updated == 'true'
+        env:
+          NEW_VERSION: ${{ steps.bump.outputs.new_version }}
+        run: |
+          set -eu
+          PRODUCTS="$RUNNER_TEMP/dd/Build/Products/Release"
+          FW="$PRODUCTS/SevenZipKit.framework"
+          BINARY="$FW/Versions/A/SevenZipKit"
+          RESOURCES="$FW/Versions/A/Resources"
+
+          archs=$(lipo -archs "$BINARY")
+          echo "Architectures: $archs"
+          [ "$archs" = "x86_64 arm64" ]
+
+          install_name=$(otool -D "$BINARY" | tail -1)
+          echo "Install name: $install_name"
+          [ "$install_name" = "@rpath/SevenZipKit.framework/Versions/A/SevenZipKit" ]
+
+          license_count=$(find "$RESOURCES" -name '7-Zip-*' | wc -l | tr -d ' ')
+          echo "Licence files: $license_count"
+          [ "$license_count" = "3" ]
+
+          cat > "$RUNNER_TEMP/probe.m" <<'PROBE'
+          #import <SevenZipKit/SevenZipKit.h>
+          #import <stdio.h>
+          int main(void) {
+              @autoreleasepool {
+                  NSMutableArray *writable = [NSMutableArray array];
+                  for (SZKFormat *f in SZKEngine.writableFormats) [writable addObject:f.name];
+                  [writable sortUsingSelector:@selector(compare:)];
+                  printf("%s\n", SZKEngine.upstreamVersion.UTF8String);
+                  printf("%lu\n", (unsigned long)SZKEngine.formats.count);
+                  printf("%s\n", [writable componentsJoinedByString:@" "].UTF8String);
+              }
+              return 0;
+          }
+          PROBE
+
+          clang -fobjc-arc -o "$RUNNER_TEMP/probe" "$RUNNER_TEMP/probe.m" \
+            -F "$PRODUCTS" -framework SevenZipKit -framework Foundation \
+            -Wl,-rpath,"$PRODUCTS"
+          "$RUNNER_TEMP/probe" > "$RUNNER_TEMP/probe.out"
+          cat "$RUNNER_TEMP/probe.out"
+
+          reported_version=$(sed -n 1p "$RUNNER_TEMP/probe.out")
+          format_count=$(sed -n 2p "$RUNNER_TEMP/probe.out")
+          writable_formats=$(sed -n 3p "$RUNNER_TEMP/probe.out")
+
+          [ "$reported_version" = "$NEW_VERSION" ]
+          [ "$format_count" -ge 60 ]
+          [ "$writable_formats" = "7z bzip2 gzip tar wim xz zip" ]
+
+      - name: Create or update pull request
+        if: steps.bump.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OLD_VERSION: ${{ steps.bump.outputs.old_version }}
+          NEW_VERSION: ${{ steps.bump.outputs.new_version }}
+          NEW_TARBALL: ${{ steps.bump.outputs.new_tarball }}
+          NEW_SHA256: ${{ steps.bump.outputs.new_sha256 }}
+          RELEASE_URL: ${{ steps.bump.outputs.release_url }}
+        run: |
+          set -eu
+          BRANCH="chore/bump-7zip-$NEW_VERSION"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -b "$BRANCH"
+          git add -A
+          git commit -m "Bump 7-Zip engine to $NEW_VERSION"
+
+          git fetch origin "$BRANCH" 2>/dev/null || true
+          git push --force-with-lease origin "$BRANCH"
+
+          EXISTING_PR=$(gh pr list -R "${{ github.repository }}" --head "$BRANCH" --state open --json number -q '.[0].number')
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Pull request #$EXISTING_PR already open for $BRANCH"
+            exit 0
+          fi
+
+          gh pr create -R "${{ github.repository }}" \
+            --base "${{ github.event.repository.default_branch }}" \
+            --head "$BRANCH" \
+            --title "Bump 7-Zip engine to $NEW_VERSION" \
+            --body "$(cat <<EOF
+          Updates the vendored 7-Zip engine from **$OLD_VERSION** to **$NEW_VERSION**.
+
+          - **Upstream release:** $RELEASE_URL
+          - **Tarball:** \`Vendor/7zip/$NEW_TARBALL\`
+          - **SHA-256:** \`$NEW_SHA256\`
+
+          ### Verification
+          - Built \`SevenZipKit.framework\` (\`Release\`, \`generic/platform=macOS\`)
+          - Confirmed universal slices (\`x86_64 arm64\`) and \`@rpath\` install name
+          - Confirmed 3 upstream licence files bundled in \`Resources\`
+          - Linked and executed Objective-C probe verifying \`upstreamVersion == $NEW_VERSION\`, \`formats.count >= 60\`, and the 7 writable formats
+          EOF
+          )"

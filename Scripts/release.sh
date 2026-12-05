@@ -30,7 +30,7 @@ PUBLISH=${2:-}
 VERSION=${VERSION#v}
 TAG="v$VERSION"
 REPO=vernl97/7-Mac
-TEAM_ID=ALUYQV47T2
+TEAM_ID=92TA78M2U2
 
 REPO_ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
 OUT="$REPO_ROOT/build/release/$VERSION"

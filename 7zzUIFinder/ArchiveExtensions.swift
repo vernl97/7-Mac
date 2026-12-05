@@ -16,6 +16,7 @@ nonisolated enum ArchiveExtensions {
         "lzma", "lz", "lzh", "lha", "arj", "z", "taz",
         "cab", "cpio", "deb", "rpm", "xar", "wim", "swm", "esd",
         "iso", "udf", "squashfs", "sfs", "chm", "msi",
+        "ar", "cramfs", "xip", "cpgz",
         "001",
     ]
 

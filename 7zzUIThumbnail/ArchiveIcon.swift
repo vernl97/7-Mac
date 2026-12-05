@@ -237,6 +237,10 @@ private struct Kind {
         "squashfs": ("SQFS", Palette.steel),
         "sfs":      ("SFS",  Palette.steel),
         "chm":      ("CHM",  Palette.gold),
+        "ar":       ("AR",   Palette.slate),
+        "cramfs":   ("CRAMFS", Palette.steel),
+        "xip":      ("XIP",  Palette.slate),
+        "cpgz":     ("CPGZ", Palette.orange),
     ]
 }
 

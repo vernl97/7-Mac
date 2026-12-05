@@ -131,6 +131,7 @@ final class FinderMenu: FIFinderSync {
         NSWorkspace.shared.open([request], withApplicationAt: appURL,
                                 configuration: configuration) { [log] _, error in
             if let error {
+                FinderHandoff.discard(request)
                 log.error("could not open 7zzUI: \(error.localizedDescription, privacy: .public)")
             }
         }

@@ -34,6 +34,12 @@ struct ArchiveListing {
     /// nobody and costs the Finder a noticeable pause.
     static let maximumRows = 500
 
+    /// How many entries are ever sorted. Sorting with `localizedStandardCompare`
+    /// is the costly step, and a tar with millions of members would otherwise
+    /// have the Quick Look process killed for time or memory before it showed
+    /// a single row. Past this, rows come in archive order.
+    static let maximumSorted = 20_000
+
     func html() -> String {
         let name = escape(url.lastPathComponent)
         let archive: SZKArchive
@@ -47,7 +53,12 @@ struct ArchiveListing {
         }
 
         let files = archive.entries.filter { !$0.isDirectory }
-        let total = files.reduce(UInt64(0)) { $0 + ($1.uncompressedSize?.uint64Value ?? 0) }
+        // Wrapping `+` would trap on a malformed archive that claims sizes
+        // summing past UInt64; saturate instead.
+        let total = files.reduce(UInt64(0)) {
+            let (sum, overflow) = $0.addingReportingOverflow($1.uncompressedSize?.uint64Value ?? 0)
+            return overflow ? UInt64.max : sum
+        }
         let count = files.count == 1 ? String(localized: "1 file")
                                      : String(localized: "\(files.count) files")
         var summary = "\(escape(archive.formatName)) · \(count) · \(bytes(total))"
@@ -58,7 +69,8 @@ struct ArchiveListing {
             summary += " · " + String(localized: "encrypted")
         }
 
-        let sorted = archive.entries.sorted {
+        let entries = archive.entries
+        let sorted = entries.prefix(Self.maximumSorted).sorted {
             $0.path.localizedStandardCompare($1.path) == .orderedAscending
         }
         var rows = ""
@@ -76,8 +88,8 @@ struct ArchiveListing {
 
                 """
         }
-        if sorted.count > Self.maximumRows {
-            let more = String(localized: "and \(sorted.count - Self.maximumRows) more")
+        if entries.count > Self.maximumRows {
+            let more = String(localized: "and \(entries.count - Self.maximumRows) more")
             rows += "<tr><td colspan=\"3\" class=\"more\">\(escape(more))</td></tr>"
         }
         return page(title: name, summary: summary, rows: rows)

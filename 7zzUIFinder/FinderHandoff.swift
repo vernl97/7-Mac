@@ -158,10 +158,35 @@ nonisolated struct FinderHandoff: Codable, Sendable {
     static func post(_ action: FinderAction, for urls: [URL], now: Date = .now) throws -> URL {
         guard let directory else { throw CocoaError(.fileNoSuchFile) }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        // Notes are only deleted when the app reads them, so one whose open
+        // failed, or whose app quit first, would otherwise stay for good.
+        pruneExpired(now: now)
         let handoff = FinderHandoff(action: action, urls: urls, now: now)
         try JSONEncoder().encode(handoff)
             .write(to: directory.appending(component: "\(handoff.id.uuidString).json"), options: .atomic)
         return handoff.url
+    }
+
+    /// Removes notes past their lifetime. A little slack beyond it, so a note
+    /// the app is just about to read is never taken from under it.
+    static func pruneExpired(now: Date = .now) {
+        guard let directory,
+              let files = try? FileManager.default.contentsOfDirectory(
+                  at: directory, includingPropertiesForKeys: [.contentModificationDateKey])
+        else { return }
+        for file in files where file.pathExtension == "json" {
+            let modified = (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?
+                .contentModificationDate
+            if let modified, now.timeIntervalSince(modified) > lifetime * 2 {
+                try? FileManager.default.removeItem(at: file)
+            }
+        }
+    }
+
+    /// Withdraws a note whose app never got to read it.
+    static func discard(_ url: URL) {
+        guard let id = UUID(uuidString: url.lastPathComponent), let directory else { return }
+        try? FileManager.default.removeItem(at: directory.appending(component: "\(id.uuidString).json"))
     }
 
     /// The note a `sevenzzui://finder/<id>` URL names, consumed. `nil` for any

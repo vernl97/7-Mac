@@ -12,24 +12,33 @@
 			<true/>
 			<key>QLSupportedContentTypes</key>
 			<array>
+				<string>com.apple.bom-compressed-cpio</string>
+				<string>com.apple.xar-archive</string>
+				<string>com.apple.xip-archive</string>
 				<string>com.arj.arj-archive</string>
 				<string>com.facebook.tar-zstd-archive</string>
 				<string>com.facebook.zstd-archive</string>
+				<string>com.lahloh.7zzUI.chm</string>
 				<string>com.microsoft.cab-archive</string>
+				<string>com.microsoft.msi-installer</string>
 				<string>com.microsoft.wim-archive</string>
 				<string>com.rarlab.rar-archive</string>
 				<string>com.redhat.rpm-archive</string>
 				<string>com.unix.compress-archive</string>
+				<string>com.winzip.zipx-archive</string>
 				<string>org.7-zip.7-zip-archive</string>
 				<string>org.7-zip.lzma-archive</string>
 				<string>org.debian.deb-archive</string>
+				<string>org.gnu.ar-archive</string>
 				<string>org.gnu.gnu-zip-archive</string>
 				<string>org.gnu.gnu-zip-tar-archive</string>
+				<string>org.kernel.cramfs-image</string>
 				<string>org.squashfs.squashfs-image</string>
 				<string>org.tukaani.tar-xz-archive</string>
 				<string>org.tukaani.xz-archive</string>
 				<string>public.bzip2-archive</string>
 				<string>public.cpio-archive</string>
+				<string>public.iso-image</string>
 				<string>public.lzh-archive</string>
 				<string>public.tar-archive</string>
 				<string>public.tar-bzip2-archive</string>

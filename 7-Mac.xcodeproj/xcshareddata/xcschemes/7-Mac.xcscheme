@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "F502B1B830612D0F008EBD0E"
-               BuildableName = "7-Mac.app"
+               BuildableName = "7zzUI.app"
                BlueprintName = "7-Mac"
                ReferencedContainer = "container:7-Mac.xcodeproj">
             </BuildableReference>
@@ -71,7 +71,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "F502B1B830612D0F008EBD0E"
-            BuildableName = "7-Mac.app"
+            BuildableName = "7zzUI.app"
             BlueprintName = "7-Mac"
             ReferencedContainer = "container:7-Mac.xcodeproj">
          </BuildableReference>
@@ -88,7 +88,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "F502B1B830612D0F008EBD0E"
-            BuildableName = "7-Mac.app"
+            BuildableName = "7zzUI.app"
             BlueprintName = "7-Mac"
             ReferencedContainer = "container:7-Mac.xcodeproj">
          </BuildableReference>

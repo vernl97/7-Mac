@@ -8,7 +8,7 @@
 	     its items was chosen. See FinderHandoff. -->
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>$(TeamIdentifierPrefix)com.michediana.Seven-Mac</string>
+		<string>$(TeamIdentifierPrefix)com.lahloh.7zzUI</string>
 	</array>
 	<!-- Remember a destination folder the user has allowed, so "extract next
 	     to the archive" costs one panel rather than one per job. -->

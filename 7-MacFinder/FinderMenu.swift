@@ -14,11 +14,11 @@ import FinderSync
 import OSLog
 
 final class FinderMenu: FIFinderSync {
-    /// The bundle that carries this extension: `7-Mac.app/Contents/PlugIns/…`.
+    /// The bundle that carries this extension: `7zzUI.app/Contents/PlugIns/…`.
     private let appURL = Bundle.main.bundleURL
         .deletingLastPathComponent()   // PlugIns
         .deletingLastPathComponent()   // Contents
-        .deletingLastPathComponent()   // 7-Mac.app
+        .deletingLastPathComponent()   // 7zzUI.app
 
     override init() {
         super.init()
@@ -49,7 +49,7 @@ final class FinderMenu: FIFinderSync {
         else { return nil }
         FinderMenuHeartbeat.beat()
 
-        let submenu = NSMenu(title: "7-Mac")
+        let submenu = NSMenu(title: "7zzUI")
         if items.allSatisfy(Self.looksLikeArchive) {
             submenu.addItem(item(String(localized: "Extract"), #selector(extract)))
             submenu.addItem(item(String(localized: "Open Without Extracting"), #selector(browse)))
@@ -59,7 +59,7 @@ final class FinderMenu: FIFinderSync {
         submenu.addItem(item(String(localized: "Compress…"), #selector(compress)))
         submenu.addItem(item(String(localized: "Checksums…"), #selector(checksums)))
 
-        let root = NSMenuItem(title: "7-Mac", action: nil, keyEquivalent: "")
+        let root = NSMenuItem(title: "7zzUI", action: nil, keyEquivalent: "")
         root.image = symbolImage("archivebox")
         root.submenu = submenu
         let menu = NSMenu(title: "")
@@ -92,7 +92,7 @@ final class FinderMenu: FIFinderSync {
 
     // MARK: - Handing over
 
-    private let log = Logger(subsystem: "eu.dgnet.7-Mac", category: "finder")
+    private let log = Logger(subsystem: "com.lahloh.7zzUI", category: "finder")
 
     private func send(_ action: FinderAction) {
         guard let items = FIFinderSyncController.default().selectedItemURLs(), !items.isEmpty
@@ -111,7 +111,7 @@ final class FinderMenu: FIFinderSync {
         NSWorkspace.shared.open([request], withApplicationAt: appURL,
                                 configuration: configuration) { [log] _, error in
             if let error {
-                log.error("could not open 7-Mac: \(error.localizedDescription, privacy: .public)")
+                log.error("could not open 7zzUI: \(error.localizedDescription, privacy: .public)")
             }
         }
     }

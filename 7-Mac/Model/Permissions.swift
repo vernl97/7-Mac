@@ -40,7 +40,7 @@ enum PermissionReport {
         var checks = [
             PermissionCheck(
                 id: "finder.enabled",
-                title: String(localized: "7-Mac menu in the Finder"),
+                title: String(localized: "7zzUI menu in the Finder"),
                 detail: enabled
                     ? String(localized: "Turned on in System Settings.")
                     : String(localized: "Turned off. Turn it on in System Settings, under Login Items & Extensions."),
@@ -66,7 +66,7 @@ enum PermissionReport {
             title: String(localized: "Shared with the Finder menu"),
             detail: shared
                 ? String(localized: "The menu can hand its requests to the app.")
-                : String(localized: "The container the menu and the app share cannot be written. The menu will do nothing; reinstalling 7-Mac should fix it."),
+                : String(localized: "The container the menu and the app share cannot be written. The menu will do nothing; reinstalling 7zzUI should fix it."),
             status: shared ? .ok : .problem))
         return checks
     }
@@ -96,8 +96,8 @@ enum PermissionReport {
             id: "folder.downloads",
             title: String(localized: "Downloads"),
             detail: downloadsOK
-                ? String(localized: "Always allowed: 7-Mac never asks for it.")
-                : String(localized: "Not writable, although 7-Mac is entitled to it."),
+                ? String(localized: "Always allowed: 7zzUI never asks for it.")
+                : String(localized: "Not writable, although 7zzUI is entitled to it."),
             status: downloadsOK ? .ok : .problem))
 
         let granted = FolderAccess.shared.grantedFolders
@@ -116,7 +116,7 @@ enum PermissionReport {
             checks.append(PermissionCheck(
                 id: "folder.none",
                 title: String(localized: "No other folders yet"),
-                detail: String(localized: "7-Mac asks the first time it needs a folder, and remembers it. Allowing your home folder covers everything in it."),
+                detail: String(localized: "7zzUI asks the first time it needs a folder, and remembers it. Allowing your home folder covers everything in it."),
                 status: .ok))
         }
         return checks

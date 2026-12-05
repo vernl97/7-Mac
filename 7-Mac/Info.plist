@@ -8,7 +8,7 @@
 			<!-- The first piece of a split archive: `site.tgz.aa` from `split`,
 			     `site.7z.001` from 7-Zip. Alternate, not Owner: the extension
 			     alone does not make a file an archive, but "Open With" must
-			     offer 7-Mac. The engine finds the other pieces itself.
+			     offer 7zzUI. The engine finds the other pieces itself.
 			     The system already names both extensions — `.aa` as an
 			     Audible audiobook, `.001` after BetterZip when it is
 			     installed — and a declared type beats an imported one, so
@@ -21,7 +21,7 @@
 			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>com.michediana.Seven-Mac.split-volume</string>
+				<string>com.lahloh.7zzUI.split-volume</string>
 				<string>com.audible.aa-audiobook</string>
 				<string>com.macitbetter.segmented-archive</string>
 			</array>
@@ -287,12 +287,12 @@
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Extract with 7-Mac</string>
+				<string>Extract with 7zzUI</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>extractArchives</string>
 			<key>NSPortName</key>
-			<string>7-Mac</string>
+			<string>7zzUI</string>
 			<key>NSSendFileTypes</key>
 			<array>
 				<string>public.data</string>
@@ -302,12 +302,12 @@
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Compress with 7-Mac</string>
+				<string>Compress with 7zzUI</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>compressItems</string>
 			<key>NSPortName</key>
-			<string>7-Mac</string>
+			<string>7zzUI</string>
 			<key>NSSendFileTypes</key>
 			<array>
 				<string>public.item</string>
@@ -320,7 +320,7 @@
 			<!-- Only the Finder menu uses it: sevenmac://finder/<id> names a
 			     request it left in the app group. An unknown id does nothing. -->
 			<key>CFBundleURLName</key>
-			<string>com.michediana.Seven-Mac.finder-request</string>
+			<string>com.lahloh.7zzUI.finder-request</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>sevenmac</string>
@@ -330,7 +330,7 @@
 	<key>LSUIElement</key>
 	<false/>
 	<key>SevenMacAppGroup</key>
-	<string>$(DEVELOPMENT_TEAM).com.michediana.Seven-Mac</string>
+	<string>$(DEVELOPMENT_TEAM).com.lahloh.7zzUI</string>
 	<!-- Sparkle. The feed is an asset of the latest GitHub release, which
 	     Scripts/release.sh writes: one item, signed with the EdDSA key whose
 	     public half is below. -->
@@ -355,7 +355,7 @@
 			<key>UTTypeDescription</key>
 			<string>Split archive</string>
 			<key>UTTypeIdentifier</key>
-			<string>com.michediana.Seven-Mac.split-volume</string>
+			<string>com.lahloh.7zzUI.split-volume</string>
 			<key>UTTypeTagSpecification</key>
 			<dict>
 				<key>public.filename-extension</key>

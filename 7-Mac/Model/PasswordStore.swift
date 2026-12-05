@@ -16,7 +16,7 @@ import Security
 
 nonisolated enum PasswordStore {
     private static let service = "7-Mac archive password"
-    private static let log = Logger(subsystem: "eu.dgnet.7-Mac", category: "keychain")
+    private static let log = Logger(subsystem: "com.lahloh.7zzUI", category: "keychain")
 
     /// Keyed by path, so moving or renaming an archive loses the saved
     /// password. That is the honest trade: an inode would survive the move and
@@ -57,7 +57,7 @@ nonisolated enum PasswordStore {
         if status == errSecItemNotFound {
             var item = identity
             item[kSecValueData as String] = data
-            item[kSecAttrLabel as String] = "7-Mac — \(archive.lastPathComponent)"
+            item[kSecAttrLabel as String] = "7zzUI — \(archive.lastPathComponent)"
             item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlocked
             status = SecItemAdd(item as CFDictionary, nil)
         }

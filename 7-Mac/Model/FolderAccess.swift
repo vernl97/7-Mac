@@ -21,7 +21,7 @@ final class FolderAccess {
     static let shared = FolderAccess()
 
     private let defaultsKey = "GrantedFolderBookmarks"
-    private let log = Logger(subsystem: "eu.dgnet.7-Mac", category: "sandbox")
+    private let log = Logger(subsystem: "com.lahloh.7zzUI", category: "sandbox")
 
     /// path → bookmark, as persisted.
     private var bookmarks: [String: Data]

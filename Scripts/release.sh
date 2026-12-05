@@ -6,7 +6,7 @@
 #
 #     Scripts/release.sh <version> [--publish]
 #
-#     Scripts/release.sh 1.1             # build/release/1.1/{7-Mac-1.1.zip,appcast.xml}
+#     Scripts/release.sh 1.1             # build/release/1.1/{7zzUI-1.1.zip,appcast.xml}
 #     Scripts/release.sh 1.1 --publish   # ...and create the GitHub release v1.1
 #
 # The build number is the commit count on HEAD, so it only ever grows and the
@@ -100,7 +100,7 @@ xcodebuild -exportArchive -archivePath "$OUT/7-Mac.xcarchive" \
            -exportOptionsPlist "$OUT/ExportOptions.plist" \
            -exportPath "$OUT/export" \
            -allowProvisioningUpdates $AUTH >>"$LOG" 2>&1 || fail
-APP="$OUT/export/7-Mac.app"
+APP="$OUT/export/7zzUI.app"
 
 step "notarizing"
 ditto -c -k --keepParent "$APP" "$OUT/notarize.zip"
@@ -115,7 +115,7 @@ xcrun stapler staple "$APP" >>"$LOG" 2>&1 || fail
 spctl --assess --type execute "$APP" || { printf 'Gatekeeper rejects the app\n' >&2; exit 1; }
 
 step "packaging"
-ZIP="7-Mac-$VERSION.zip"
+ZIP="7zzUI-$VERSION.zip"
 mkdir "$OUT/appcast"
 ditto -c -k --sequesterRsrc --keepParent "$APP" "$OUT/appcast/$ZIP"
 

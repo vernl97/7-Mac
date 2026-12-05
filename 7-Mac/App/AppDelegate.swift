@@ -108,7 +108,7 @@ final class ServicesProvider: NSObject {
                          userData: String?,
                          error: AutoreleasingUnsafeMutablePointer<NSString?>) {
         guard let urls = fileURLs(on: pasteboard) else {
-            error.pointee = String(localized: "7-Mac did not receive any files.") as NSString
+            error.pointee = String(localized: "7zzUI did not receive any files.") as NSString
             return
         }
         NSApp.activate()
@@ -120,7 +120,7 @@ final class ServicesProvider: NSObject {
                        userData: String?,
                        error: AutoreleasingUnsafeMutablePointer<NSString?>) {
         guard let urls = fileURLs(on: pasteboard) else {
-            error.pointee = String(localized: "7-Mac did not receive any files.") as NSString
+            error.pointee = String(localized: "7zzUI did not receive any files.") as NSString
             return
         }
         NSApp.activate()

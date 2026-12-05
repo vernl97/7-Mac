@@ -258,7 +258,7 @@ nonisolated struct TestReport: Sendable, Identifiable {
 
     /// Plain text, for saving next to the archive or pasting into a ticket.
     var text: String {
-        var lines = [String(localized: "7-Mac integrity report"),
+        var lines = [String(localized: "7zzUI integrity report"),
                      String(localized: "Archive: \(archiveName)"),
                      String(localized: "Tested: \(date.formatted(date: .long, time: .standard))"),
                      String(localized: "Result: \(summary)"), ""]

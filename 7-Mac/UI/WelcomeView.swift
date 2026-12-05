@@ -65,9 +65,9 @@ struct WelcomeView: View {
                 .frame(width: 64, height: 64)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 8) {
-                Text("Open archives with 7-Mac?")
+                Text("Open archives with 7zzUI?")
                     .font(.title2.bold())
-                Text("Double-clicking a .zip, .7z, .rar or any other archive 7-Mac can read will open it here. Disc images keep opening as they do now.")
+                Text("Double-clicking a .zip, .7z, .rar or any other archive 7zzUI can read will open it here. Disc images keep opening as they do now.")
                 Text("You can change this later in Settings, or for a single type in the Finder’s Get Info window.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -89,10 +89,10 @@ struct WelcomeView: View {
                 .frame(width: 64, height: 64)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 8) {
-                Text("Add 7-Mac to the Finder’s menu?")
+                Text("Add 7zzUI to the Finder’s menu?")
                     .font(.title2.bold())
-                Text("Right-click files in the Finder to extract, open, test or compress them with 7-Mac.")
-                Text("macOS asks you to allow this yourself: in System Settings, under Login Items & Extensions, turn on 7-Mac’s Finder extension, then come back here.")
+                Text("Right-click files in the Finder to extract, open, test or compress them with 7zzUI.")
+                Text("macOS asks you to allow this yourself: in System Settings, under Login Items & Extensions, turn on 7zzUI’s Finder extension, then come back here.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Label(finderMenuEnabled ? "Turned on" : "Not turned on yet",
@@ -117,7 +117,7 @@ struct WelcomeView: View {
                 Button("Not Now") { step = .finderMenu }
                     .keyboardShortcut(.cancelAction)
                     .disabled(isWorking)
-                Button("Use 7-Mac") { makeDefault() }
+                Button("Use 7zzUI") { makeDefault() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(isWorking)
             }
@@ -145,7 +145,7 @@ struct WelcomeView: View {
                 step = .finderMenu
             } else {
                 let names = refused.map { $0.preferredFilenameExtension.map { ".\($0)" } ?? $0.identifier }
-                refusal = String(localized: "macOS did not let 7-Mac open these: \(names.formatted(.list(type: .and))). Try again from Settings › General.")
+                refusal = String(localized: "macOS did not let 7zzUI open these: \(names.formatted(.list(type: .and))). Try again from Settings › General.")
             }
         }
     }

@@ -37,7 +37,7 @@ nonisolated struct FinderHandoff: Codable, Sendable {
     static let scheme = "sevenmac"
     private static let host = "finder"
 
-    /// `<team>.com.michediana.Seven-Mac`, written into both Info.plists at
+    /// `<team>.com.lahloh.7zzUI`, written into both Info.plists at
     /// build time so it always matches the entitlement.
     static var groupID: String? {
         Bundle.main.object(forInfoDictionaryKey: "SevenMacAppGroup") as? String

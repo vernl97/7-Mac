@@ -41,7 +41,7 @@ struct ArchiveListing {
             archive = try SZKArchive(at: url, passwordProvider: nil)
         } catch let error as NSError {
             let reason = error.domain == SZKErrorDomain && error.code == SZKError.Code.passwordRequired.rawValue
-                ? String(localized: "The list of files is encrypted. Open the archive in 7-Mac to enter the password.")
+                ? String(localized: "The list of files is encrypted. Open the archive in 7zzUI to enter the password.")
                 : error.localizedDescription
             return page(title: name, summary: escape(reason), rows: "")
         }

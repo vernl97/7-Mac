@@ -23,7 +23,7 @@ enum CreditDocument: String, CaseIterable, Identifiable {
 
     var title: LocalizedStringKey {
         switch self {
-        case .app: "7-Mac"
+        case .app: "7zzUI"
         case .sevenZip: "7-Zip"
         case .lgpl: "GNU LGPL"
         case .unRAR: "unRAR"
@@ -104,14 +104,14 @@ struct AboutView: View {
                 .frame(width: 80, height: 80)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text("7-Mac")
+                Text("7zzUI")
                     .font(.title.bold())
                 Text(version)
                     .foregroundStyle(.secondary)
                 Text("A native Mac app for 7-Zip, with the 7-Zip \(SZKEngine.upstreamVersion) engine built in.")
                     .padding(.top, 6)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("© 2026 Michediana. 7-Mac is free software under the MIT License.")
+                Text("© 2026 Michediana. 7zzUI is free software under the MIT License.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .padding(.top, 2)
@@ -138,7 +138,7 @@ struct AboutView: View {
         case .lgpl:
             String(localized: "The GNU Lesser General Public License, version 2.1, that most of 7-Zip is distributed under.")
         case .unRAR:
-            String(localized: "The RAR decoder comes with an extra restriction: it may not be used to re-create the RAR compression algorithm. 7-Mac reads RAR archives and never writes them.")
+            String(localized: "The RAR decoder comes with an extra restriction: it may not be used to re-create the RAR compression algorithm. 7zzUI reads RAR archives and never writes them.")
         }
     }
 }

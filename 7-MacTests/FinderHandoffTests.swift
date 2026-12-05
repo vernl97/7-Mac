@@ -16,7 +16,7 @@ final class FinderHandoffTests: XCTestCase {
 
     func testTheAppGroupContainerIsReachable() throws {
         let group = try XCTUnwrap(FinderHandoff.groupID)
-        XCTAssertTrue(group.hasSuffix(".com.michediana.Seven-Mac"), group)
+        XCTAssertTrue(group.hasSuffix(".com.lahloh.7zzUI"), group)
         XCTAssertNotNil(FinderHandoff.directory)
     }
 

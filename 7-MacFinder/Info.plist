@@ -14,6 +14,6 @@
 		<string>$(PRODUCT_MODULE_NAME).FinderMenu</string>
 	</dict>
 	<key>SevenMacAppGroup</key>
-	<string>$(DEVELOPMENT_TEAM).com.michediana.Seven-Mac</string>
+	<string>$(DEVELOPMENT_TEAM).com.lahloh.7zzUI</string>
 </dict>
 </plist>

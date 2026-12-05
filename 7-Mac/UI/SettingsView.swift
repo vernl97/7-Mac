@@ -58,10 +58,10 @@ struct SettingsView: View {
             Section {
                 LabeledContent("Default app") {
                     HStack {
-                        Text(isDefaultApp ? "7-Mac" : "Another app")
+                        Text(isDefaultApp ? "7zzUI" : "Another app")
                             .foregroundStyle(.secondary)
                         if !isDefaultApp {
-                            Button("Use 7-Mac") {
+                            Button("Use 7zzUI") {
                                 Task {
                                     await DefaultArchiveApp.makeDefault()
                                     isDefaultApp = DefaultArchiveApp.isDefault
@@ -205,7 +205,7 @@ struct SettingsView: View {
             } header: {
                 Text("Folders")
             } footer: {
-                Text("Folders protected by macOS itself, such as the Photos library, stay closed to every app whatever you allow here. 7-Mac skips them and says so.")
+                Text("Folders protected by macOS itself, such as the Photos library, stay closed to every app whatever you allow here. 7zzUI skips them and says so.")
             }
         }
         .formStyle(.grouped)
@@ -218,7 +218,7 @@ struct SettingsView: View {
                 refreshPermissions()
             }
         } message: {
-            Text("7-Mac will ask again the next time it needs to write to them.")
+            Text("7zzUI will ask again the next time it needs to write to them.")
         }
     }
 
@@ -271,7 +271,7 @@ struct SettingsView: View {
     private func allowFolder() {
         Task {
             _ = await model.askWritableFolder(
-                message: String(localized: "Choose a folder 7-Mac may use without asking. Everything inside it is included: your home folder covers almost everything."),
+                message: String(localized: "Choose a folder 7zzUI may use without asking. Everything inside it is included: your home folder covers almost everything."),
                 suggesting: PermissionReport.realHome)
             refreshPermissions()
         }

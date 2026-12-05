@@ -7,7 +7,7 @@
 	<!-- Where the menu leaves the chosen action for the app to pick up. -->
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>$(TeamIdentifierPrefix)com.michediana.Seven-Mac</string>
+		<string>$(TeamIdentifierPrefix)com.lahloh.7zzUI</string>
 	</array>
 </dict>
 </plist>

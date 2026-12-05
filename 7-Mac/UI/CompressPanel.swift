@@ -236,7 +236,7 @@ private struct CompressOptions: View {
 
                 if draft.needsPermission {
                     FormRow {
-                        Label("7-Mac will ask for permission to write here.",
+                        Label("7zzUI will ask for permission to write here.",
                               systemImage: "lock.open")
                             .font(.caption)
                             .foregroundStyle(.secondary)

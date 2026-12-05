@@ -1,98 +1,98 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Compress with 7-Mac" : {
+    "Compress with 7zzUI" : {
       "comment" : "Info.plist NSServices: the Services menu titles.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit 7-Mac komprimieren"
+            "value" : "Mit 7zzUI komprimieren"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comprimir con 7-Mac"
+            "value" : "Comprimir con 7zzUI"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Compresser avec 7-Mac"
+            "value" : "Compresser avec 7zzUI"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comprimi con 7-Mac"
+            "value" : "Comprimi con 7zzUI"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comprimeer met 7-Mac"
+            "value" : "Comprimeer met 7zzUI"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kompresuj w 7-Mac"
+            "value" : "Kompresuj w 7zzUI"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comprimir com o 7-Mac"
+            "value" : "Comprimir com o 7zzUI"
           }
         }
       }
     },
-    "Extract with 7-Mac" : {
+    "Extract with 7zzUI" : {
       "comment" : "Info.plist NSServices: the Services menu titles.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit 7-Mac entpacken"
+            "value" : "Mit 7zzUI entpacken"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extraer con 7-Mac"
+            "value" : "Extraer con 7zzUI"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extraire avec 7-Mac"
+            "value" : "Extraire avec 7zzUI"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estrai con 7-Mac"
+            "value" : "Estrai con 7zzUI"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pak uit met 7-Mac"
+            "value" : "Pak uit met 7zzUI"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rozpakuj w 7-Mac"
+            "value" : "Rozpakuj w 7zzUI"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extrair com o 7-Mac"
+            "value" : "Extrair com o 7zzUI"
           }
         }
       }

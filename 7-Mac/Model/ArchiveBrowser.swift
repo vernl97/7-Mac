@@ -301,7 +301,7 @@ final class ArchiveBrowser {
                 password = answer.password
                 incorrect = true
             } catch {
-                problem = String(localized: "“\(node.name)” is not an archive 7-Mac can open.")
+                problem = String(localized: "“\(node.name)” is not an archive 7zzUI can open.")
                 return
             }
         }
@@ -791,7 +791,7 @@ final class ArchiveBrowser {
                 case .failure(ArchiveEditError.folderNotWritable(let folder)):
                     guard let interaction = self.interaction,
                           await interaction.askWritableFolder(
-                              message: String(localized: "To change “\(level.title)”, 7-Mac needs permission to write into the folder it is in. Choose “\(folder.lastPathComponent)”."),
+                              message: String(localized: "To change “\(level.title)”, 7zzUI needs permission to write into the folder it is in. Choose “\(folder.lastPathComponent)”."),
                               suggesting: folder) != nil,
                           FolderAccess.shared.prepare(folder)
                     else {

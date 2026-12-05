@@ -190,7 +190,7 @@ final class JobQueue {
         if !FolderAccess.shared.prepare(folder) {
             job.note = String(localized: "Waiting for a destination")
             guard let chosen = await interaction?.askWritableFolder(
-                message: String(localized: "7-Mac needs permission to write into “\(folder.lastPathComponent)”. Choose it, or pick somewhere else."),
+                message: String(localized: "7zzUI needs permission to write into “\(folder.lastPathComponent)”. Choose it, or pick somewhere else."),
                 suggesting: folder)
             else { throw CancellationError() }
             folder = chosen
@@ -436,7 +436,7 @@ final class JobQueue {
         job.note = String(localized: "Waiting for a destination")
         defer { job.note = nil }
         guard let chosen = await interaction?.askWritableFolder(
-            message: String(localized: "7-Mac needs permission to write into “\(suggestion.lastPathComponent)”. Choose it, or pick somewhere else."),
+            message: String(localized: "7zzUI needs permission to write into “\(suggestion.lastPathComponent)”. Choose it, or pick somewhere else."),
             suggesting: suggestion)
         else { throw CancellationError() }
         return chosen

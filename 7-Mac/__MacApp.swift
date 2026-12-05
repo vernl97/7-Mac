@@ -16,7 +16,7 @@ struct __MacApp: App {
         // One main window, opened by hand: an archive opened from the
         // Finder to browse should bring up its browser and nothing else.
         // No window is restored either -- see the app delegate.
-        Window("7-Mac", id: WindowID.main) {
+        Window("7zzUI", id: WindowID.main) {
             ContentView()
                 .environment(model)
         }
@@ -42,7 +42,7 @@ struct __MacApp: App {
         .defaultSize(width: 820, height: 420)
         .handlesExternalEvents(matching: [])
 
-        Window("About 7-Mac", id: WindowID.about) {
+        Window("About 7zzUI", id: WindowID.about) {
             AboutView()
         }
         .windowResizability(.contentSize)
@@ -92,7 +92,7 @@ struct SevenMacCommands: Commands {
         // The standard panel has no room for the licences 7-Zip asks to be
         // shown with it.
         CommandGroup(replacing: .appInfo) {
-            Button("About 7-Mac") { openWindow(id: WindowID.about) }
+            Button("About 7zzUI") { openWindow(id: WindowID.about) }
             if updater.isAvailable {
                 Button("Check for Updates…") { updater.checkForUpdates() }
                     .disabled(!updater.canCheckForUpdates)

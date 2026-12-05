@@ -482,48 +482,48 @@
         }
       }
     },
-    "“%@” is not an archive 7-Mac can open." : {
+    "“%@” is not an archive 7zzUI can open." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„%@“ ist kein Archiv, das 7-Mac öffnen kann."
+            "value" : "„%@“ ist kein Archiv, das 7zzUI öffnen kann."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” no es un archivo comprimido que 7-Mac pueda abrir."
+            "value" : "“%@” no es un archivo comprimido que 7zzUI pueda abrir."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« %@ » n’est pas une archive que 7-Mac peut ouvrir."
+            "value" : "« %@ » n’est pas une archive que 7zzUI peut ouvrir."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” non è un archivio che 7-Mac possa aprire."
+            "value" : "“%@” non è un archivio che 7zzUI possa aprire."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘%@’ is geen archief dat 7-Mac kan openen."
+            "value" : "‘%@’ is geen archief dat 7zzUI kan openen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„%@” nie jest archiwum, które 7-Mac potrafi otworzyć."
+            "value" : "„%@” nie jest archiwum, które 7zzUI potrafi otworzyć."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“%@” não é um arquivo que o 7-Mac consiga abrir."
+            "value" : "“%@” não é um arquivo que o 7zzUI consiga abrir."
           }
         }
       }
@@ -2620,48 +2620,48 @@
         }
       }
     },
-    "© 2026 Michediana. 7-Mac is free software under the MIT License." : {
+    "© 2026 Michediana. 7zzUI is free software under the MIT License." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. 7-Mac ist freie Software unter der MIT-Lizenz."
+            "value" : "© 2026 Michediana. 7zzUI ist freie Software unter der MIT-Lizenz."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. 7-Mac es software libre con licencia MIT."
+            "value" : "© 2026 Michediana. 7zzUI es software libre con licencia MIT."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. 7-Mac est un logiciel libre sous licence MIT."
+            "value" : "© 2026 Michediana. 7zzUI est un logiciel libre sous licence MIT."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. 7-Mac è software libero con licenza MIT."
+            "value" : "© 2026 Michediana. 7zzUI è software libero con licenza MIT."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. 7-Mac is vrije software onder de MIT-licentie."
+            "value" : "© 2026 Michediana. 7zzUI is vrije software onder de MIT-licentie."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. 7-Mac to wolne oprogramowanie na licencji MIT."
+            "value" : "© 2026 Michediana. 7zzUI to wolne oprogramowanie na licencji MIT."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. O 7-Mac é software livre sob a Licença MIT."
+            "value" : "© 2026 Michediana. O 7zzUI é software livre sob a Licença MIT."
           }
         }
       }
@@ -2758,422 +2758,423 @@
         }
       }
     },
-    "7-Mac" : {
+    "7zzUI" : {
 
     },
-    "7-Mac asks the first time it needs a folder, and remembers it. Allowing your home folder covers everything in it." : {
+    "7zzUI asks the first time it needs a folder, and remembers it. Allowing your home folder covers everything in it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac fragt, wenn es einen Ordner zum ersten Mal braucht, und merkt ihn sich. Wenn du deinen Benutzerordner erlaubst, ist alles darin abgedeckt."
+            "value" : "7zzUI fragt, wenn es einen Ordner zum ersten Mal braucht, und merkt ihn sich. Wenn du deinen Benutzerordner erlaubst, ist alles darin abgedeckt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac pregunta la primera vez que necesita una carpeta y la recuerda. Permitir tu carpeta de inicio cubre todo lo que contiene."
+            "value" : "7zzUI pregunta la primera vez que necesita una carpeta y la recuerda. Permitir tu carpeta de inicio cubre todo lo que contiene."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac demande la première fois qu’il a besoin d’un dossier, puis s’en souvient. Autoriser votre dossier de départ couvre tout ce qu’il contient."
+            "value" : "7zzUI demande la première fois qu’il a besoin d’un dossier, puis s’en souvient. Autoriser votre dossier de départ couvre tout ce qu’il contient."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac chiede la prima volta che gli serve una cartella e se la ricorda. Autorizzare la cartella Inizio copre tutto ciò che contiene."
+            "value" : "7zzUI chiede la prima volta che gli serve una cartella e se la ricorda. Autorizzare la cartella Inizio copre tutto ciò che contiene."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac vraagt het de eerste keer dat het een map nodig heeft en onthoudt die. Als je je thuismap toestaat, valt alles daarin eronder."
+            "value" : "7zzUI vraagt het de eerste keer dat het een map nodig heeft en onthoudt die. Als je je thuismap toestaat, valt alles daarin eronder."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac pyta za pierwszym razem, gdy potrzebuje katalogu, i zapamiętuje go. Zezwolenie na katalog domowy obejmuje wszystko, co się w nim znajduje."
+            "value" : "7zzUI pyta za pierwszym razem, gdy potrzebuje katalogu, i zapamiętuje go. Zezwolenie na katalog domowy obejmuje wszystko, co się w nim znajduje."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O 7-Mac pergunta na primeira vez que precisa de uma pasta e memoriza-a. Autorizar a sua pasta pessoal abrange tudo o que está dentro dela."
+            "value" : "O 7zzUI pergunta na primeira vez que precisa de uma pasta e memoriza-a. Autorizar a sua pasta pessoal abrange tudo o que está dentro dela."
           }
         }
       }
     },
-    "7-Mac can only write to folders you have allowed." : {
+    "7zzUI can only write to folders you have allowed." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac darf nur in Ordner schreiben, die du erlaubt hast."
+            "value" : "7zzUI darf nur in Ordner schreiben, die du erlaubt hast."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac solo puede escribir en las carpetas que hayas permitido."
+            "value" : "7zzUI solo puede escribir en las carpetas que hayas permitido."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac ne peut écrire que dans les dossiers que tu as autorisés."
+            "value" : "7zzUI ne peut écrire que dans les dossiers que tu as autorisés."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac può scrivere solo nelle cartelle che hai consentito."
+            "value" : "7zzUI può scrivere solo nelle cartelle che hai consentito."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac mag alleen schrijven naar mappen die je hebt toegestaan."
+            "value" : "7zzUI mag alleen schrijven naar mappen die je hebt toegestaan."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac może zapisywać tylko w folderach, na które pozwolisz."
+            "value" : "7zzUI może zapisywać tylko w folderach, na które pozwolisz."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O 7-Mac só pode escrever nas pastas que permitiste."
+            "value" : "O 7zzUI só pode escrever nas pastas que permitiste."
           }
         }
       }
     },
-    "7-Mac did not receive any files." : {
+    "7zzUI did not receive any files." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac hat keine Dateien erhalten."
+            "value" : "7zzUI hat keine Dateien erhalten."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac no ha recibido ningún archivo."
+            "value" : "7zzUI no ha recibido ningún archivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac n’a reçu aucun fichier."
+            "value" : "7zzUI n’a reçu aucun fichier."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac non ha ricevuto alcun file."
+            "value" : "7zzUI non ha ricevuto alcun file."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac heeft geen bestanden ontvangen."
+            "value" : "7zzUI heeft geen bestanden ontvangen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac nie otrzymał żadnych plików."
+            "value" : "7zzUI nie otrzymał żadnych plików."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O 7-Mac não recebeu nenhum ficheiro."
+            "value" : "O 7zzUI não recebeu nenhum ficheiro."
           }
         }
       }
     },
-    "7-Mac integrity report" : {
+    "7zzUI integrity report" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac-Integritätsbericht"
+            "value" : "7zzUI-Integritätsbericht"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informe de integridad de 7-Mac"
+            "value" : "Informe de integridad de 7zzUI"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rapport d’intégrité de 7-Mac"
+            "value" : "Rapport d’intégrité de 7zzUI"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rapporto di integrità di 7-Mac"
+            "value" : "Rapporto di integrità di 7zzUI"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Integriteitsrapport van 7-Mac"
+            "value" : "Integriteitsrapport van 7zzUI"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Raport integralności 7-Mac"
+            "value" : "Raport integralności 7zzUI"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Relatório de integridade do 7-Mac"
+            "value" : "Relatório de integridade do 7zzUI"
           }
         }
       }
     },
-    "7-Mac is not allowed to write into “%@”." : {
+    "7zzUI is not allowed to write into “%@”." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac darf nicht in „%@“ schreiben."
+            "value" : "7zzUI darf nicht in „%@“ schreiben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac no tiene permiso para escribir en “%@”."
+            "value" : "7zzUI no tiene permiso para escribir en “%@”."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac n’est pas autorisé à écrire dans « %@ »."
+            "value" : "7zzUI n’est pas autorisé à écrire dans « %@ »."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac non ha il permesso di scrivere in “%@”."
+            "value" : "7zzUI non ha il permesso di scrivere in “%@”."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac mag niet schrijven in ‘%@’."
+            "value" : "7zzUI mag niet schrijven in ‘%@’."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac nie ma uprawnień do zapisu w „%@”."
+            "value" : "7zzUI nie ma uprawnień do zapisu w „%@”."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O 7-Mac não tem permissão para escrever em “%@”."
+            "value" : "O 7zzUI não tem permissão para escrever em “%@”."
           }
         }
       }
     },
-    "7-Mac menu in the Finder" : {
+    "7zzUI menu in the Finder" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac-Menü im Finder"
+            "value" : "7zzUI-Menü im Finder"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menú de 7-Mac en el Finder"
+            "value" : "Menú de 7zzUI en el Finder"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menu 7-Mac dans le Finder"
+            "value" : "Menu 7zzUI dans le Finder"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menu 7-Mac nel Finder"
+            "value" : "Menu 7zzUI nel Finder"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac-menu in de Finder"
+            "value" : "7zzUI-menu in de Finder"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menu 7-Mac w Finderze"
+            "value" : "Menu 7zzUI w Finderze"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menu do 7-Mac no Finder"
+            "value" : "Menu do 7zzUI no Finder"
           }
         }
       }
     },
-    "7-Mac needs permission to write into “%@”. Choose it, or pick somewhere else." : {
+    "7zzUI needs permission to write into “%@”. Choose it, or pick somewhere else." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac benötigt die Erlaubnis, in „%@“ zu schreiben. Wähle diesen Ordner oder einen anderen Ort."
+            "value" : "7zzUI benötigt die Erlaubnis, in „%@“ zu schreiben. Wähle diesen Ordner oder einen anderen Ort."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac necesita permiso para escribir en “%@”. Selecciónala o elige otra ubicación."
+            "value" : "7zzUI necesita permiso para escribir en “%@”. Selecciónala o elige otra ubicación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac a besoin d’une autorisation pour écrire dans « %@ ». Choisissez-le, ou choisissez un autre emplacement."
+            "value" : "7zzUI a besoin d’une autorisation pour écrire dans « %@ ». Choisissez-le, ou choisissez un autre emplacement."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac ha bisogno del permesso per scrivere in “%@”. Sceglila, oppure scegli un’altra posizione."
+            "value" : "7zzUI ha bisogno del permesso per scrivere in “%@”. Sceglila, oppure scegli un’altra posizione."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac heeft toestemming nodig om in ‘%@’ te schrijven. Kies deze map of kies een andere locatie."
+            "value" : "7zzUI heeft toestemming nodig om in ‘%@’ te schrijven. Kies deze map of kies een andere locatie."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac potrzebuje uprawnień do zapisu w „%@”. Wybierz ten katalog lub inne miejsce."
+            "value" : "7zzUI potrzebuje uprawnień do zapisu w „%@”. Wybierz ten katalog lub inne miejsce."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O 7-Mac precisa de permissão para escrever em “%@”. Escolha essa pasta ou outro local."
+            "value" : "O 7zzUI precisa de permissão para escrever em “%@”. Escolha essa pasta ou outro local."
           }
         }
       }
     },
-    "7-Mac needs your permission to use the folder “%@”. Choose it, or a folder that contains it — your home folder, for instance — and 7-Mac will not ask again for anything inside." : {
+    "7zzUI needs your permission to use the folder “%@”. Choose it, or a folder that contains it — your home folder, for instance — and 7zzUI will not ask again for anything inside." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac benötigt deine Erlaubnis, den Ordner „%@“ zu verwenden. Wähle ihn oder einen Ordner, der ihn enthält – zum Beispiel deinen Benutzerordner –, und 7-Mac fragt für nichts darin erneut."
+            "value" : "7zzUI benötigt deine Erlaubnis, den Ordner „%@“ zu verwenden. Wähle ihn oder einen Ordner, der ihn enthält – zum Beispiel deinen Benutzerordner –, und 7zzUI fragt für nichts darin erneut."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac necesita tu permiso para usar la carpeta “%@”. Selecciónala, o una carpeta que la contenga —tu carpeta de inicio, por ejemplo—, y 7-Mac no volverá a preguntar por nada de su interior."
+            "value" : "7zzUI necesita tu permiso para usar la carpeta “%@”. Selecciónala, o una carpeta que la contenga —tu carpeta de inicio, por ejemplo—, y 7zzUI no volverá a preguntar por nada de su interior."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac a besoin de votre autorisation pour utiliser le dossier « %@ ». Choisissez-le, ou un dossier qui le contient — votre dossier de départ, par exemple — et 7-Mac ne demandera plus rien pour ce qu’il contient."
+            "value" : "7zzUI a besoin de votre autorisation pour utiliser le dossier « %@ ». Choisissez-le, ou un dossier qui le contient — votre dossier de départ, par exemple — et 7zzUI ne demandera plus rien pour ce qu’il contient."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac ha bisogno del tuo permesso per usare la cartella “%@”. Sceglila, oppure una cartella che la contiene — per esempio la tua cartella Inizio — e 7-Mac non lo chiederà più per nulla al suo interno."
+            "value" : "7zzUI ha bisogno del tuo permesso per usare la cartella “%@”. Sceglila, oppure una cartella che la contiene — per esempio la tua cartella Inizio — e 7zzUI non lo chiederà più per nulla al suo interno."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac heeft je toestemming nodig om de map ‘%@’ te gebruiken. Kies deze, of een map die deze bevat – bijvoorbeeld je thuismap – en 7-Mac vraagt het voor niets daarin opnieuw."
+            "value" : "7zzUI heeft je toestemming nodig om de map ‘%@’ te gebruiken. Kies deze, of een map die deze bevat – bijvoorbeeld je thuismap – en 7zzUI vraagt het voor niets daarin opnieuw."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac potrzebuje Twojej zgody na używanie katalogu „%@”. Wybierz go lub katalog, który go zawiera — na przykład katalog domowy — a 7-Mac nie zapyta ponownie o nic, co się w nim znajduje."
+            "value" : "7zzUI potrzebuje Twojej zgody na używanie katalogu „%@”. Wybierz go lub katalog, który go zawiera — na przykład katalog domowy — a 7zzUI nie zapyta ponownie o nic, co się w nim znajduje."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O 7-Mac precisa da sua permissão para usar a pasta “%@”. Escolha-a, ou uma pasta que a contenha — a sua pasta pessoal, por exemplo — e o 7-Mac não voltará a perguntar por nada lá dentro."
+            "value" : "O 7zzUI precisa da sua permissão para usar a pasta “%@”. Escolha-a, ou uma pasta que a contenha — a sua pasta pessoal, por exemplo — e o 7zzUI não voltará a perguntar por nada lá dentro."
           }
         }
       }
     },
-    "7-Mac will ask again the next time it needs to write to them." : {
+    "7zzUI will ask again the next time it needs to write to them." : {
 
     },
-    "7-Mac will ask for permission to write here." : {
+    "7zzUI will ask for permission to write here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac wird um Erlaubnis bitten, hier zu schreiben."
+            "value" : "7zzUI wird um Erlaubnis bitten, hier zu schreiben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac pedirá permiso para escribir aquí."
+            "value" : "7zzUI pedirá permiso para escribir aquí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac demandera l’autorisation d’écrire ici."
+            "value" : "7zzUI demandera l’autorisation d’écrire ici."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac chiederà il permesso di scrivere qui."
+            "value" : "7zzUI chiederà il permesso di scrivere qui."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac zal om toestemming vragen om hier te schrijven."
+            "value" : "7zzUI zal om toestemming vragen om hier te schrijven."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac poprosi o pozwolenie na zapis w tym miejscu."
+            "value" : "7zzUI poprosi o pozwolenie na zapis w tym miejscu."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O 7-Mac vai pedir permissão para escrever aqui."
+            "value" : "O 7zzUI vai pedir permissão para escrever aqui."
           }
         }
       }
@@ -4202,48 +4203,48 @@
         }
       }
     },
-    "About 7-Mac" : {
+    "About 7zzUI" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Über 7-Mac"
+            "value" : "Über 7zzUI"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acerca de 7-Mac"
+            "value" : "Acerca de 7zzUI"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À propos de 7-Mac"
+            "value" : "À propos de 7zzUI"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informazioni su 7-Mac"
+            "value" : "Informazioni su 7zzUI"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Over 7-Mac"
+            "value" : "Over 7zzUI"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Informacje o 7-Mac"
+            "value" : "Informacje o 7zzUI"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acerca do 7-Mac"
+            "value" : "Acerca do 7zzUI"
           }
         }
       }
@@ -4616,48 +4617,48 @@
         }
       }
     },
-    "Add 7-Mac to the Finder’s menu?" : {
+    "Add 7zzUI to the Finder’s menu?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac zum Finder-Menü hinzufügen?"
+            "value" : "7zzUI zum Finder-Menü hinzufügen?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Añadir 7-Mac al menú del Finder?"
+            "value" : "¿Añadir 7zzUI al menú del Finder?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter 7-Mac au menu du Finder ?"
+            "value" : "Ajouter 7zzUI au menu du Finder ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiungere 7-Mac al menu del Finder?"
+            "value" : "Aggiungere 7zzUI al menu del Finder?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac aan het Finder-menu toevoegen?"
+            "value" : "7zzUI aan het Finder-menu toevoegen?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodać 7-Mac do menu Findera?"
+            "value" : "Dodać 7zzUI do menu Findera?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adicionar o 7-Mac ao menu do Finder?"
+            "value" : "Adicionar o 7zzUI ao menu do Finder?"
           }
         }
       }
@@ -4852,48 +4853,49 @@
         }
       }
     },
-    "Adds 7-Mac to the right-click menu in the Finder. Turn it on in System Settings › Login Items & Extensions." : {
+    "Adds 7zzUI to the right-click menu in the Finder. Turn it on in System Settings › Login Items & Extensions." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fügt 7-Mac dem Kontextmenü im Finder hinzu. Aktiviere es in den Systemeinstellungen unter „Anmeldeobjekte & Erweiterungen“."
+            "value" : "Fügt 7zzUI dem Kontextmenü im Finder hinzu. Aktiviere es in den Systemeinstellungen unter „Anmeldeobjekte & Erweiterungen“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade 7-Mac al menú contextual del Finder. Actívalo en Ajustes del Sistema › Ítems de inicio y extensiones."
+            "value" : "Añade 7zzUI al menú contextual del Finder. Actívalo en Ajustes del Sistema › Ítems de inicio y extensiones."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajoute 7-Mac au menu contextuel du Finder. Active-le dans Réglages Système › Éléments de connexion et extensions."
+            "value" : "Ajoute 7zzUI au menu contextuel du Finder. Active-le dans Réglages Système › Éléments de connexion et extensions."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aggiunge 7-Mac al menu contestuale del Finder. Attivalo in Impostazioni di Sistema › Elementi login ed estensioni."
+            "value" : "Aggiunge 7zzUI al menu contestuale del Finder. Attivalo in Impostazioni di Sistema › Elementi login ed estensioni."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voegt 7-Mac toe aan het contextmenu in de Finder. Zet het aan in Systeeminstellingen › Inlogonderdelen en extensies."
+            "value" : "Voegt 7zzUI toe aan het contextmenu in de Finder. Zet het aan in Systeeminstellingen › Inlogonderdelen en extensies."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaje 7-Mac do menu kontekstowego w Finderze. Włącz w Ustawieniach systemowych › Rzeczy otwierane po zalogowaniu i rozszerzenia."
+            "value" : "Dodaje 7zzUI do menu kontekstowego w Finderze. Włącz w Ustawieniach systemowych › Rzeczy otwierane po zalogowaniu i rozszerzenia."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adiciona o 7-Mac ao menu de contexto do Finder. Ative em Definições do Sistema › Itens de início de sessão e extensões."
+            "value" : "Adiciona o 7zzUI ao menu de contexto do Finder. Ative em Definições do Sistema › Itens de início de sessão e extensões."
           }
         }
       }
@@ -5180,48 +5182,48 @@
         }
       }
     },
-    "Always allowed: 7-Mac never asks for it." : {
+    "Always allowed: 7zzUI never asks for it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Immer erlaubt: 7-Mac fragt nie danach."
+            "value" : "Immer erlaubt: 7zzUI fragt nie danach."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siempre permitida: 7-Mac nunca la pide."
+            "value" : "Siempre permitida: 7zzUI nunca la pide."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toujours autorisé : 7-Mac ne le demande jamais."
+            "value" : "Toujours autorisé : 7zzUI ne le demande jamais."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sempre autorizzata: 7-Mac non la chiede mai."
+            "value" : "Sempre autorizzata: 7zzUI non la chiede mai."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Altijd toegestaan: 7-Mac vraagt er nooit om."
+            "value" : "Altijd toegestaan: 7zzUI vraagt er nooit om."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zawsze dozwolony: 7-Mac nigdy o niego nie pyta."
+            "value" : "Zawsze dozwolony: 7zzUI nigdy o niego nie pyta."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sempre autorizada: o 7-Mac nunca pede acesso."
+            "value" : "Sempre autorizada: o 7zzUI nunca pede acesso."
           }
         }
       }
@@ -6333,6 +6335,7 @@
       }
     },
     "Check Permissions…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6700,48 +6703,48 @@
         }
       }
     },
-    "Choose a folder 7-Mac may use without asking. Everything inside it is included: your home folder covers almost everything." : {
+    "Choose a folder 7zzUI may use without asking. Everything inside it is included: your home folder covers almost everything." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wähle einen Ordner, den 7-Mac ohne Nachfrage verwenden darf. Alles darin ist eingeschlossen: Dein Benutzerordner deckt fast alles ab."
+            "value" : "Wähle einen Ordner, den 7zzUI ohne Nachfrage verwenden darf. Alles darin ist eingeschlossen: Dein Benutzerordner deckt fast alles ab."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elige una carpeta que 7-Mac pueda usar sin preguntar. Se incluye todo lo que contiene: tu carpeta de inicio cubre casi todo."
+            "value" : "Elige una carpeta que 7zzUI pueda usar sin preguntar. Se incluye todo lo que contiene: tu carpeta de inicio cubre casi todo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez un dossier que 7-Mac peut utiliser sans demander. Tout ce qu’il contient est inclus : votre dossier de départ couvre presque tout."
+            "value" : "Choisissez un dossier que 7zzUI peut utiliser sans demander. Tout ce qu’il contient est inclus : votre dossier de départ couvre presque tout."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scegli una cartella che 7-Mac può usare senza chiedere. È compreso tutto ciò che contiene: la cartella Inizio copre quasi tutto."
+            "value" : "Scegli una cartella che 7zzUI può usare senza chiedere. È compreso tutto ciò che contiene: la cartella Inizio copre quasi tutto."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kies een map die 7-Mac zonder te vragen mag gebruiken. Alles erin hoort erbij: je thuismap dekt bijna alles."
+            "value" : "Kies een map die 7zzUI zonder te vragen mag gebruiken. Alles erin hoort erbij: je thuismap dekt bijna alles."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wybierz katalog, którego 7-Mac może używać bez pytania. Obejmuje to całą jego zawartość: katalog domowy obejmuje niemal wszystko."
+            "value" : "Wybierz katalog, którego 7zzUI może używać bez pytania. Obejmuje to całą jego zawartość: katalog domowy obejmuje niemal wszystko."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escolha uma pasta que o 7-Mac pode usar sem perguntar. Está incluído tudo o que contém: a sua pasta pessoal abrange quase tudo."
+            "value" : "Escolha uma pasta que o 7zzUI pode usar sem perguntar. Está incluído tudo o que contém: a sua pasta pessoal abrange quase tudo."
           }
         }
       }
@@ -9110,48 +9113,48 @@
         }
       }
     },
-    "Double-clicking a .zip, .7z, .rar or any other archive 7-Mac can read will open it here. Disc images keep opening as they do now." : {
+    "Double-clicking a .zip, .7z, .rar or any other archive 7zzUI can read will open it here. Disc images keep opening as they do now." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Doppelklick auf eine .zip-, .7z-, .rar- oder eine andere Archivdatei, die 7-Mac lesen kann, öffnet sie hier. Disk-Images werden weiterhin wie bisher geöffnet."
+            "value" : "Ein Doppelklick auf eine .zip-, .7z-, .rar- oder eine andere Archivdatei, die 7zzUI lesen kann, öffnet sie hier. Disk-Images werden weiterhin wie bisher geöffnet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al hacer doble clic en un .zip, .7z, .rar o cualquier otro archivo comprimido que 7-Mac sepa leer, se abrirá aquí. Las imágenes de disco se siguen abriendo como hasta ahora."
+            "value" : "Al hacer doble clic en un .zip, .7z, .rar o cualquier otro archivo comprimido que 7zzUI sepa leer, se abrirá aquí. Las imágenes de disco se siguen abriendo como hasta ahora."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un double-clic sur un .zip, un .7z, un .rar ou toute autre archive que 7-Mac sait lire l’ouvrira ici. Les images disque continuent de s’ouvrir comme maintenant."
+            "value" : "Un double-clic sur un .zip, un .7z, un .rar ou toute autre archive que 7zzUI sait lire l’ouvrira ici. Les images disque continuent de s’ouvrir comme maintenant."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Facendo doppio clic su un .zip, .7z, .rar o qualsiasi altro archivio che 7-Mac sa leggere, si aprirà qui. Le immagini disco continuano ad aprirsi come adesso."
+            "value" : "Facendo doppio clic su un .zip, .7z, .rar o qualsiasi altro archivio che 7zzUI sa leggere, si aprirà qui. Le immagini disco continuano ad aprirsi come adesso."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als je dubbelklikt op een .zip, .7z, .rar of een ander archief dat 7-Mac kan lezen, wordt het hier geopend. Schijfkopieën worden nog steeds geopend zoals nu."
+            "value" : "Als je dubbelklikt op een .zip, .7z, .rar of een ander archief dat 7zzUI kan lezen, wordt het hier geopend. Schijfkopieën worden nog steeds geopend zoals nu."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dwukrotne kliknięcie pliku .zip, .7z, .rar lub innego archiwum, które 7-Mac potrafi odczytać, otworzy go tutaj. Obrazy dysków będą otwierane tak jak dotąd."
+            "value" : "Dwukrotne kliknięcie pliku .zip, .7z, .rar lub innego archiwum, które 7zzUI potrafi odczytać, otworzy go tutaj. Obrazy dysków będą otwierane tak jak dotąd."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fazer duplo clique num .zip, .7z, .rar ou em qualquer outro arquivo que o 7-Mac consiga ler irá abri-lo aqui. As imagens de disco continuam a abrir como até agora."
+            "value" : "Fazer duplo clique num .zip, .7z, .rar ou em qualquer outro arquivo que o 7zzUI consiga ler irá abri-lo aqui. As imagens de disco continuam a abrir como até agora."
           }
         }
       }
@@ -10647,6 +10650,7 @@
       }
     },
     "Finder menu" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10830,48 +10834,48 @@
         }
       }
     },
-    "Folders protected by macOS itself, such as the Photos library, stay closed to every app whatever you allow here. 7-Mac skips them and says so." : {
+    "Folders protected by macOS itself, such as the Photos library, stay closed to every app whatever you allow here. 7zzUI skips them and says so." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Von macOS selbst geschützte Ordner wie die Fotos-Mediathek bleiben für alle Apps gesperrt, egal was du hier erlaubst. 7-Mac überspringt sie und weist darauf hin."
+            "value" : "Von macOS selbst geschützte Ordner wie die Fotos-Mediathek bleiben für alle Apps gesperrt, egal was du hier erlaubst. 7zzUI überspringt sie und weist darauf hin."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las carpetas protegidas por el propio macOS, como la fototeca, siguen cerradas para todas las apps, permitas lo que permitas aquí. 7-Mac las omite y lo indica."
+            "value" : "Las carpetas protegidas por el propio macOS, como la fototeca, siguen cerradas para todas las apps, permitas lo que permitas aquí. 7zzUI las omite y lo indica."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les dossiers protégés par macOS lui-même, comme la photothèque, restent fermés à toutes les apps quoi que vous autorisiez ici. 7-Mac les ignore et le signale."
+            "value" : "Les dossiers protégés par macOS lui-même, comme la photothèque, restent fermés à toutes les apps quoi que vous autorisiez ici. 7zzUI les ignore et le signale."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le cartelle protette da macOS stesso, come la libreria di Foto, restano chiuse a tutte le app qualunque cosa autorizzi qui. 7-Mac le salta e lo segnala."
+            "value" : "Le cartelle protette da macOS stesso, come la libreria di Foto, restano chiuse a tutte le app qualunque cosa autorizzi qui. 7zzUI le salta e lo segnala."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mappen die door macOS zelf worden beschermd, zoals de Foto's-bibliotheek, blijven voor elke app gesloten, wat je hier ook toestaat. 7-Mac slaat ze over en meldt dat."
+            "value" : "Mappen die door macOS zelf worden beschermd, zoals de Foto's-bibliotheek, blijven voor elke app gesloten, wat je hier ook toestaat. 7zzUI slaat ze over en meldt dat."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Katalogi chronione przez sam macOS, takie jak biblioteka Zdjęć, pozostają zamknięte dla wszystkich aplikacji, niezależnie od tego, na co tu zezwolisz. 7-Mac je pomija i informuje o tym."
+            "value" : "Katalogi chronione przez sam macOS, takie jak biblioteka Zdjęć, pozostają zamknięte dla wszystkich aplikacji, niezależnie od tego, na co tu zezwolisz. 7zzUI je pomija i informuje o tym."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As pastas protegidas pelo próprio macOS, como a fototeca da app Fotografias, ficam fechadas para todas as apps, seja o que for que autorize aqui. O 7-Mac ignora-as e avisa."
+            "value" : "As pastas protegidas pelo próprio macOS, como a fototeca da app Fotografias, ficam fechadas para todas as apps, seja o que for que autorize aqui. O 7zzUI ignora-as e avisa."
           }
         }
       }
@@ -12633,94 +12637,94 @@
         }
       }
     },
-    "macOS asks you to allow this yourself: in System Settings, under Login Items & Extensions, turn on 7-Mac’s Finder extension, then come back here." : {
+    "macOS asks you to allow this yourself: in System Settings, under Login Items & Extensions, turn on 7zzUI’s Finder extension, then come back here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS verlangt, dass du dies selbst erlaubst: Aktiviere in den Systemeinstellungen unter „Anmeldeobjekte & Erweiterungen“ die Finder-Erweiterung von 7-Mac und kehre dann hierher zurück."
+            "value" : "macOS verlangt, dass du dies selbst erlaubst: Aktiviere in den Systemeinstellungen unter „Anmeldeobjekte & Erweiterungen“ die Finder-Erweiterung von 7zzUI und kehre dann hierher zurück."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS pide que lo permitas tú: en Ajustes del Sistema, en Ítems de inicio y extensiones, activa la extensión del Finder de 7-Mac y vuelve aquí."
+            "value" : "macOS pide que lo permitas tú: en Ajustes del Sistema, en Ítems de inicio y extensiones, activa la extensión del Finder de 7zzUI y vuelve aquí."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS vous demande de l’autoriser vous-même : dans Réglages Système, sous Ouverture et extensions, activez l’extension Finder de 7-Mac, puis revenez ici."
+            "value" : "macOS vous demande de l’autoriser vous-même : dans Réglages Système, sous Ouverture et extensions, activez l’extension Finder de 7zzUI, puis revenez ici."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS chiede che sia tu a consentirlo: in Impostazioni di Sistema, sotto Elementi login ed estensioni, attiva l’estensione Finder di 7-Mac, poi torna qui."
+            "value" : "macOS chiede che sia tu a consentirlo: in Impostazioni di Sistema, sotto Elementi login ed estensioni, attiva l’estensione Finder di 7zzUI, poi torna qui."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS vraagt je dit zelf toe te staan: schakel in Systeeminstellingen, onder ‘Inlogonderdelen en extensies’, de Finder-extensie van 7-Mac in en kom dan hier terug."
+            "value" : "macOS vraagt je dit zelf toe te staan: schakel in Systeeminstellingen, onder ‘Inlogonderdelen en extensies’, de Finder-extensie van 7zzUI in en kom dan hier terug."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS wymaga Twojej zgody: w Ustawieniach systemowych, w sekcji Rzeczy otwierane podczas logowania i rozszerzenia, włącz rozszerzenie Findera 7-Mac, a następnie wróć tutaj."
+            "value" : "macOS wymaga Twojej zgody: w Ustawieniach systemowych, w sekcji Rzeczy otwierane podczas logowania i rozszerzenia, włącz rozszerzenie Findera 7zzUI, a następnie wróć tutaj."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O macOS pede que seja o próprio utilizador a autorizar isto: em Definições do Sistema, em Itens de início de sessão e extensões, ative a extensão do Finder do 7-Mac e depois volte aqui."
+            "value" : "O macOS pede que seja o próprio utilizador a autorizar isto: em Definições do Sistema, em Itens de início de sessão e extensões, ative a extensão do Finder do 7zzUI e depois volte aqui."
           }
         }
       }
     },
-    "macOS did not let 7-Mac open these: %@. Try again from Settings › General." : {
+    "macOS did not let 7zzUI open these: %@. Try again from Settings › General." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS hat 7-Mac nicht erlaubt, diese zu öffnen: %@. Versuche es erneut unter „Einstellungen“ › „Allgemein“."
+            "value" : "macOS hat 7zzUI nicht erlaubt, diese zu öffnen: %@. Versuche es erneut unter „Einstellungen“ › „Allgemein“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS no ha dejado que 7-Mac abra estos: %@. Vuelve a intentarlo desde Ajustes › General."
+            "value" : "macOS no ha dejado que 7zzUI abra estos: %@. Vuelve a intentarlo desde Ajustes › General."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS n’a pas laissé 7-Mac ouvrir ceux-ci : %@. Réessayez depuis Réglages › Général."
+            "value" : "macOS n’a pas laissé 7zzUI ouvrir ceux-ci : %@. Réessayez depuis Réglages › Général."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS non ha permesso a 7-Mac di aprire questi: %@. Riprova da Impostazioni › Generali."
+            "value" : "macOS non ha permesso a 7zzUI di aprire questi: %@. Riprova da Impostazioni › Generali."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS liet 7-Mac deze niet openen: %@. Probeer het opnieuw via Instellingen › Algemeen."
+            "value" : "macOS liet 7zzUI deze niet openen: %@. Probeer het opnieuw via Instellingen › Algemeen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS nie pozwolił 7-Mac otworzyć tych elementów: %@. Spróbuj ponownie w Ustawieniach › Ogólne."
+            "value" : "macOS nie pozwolił 7zzUI otworzyć tych elementów: %@. Spróbuj ponownie w Ustawieniach › Ogólne."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O macOS não deixou o 7-Mac abrir estes: %@. Tente novamente em Definições › Geral."
+            "value" : "O macOS não deixou o 7zzUI abrir estes: %@. Tente novamente em Definições › Geral."
           }
         }
       }
@@ -14114,48 +14118,48 @@
         }
       }
     },
-    "Not writable, although 7-Mac is entitled to it." : {
+    "Not writable, although 7zzUI is entitled to it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nicht beschreibbar, obwohl 7-Mac dazu berechtigt ist."
+            "value" : "Nicht beschreibbar, obwohl 7zzUI dazu berechtigt ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin permiso de escritura, aunque 7-Mac tiene derecho a ella."
+            "value" : "Sin permiso de escritura, aunque 7zzUI tiene derecho a ella."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non accessible en écriture, bien que 7-Mac y ait droit."
+            "value" : "Non accessible en écriture, bien que 7zzUI y ait droit."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Non scrivibile, anche se 7-Mac ne ha diritto."
+            "value" : "Non scrivibile, anche se 7zzUI ne ha diritto."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niet schrijfbaar, hoewel 7-Mac er recht op heeft."
+            "value" : "Niet schrijfbaar, hoewel 7zzUI er recht op heeft."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Brak możliwości zapisu, chociaż 7-Mac ma do tego uprawnienia."
+            "value" : "Brak możliwości zapisu, chociaż 7zzUI ma do tego uprawnienia."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não gravável, embora o 7-Mac tenha direito a isso."
+            "value" : "Não gravável, embora o 7zzUI tenha direito a isso."
           }
         }
       }
@@ -14207,6 +14211,7 @@
       }
     },
     "Off" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14391,6 +14396,7 @@
       }
     },
     "On" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -14620,48 +14626,48 @@
         }
       }
     },
-    "Open archives with 7-Mac?" : {
+    "Open archives with 7zzUI?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archive mit 7-Mac öffnen?"
+            "value" : "Archive mit 7zzUI öffnen?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "¿Abrir los archivos comprimidos con 7-Mac?"
+            "value" : "¿Abrir los archivos comprimidos con 7zzUI?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir les archives avec 7-Mac ?"
+            "value" : "Ouvrir les archives avec 7zzUI ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aprire gli archivi con 7-Mac?"
+            "value" : "Aprire gli archivi con 7zzUI?"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Archieven openen met 7-Mac?"
+            "value" : "Archieven openen met 7zzUI?"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwierać archiwa w 7-Mac?"
+            "value" : "Otwierać archiwa w 7zzUI?"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir os arquivos com o 7-Mac?"
+            "value" : "Abrir os arquivos com o 7zzUI?"
           }
         }
       }
@@ -16644,48 +16650,48 @@
         }
       }
     },
-    "Right-click files in the Finder to extract, open, test or compress them with 7-Mac." : {
+    "Right-click files in the Finder to extract, open, test or compress them with 7zzUI." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klicke im Finder mit der rechten Maustaste auf Dateien, um sie mit 7-Mac zu entpacken, zu öffnen, zu testen oder zu komprimieren."
+            "value" : "Klicke im Finder mit der rechten Maustaste auf Dateien, um sie mit 7zzUI zu entpacken, zu öffnen, zu testen oder zu komprimieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haz clic derecho en los archivos del Finder para extraerlos, abrirlos, probarlos o comprimirlos con 7-Mac."
+            "value" : "Haz clic derecho en los archivos del Finder para extraerlos, abrirlos, probarlos o comprimirlos con 7zzUI."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faites un clic droit sur des fichiers dans le Finder pour les extraire, les ouvrir, les tester ou les compresser avec 7-Mac."
+            "value" : "Faites un clic droit sur des fichiers dans le Finder pour les extraire, les ouvrir, les tester ou les compresser avec 7zzUI."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fai clic destro sui file nel Finder per estrarli, aprirli, verificarli o comprimerli con 7-Mac."
+            "value" : "Fai clic destro sui file nel Finder per estrarli, aprirli, verificarli o comprimerli con 7zzUI."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klik met de rechtermuisknop op bestanden in de Finder om ze met 7-Mac uit te pakken, te openen, te testen of te comprimeren."
+            "value" : "Klik met de rechtermuisknop op bestanden in de Finder om ze met 7zzUI uit te pakken, te openen, te testen of te comprimeren."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kliknij pliki prawym przyciskiem w Finderze, aby je rozpakować, otworzyć, przetestować lub skompresować za pomocą 7-Mac."
+            "value" : "Kliknij pliki prawym przyciskiem w Finderze, aby je rozpakować, otworzyć, przetestować lub skompresować za pomocą 7zzUI."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Clique com o botão direito em ficheiros no Finder para os extrair, abrir, testar ou comprimir com o 7-Mac."
+            "value" : "Clique com o botão direito em ficheiros no Finder para os extrair, abrir, testar ou comprimir com o 7zzUI."
           }
         }
       }
@@ -18962,48 +18968,48 @@
         }
       }
     },
-    "The container the menu and the app share cannot be written. The menu will do nothing; reinstalling 7-Mac should fix it." : {
+    "The container the menu and the app share cannot be written. The menu will do nothing; reinstalling 7zzUI should fix it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der gemeinsame Container von Menü und App ist nicht beschreibbar. Das Menü wird nichts tun; eine Neuinstallation von 7-Mac sollte das beheben."
+            "value" : "Der gemeinsame Container von Menü und App ist nicht beschreibbar. Das Menü wird nichts tun; eine Neuinstallation von 7zzUI sollte das beheben."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se puede escribir en el contenedor que comparten el menú y la app. El menú no hará nada; reinstalar 7-Mac debería solucionarlo."
+            "value" : "No se puede escribir en el contenedor que comparten el menú y la app. El menú no hará nada; reinstalar 7zzUI debería solucionarlo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le conteneur partagé par le menu et l’app n’est pas accessible en écriture. Le menu ne fera rien ; réinstaller 7-Mac devrait régler le problème."
+            "value" : "Le conteneur partagé par le menu et l’app n’est pas accessible en écriture. Le menu ne fera rien ; réinstaller 7zzUI devrait régler le problème."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il contenitore condiviso da menu e app non è scrivibile. Il menu non farà nulla; reinstallare 7-Mac dovrebbe risolvere."
+            "value" : "Il contenitore condiviso da menu e app non è scrivibile. Il menu non farà nulla; reinstallare 7zzUI dovrebbe risolvere."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De container die het menu en de app delen, is niet schrijfbaar. Het menu doet niets; 7-Mac opnieuw installeren zou het moeten oplossen."
+            "value" : "De container die het menu en de app delen, is niet schrijfbaar. Het menu doet niets; 7zzUI opnieuw installeren zou het moeten oplossen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie można zapisywać w kontenerze współdzielonym przez menu i aplikację. Menu nie będzie działać; ponowna instalacja 7-Mac powinna to naprawić."
+            "value" : "Nie można zapisywać w kontenerze współdzielonym przez menu i aplikację. Menu nie będzie działać; ponowna instalacja 7zzUI powinna to naprawić."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não é possível escrever no contentor partilhado pelo menu e pela app. O menu não fará nada; reinstalar o 7-Mac deverá resolver."
+            "value" : "Não é possível escrever no contentor partilhado pelo menu e pela app. O menu não fará nada; reinstalar o 7zzUI deverá resolver."
           }
         }
       }
@@ -19331,48 +19337,48 @@
         }
       }
     },
-    "The RAR decoder comes with an extra restriction: it may not be used to re-create the RAR compression algorithm. 7-Mac reads RAR archives and never writes them." : {
+    "The RAR decoder comes with an extra restriction: it may not be used to re-create the RAR compression algorithm. 7zzUI reads RAR archives and never writes them." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für den RAR-Decoder gilt eine zusätzliche Einschränkung: Er darf nicht verwendet werden, um den RAR-Komprimierungsalgorithmus nachzubilden. 7-Mac liest RAR-Archive und schreibt sie nie."
+            "value" : "Für den RAR-Decoder gilt eine zusätzliche Einschränkung: Er darf nicht verwendet werden, um den RAR-Komprimierungsalgorithmus nachzubilden. 7zzUI liest RAR-Archive und schreibt sie nie."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El descodificador RAR tiene una restricción adicional: no puede usarse para recrear el algoritmo de compresión RAR. 7-Mac lee archivos RAR y nunca los escribe."
+            "value" : "El descodificador RAR tiene una restricción adicional: no puede usarse para recrear el algoritmo de compresión RAR. 7zzUI lee archivos RAR y nunca los escribe."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le décodeur RAR comporte une restriction supplémentaire : il ne peut pas être utilisé pour recréer l’algorithme de compression RAR. 7-Mac lit les archives RAR et n’en écrit jamais."
+            "value" : "Le décodeur RAR comporte une restriction supplémentaire : il ne peut pas être utilisé pour recréer l’algorithme de compression RAR. 7zzUI lit les archives RAR et n’en écrit jamais."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il decodificatore RAR ha una restrizione in più: non può essere usato per ricreare l’algoritmo di compressione RAR. 7-Mac legge gli archivi RAR e non li scrive mai."
+            "value" : "Il decodificatore RAR ha una restrizione in più: non può essere usato per ricreare l’algoritmo di compressione RAR. 7zzUI legge gli archivi RAR e non li scrive mai."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voor de RAR-decoder geldt een extra beperking: hij mag niet worden gebruikt om het RAR-compressiealgoritme na te maken. 7-Mac leest RAR-archieven en schrijft ze nooit."
+            "value" : "Voor de RAR-decoder geldt een extra beperking: hij mag niet worden gebruikt om het RAR-compressiealgoritme na te maken. 7zzUI leest RAR-archieven en schrijft ze nooit."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dekoder RAR ma dodatkowe ograniczenie: nie wolno go używać do odtworzenia algorytmu kompresji RAR. 7-Mac odczytuje archiwa RAR i nigdy ich nie zapisuje."
+            "value" : "Dekoder RAR ma dodatkowe ograniczenie: nie wolno go używać do odtworzenia algorytmu kompresji RAR. 7zzUI odczytuje archiwa RAR i nigdy ich nie zapisuje."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O descodificador RAR tem uma restrição adicional: não pode ser usado para recriar o algoritmo de compressão RAR. O 7-Mac lê arquivos RAR e nunca os escreve."
+            "value" : "O descodificador RAR tem uma restrição adicional: não pode ser usado para recriar o algoritmo de compressão RAR. O 7zzUI lê arquivos RAR e nunca os escreve."
           }
         }
       }
@@ -19843,54 +19849,54 @@
         }
       }
     },
-    "To change “%@”, 7-Mac needs permission to write into the folder it is in. Choose “%@”." : {
+    "To change “%@”, 7zzUI needs permission to write into the folder it is in. Choose “%@”." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um „%1$@“ zu ändern, benötigt 7-Mac die Erlaubnis, in den Ordner zu schreiben, in dem es liegt. Wähle „%2$@“."
+            "value" : "Um „%1$@“ zu ändern, benötigt 7zzUI die Erlaubnis, in den Ordner zu schreiben, in dem es liegt. Wähle „%2$@“."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "To change “%1$@”, 7-Mac needs permission to write into the folder it is in. Choose “%2$@”."
+            "value" : "To change “%1$@”, 7zzUI needs permission to write into the folder it is in. Choose “%2$@”."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para modificar “%1$@”, 7-Mac necesita permiso para escribir en la carpeta que lo contiene. Elige “%2$@”."
+            "value" : "Para modificar “%1$@”, 7zzUI necesita permiso para escribir en la carpeta que lo contiene. Elige “%2$@”."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour modifier « %1$@ », 7-Mac a besoin d’une autorisation pour écrire dans le dossier qui le contient. Choisissez « %2$@ »."
+            "value" : "Pour modifier « %1$@ », 7zzUI a besoin d’une autorisation pour écrire dans le dossier qui le contient. Choisissez « %2$@ »."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per modificare “%@”, 7-Mac ha bisogno del permesso di scrivere nella cartella che lo contiene. Scegli “%@”."
+            "value" : "Per modificare “%@”, 7zzUI ha bisogno del permesso di scrivere nella cartella che lo contiene. Scegli “%@”."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om ‘%1$@’ te wijzigen, heeft 7-Mac toestemming nodig om te schrijven in de map waarin het staat. Kies ‘%2$@’."
+            "value" : "Om ‘%1$@’ te wijzigen, heeft 7zzUI toestemming nodig om te schrijven in de map waarin het staat. Kies ‘%2$@’."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby zmienić „%1$@”, 7-Mac potrzebuje uprawnień do zapisu w katalogu, w którym się znajduje. Wybierz „%2$@”."
+            "value" : "Aby zmienić „%1$@”, 7zzUI potrzebuje uprawnień do zapisu w katalogu, w którym się znajduje. Wybierz „%2$@”."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para alterar “%1$@”, o 7-Mac precisa de permissão para escrever na pasta onde se encontra. Escolha “%2$@”."
+            "value" : "Para alterar “%1$@”, o 7zzUI precisa de permissão para escrever na pasta onde se encontra. Escolha “%2$@”."
           }
         }
       }
@@ -20632,48 +20638,48 @@
         }
       }
     },
-    "Use 7-Mac" : {
+    "Use 7zzUI" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "7-Mac verwenden"
+            "value" : "7zzUI verwenden"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar 7-Mac"
+            "value" : "Usar 7zzUI"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utiliser 7-Mac"
+            "value" : "Utiliser 7zzUI"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usa 7-Mac"
+            "value" : "Usa 7zzUI"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gebruik 7-Mac"
+            "value" : "Gebruik 7zzUI"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Użyj 7-Mac"
+            "value" : "Użyj 7zzUI"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usar o 7-Mac"
+            "value" : "Usar o 7zzUI"
           }
         }
       }

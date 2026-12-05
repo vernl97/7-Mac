@@ -154,7 +154,7 @@ final class AppModel: JobInteraction {
         for folder in folders.sorted(by: { $0.path < $1.path }) {
             if FolderAccess.shared.prepare(folder) { continue }
             NSApp.activate()
-            let message = String(localized: "7-Mac needs your permission to use the folder “\(folder.lastPathComponent)”. Choose it, or a folder that contains it — your home folder, for instance — and 7-Mac will not ask again for anything inside.")
+            let message = String(localized: "7zzUI needs your permission to use the folder “\(folder.lastPathComponent)”. Choose it, or a folder that contains it — your home folder, for instance — and 7zzUI will not ask again for anything inside.")
             guard await askWritableFolder(message: message, suggesting: folder) != nil else { return false }
             guard FolderAccess.shared.prepare(folder) else {
                 let alert = NSAlert()

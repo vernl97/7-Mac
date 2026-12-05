@@ -156,7 +156,7 @@ nonisolated public final class Archive: @unchecked Sendable {
         // A nested archive reads through its parent's stream, so the two
         // must never run at once: they share the parent's queue.
         self.queue = parent?.queue
-            ?? DispatchQueue(label: "eu.dgnet.7-Mac.archive.\(ObjectIdentifier(archive).hashValue)")
+            ?? DispatchQueue(label: "com.lahloh.7zzUI.archive.\(ObjectIdentifier(archive).hashValue)")
         self.parent = parent
         pathInParent = archive.pathInParent
         // Writing a nested archive would produce a new copy of it, not a new
@@ -189,7 +189,7 @@ nonisolated public final class Archive: @unchecked Sendable {
         }
     }
 
-    private static let openQueue = DispatchQueue(label: "eu.dgnet.7-Mac.archive.open",
+    private static let openQueue = DispatchQueue(label: "com.lahloh.7zzUI.archive.open",
                                                  attributes: .concurrent)
 
     /// Opens entry `index` as an archive without extracting it, reading

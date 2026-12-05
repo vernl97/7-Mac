@@ -40,7 +40,7 @@ xcodebuild -project "$REPO_ROOT/7-Mac.xcodeproj" -scheme 7-Mac -configuration "$
 }
 
 PRODUCTS="$WORK/dd/Build/Products/$CONFIG"
-APP="$PRODUCTS/7-Mac.app"
+APP="$PRODUCTS/7zzUI.app"
 FRAMEWORKS="$APP/Contents/Frameworks"
 BINARY="$FRAMEWORKS/SevenZipKit.framework/Versions/A/SevenZipKit"
 
@@ -70,7 +70,7 @@ check "no non-system dependencies" "" "$foreign"
 
 if [ "$CONFIG" = "Release" ]; then
     check "the framework is universal" "x86_64 arm64" "$(lipo -archs "$BINARY")"
-    check "the app is universal"       "x86_64 arm64" "$(lipo -archs "$APP/Contents/MacOS/7-Mac")"
+    check "the app is universal"       "x86_64 arm64" "$(lipo -archs "$APP/Contents/MacOS/7zzUI")"
 fi
 
 printf '\nengine\n'
@@ -142,7 +142,7 @@ check "we are only an alternative for .zip" \
 # The first piece of a split archive is only an alternative: `.aa` and `.001`
 # do not make a file an archive on their own.
 check "we are only an alternative for split volumes" \
-                                   "Alternate" "$(handler com.michediana.Seven-Mac.split-volume)"
+                                   "Alternate" "$(handler com.lahloh.7zzUI.split-volume)"
 # Importing a type is only worth it if we open it, at whatever rank.
 unhandled=$(/usr/libexec/PlistBuddy -c 'Print :UTImportedTypeDeclarations' "$plist" \
     | awk '$1 == "UTTypeIdentifier" { print $3 }' \

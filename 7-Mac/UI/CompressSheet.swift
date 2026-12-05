@@ -17,10 +17,14 @@ struct CompressSheet: View {
     @State private var newProfileName = ""
 
     var body: some View {
+        // The grouped form runs to the sheet's edges with the buttons
+        // below a divider, as in Check Permissions: padded all round, its
+        // sections were inset twice and floated as cards in a frame.
         VStack(alignment: .leading, spacing: 0) {
             Text("Compress \(summary)")
                 .font(.headline)
-                .padding(.bottom, 12)
+                .padding(.horizontal, 20)
+                .padding(.top, 20)
 
             Form {
                 Picker("Format", selection: $draft.formatName) {
@@ -85,6 +89,7 @@ struct CompressSheet: View {
             }
             .formStyle(.grouped)
 
+            Divider()
             HStack {
                 Spacer()
                 Button("Cancel", role: .cancel) { model.compressionDraft = nil }
@@ -92,9 +97,8 @@ struct CompressSheet: View {
                 Button("Compress") { model.startCompression(draft) }
                     .keyboardShortcut(.defaultAction)
             }
-            .padding(.top, 12)
+            .padding(16)
         }
-        .padding(20)
         .frame(width: 520)
         .frame(maxHeight: 720)
         .alert("Save Preset", isPresented: $isNamingProfile) {

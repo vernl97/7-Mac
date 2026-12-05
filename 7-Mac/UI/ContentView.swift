@@ -51,8 +51,15 @@ struct ContentView: View {
         // forth and flicker.
         .onDrop(of: [.fileURL], delegate: WindowDropDelegate(width: width, side: $dropSide, model: model))
         .navigationSubtitle(subtitle)
+        // Nothing gathered: the title would only name the app over an empty
+        // window, as a blank Finder window has none. It comes back with the
+        // count under it, which is what it is there to carry. The window
+        // keeps its name for the Window menu and Mission Control.
+        .hidesTitle(subtitle.isEmpty)
         .toolbar {
-            ToolbarItemGroup {
+            // Named, not left automatic: without the title the automatic
+            // placement slides up against the traffic lights.
+            ToolbarItemGroup(placement: .primaryAction) {
                 Button("Open…", systemImage: "folder") {
                     model.chooseArchivesToBrowse()
                 }
@@ -175,9 +182,19 @@ private struct DropChoice: View {
     let subtitle: LocalizedStringKey
     let symbol: String
     let isActive: Bool
-    private let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
 
+    /// The two targets are a drop boundary, the one frame here that has a
+    /// job. On macOS 26 and later their corners follow the window's, which
+    /// macOS 27 made tighter, instead of a radius of our own.
     var body: some View {
+        if #available(macOS 26, *) {
+            framed(in: ConcentricRectangle(corners: .concentric(minimum: 12), isUniform: false))
+        } else {
+            framed(in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+    }
+
+    private func framed<S: Shape>(in shape: S) -> some View {
         VStack(spacing: 10) {
             Image(systemName: symbol)
                 .font(.system(size: 40, weight: .light))
@@ -193,10 +210,14 @@ private struct DropChoice: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(isActive ? Color.accentColor.opacity(0.12) : .clear, in: shape)
         .overlay {
+            // A stroke inset by half its width, as `strokeBorder` would
+            // draw it: the concentric shape cannot be inset itself.
             if isActive {
-                shape.strokeBorder(Color.accentColor, lineWidth: 2)
+                shape.stroke(Color.accentColor, lineWidth: 2)
+                    .padding(1)
             } else {
-                shape.strokeBorder(.tertiary, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+                shape.stroke(.tertiary, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+                    .padding(0.75)
             }
         }
     }
@@ -209,16 +230,26 @@ private struct EmptyState: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        ContentUnavailableView {
-            Label("Drop files here", systemImage: "archivebox")
-        } description: {
-            Text("Archives are gathered to extract, anything else to compress. Nothing starts until you say so.")
-        } actions: {
-            Button("Choose Archives…") { model.chooseArchivesToStage() }
-                .help("Click to choose archives to extract")
-            Button("Choose Files…") { model.chooseItemsToStage() }
-                .help("Click to choose files and folders to archive")
+        // Laid out by hand: `ContentUnavailableView` keeps a fixed gap
+        // between icon and title that read as too loose without a
+        // description under it.
+        VStack(spacing: 6) {
+            Image(systemName: "archivebox")
+                .font(.system(size: 44, weight: .light))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+            Text("Drop files here")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.secondary)
+            HStack {
+                Button("Choose Archives…") { model.chooseArchivesToStage() }
+                    .help("Click to choose archives to extract")
+                Button("Choose Files…") { model.chooseItemsToStage() }
+                    .help("Click to choose files and folders to archive")
+            }
+            .padding(.top, 10)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -320,7 +351,7 @@ private struct MainList: View {
         .onChange(of: validIDs) { _, ids in
             selection.formIntersection(ids)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        .edgeBar(.bottom) {
             ActionBar()
         }
     }
@@ -453,6 +484,7 @@ private struct MainList: View {
 
 /// The bottom bar: clearing on the left, starting on the right, one
 /// default button — where a Mac window keeps the button that commits.
+/// The list scrolls under it: see `edgeBar`.
 private struct ActionBar: View {
     @Environment(AppModel.self) private var model
 
@@ -460,34 +492,30 @@ private struct ActionBar: View {
         let hasArchives = !model.stagedArchives.isEmpty
         let hasItems = !model.stagedItems.isEmpty
 
-        VStack(spacing: 0) {
-            Divider()
-            HStack(spacing: 8) {
-                if hasArchives || hasItems {
-                    Button("Clear") {
-                        model.clearStagedArchives()
-                        model.clearStaged()
-                    }
-                }
-                if model.queue.hasFinishedJobs {
-                    Button("Clear Finished") { model.queue.clearFinished() }
-                }
-                Spacer(minLength: 8)
-                if hasArchives {
-                    Button("Start Extraction") { model.extractStaged() }
-                        // Return starts whichever is alone; with both
-                        // gathered, it is the archive, which asks first.
-                        .keyboardShortcut(hasItems ? nil : .defaultAction)
-                }
-                if hasItems {
-                    Button("Create Archive…") { model.compressStaged() }
-                        .keyboardShortcut(.defaultAction)
+        HStack(spacing: 8) {
+            if hasArchives || hasItems {
+                Button("Clear") {
+                    model.clearStagedArchives()
+                    model.clearStaged()
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
+            if model.queue.hasFinishedJobs {
+                Button("Clear Finished") { model.queue.clearFinished() }
+            }
+            Spacer(minLength: 8)
+            if hasArchives {
+                Button("Start Extraction") { model.extractStaged() }
+                    // Return starts whichever is alone; with both
+                    // gathered, it is the archive, which asks first.
+                    .keyboardShortcut(hasItems ? nil : .defaultAction)
+            }
+            if hasItems {
+                Button("Create Archive…") { model.compressStaged() }
+                    .keyboardShortcut(.defaultAction)
+            }
         }
-        .background(.bar)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
     }
 }
 

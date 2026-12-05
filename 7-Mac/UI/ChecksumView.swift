@@ -28,38 +28,52 @@ struct ChecksumView: View {
     @Bindable var model: ChecksumModel
     var onClose: (() -> Void)?
 
+    /// In a window of its own the choice of methods and the field to paste
+    /// into are commands on what the window shows, so they go in its
+    /// toolbar. A sheet has no toolbar, and keeps them in a bar on top.
+    private var hasToolbar: Bool { onClose == nil }
+
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            Divider()
-            results
-            Divider()
-            footer
+        results
+        .edgeBar(.top, isPresent: !hasToolbar) {
+            HStack(spacing: 10) {
+                methodsMenu
+                expectedField
+            }
+            .padding(10)
+        }
+        .edgeBar(.bottom) { footer }
+        .toolbar {
+            if hasToolbar {
+                ToolbarItem { methodsMenu }
+                ToolbarItem { expectedField.frame(width: 300) }
+            }
         }
         .task { if model.report == nil { model.run() } }
         .onChange(of: model.methods) { model.run() }
         .onDisappear { model.cancel() }
     }
 
-    private var header: some View {
-        HStack(spacing: 10) {
-            Menu {
-                ForEach(ChecksumModel.availableMethods, id: \.self) { method in
-                    Toggle(method, isOn: Binding(get: { model.methods.contains(method) },
-                                                 set: { _ in model.toggle(method) }))
-                }
-            } label: {
-                Label(model.methods.joined(separator: ", "), systemImage: "number")
+    private var methodsMenu: some View {
+        Menu {
+            ForEach(ChecksumModel.availableMethods, id: \.self) { method in
+                Toggle(method, isOn: Binding(get: { model.methods.contains(method) },
+                                             set: { _ in model.toggle(method) }))
             }
-            .fixedSize()
-            .help("Choose which checksums to compute")
-
-            TextField("Paste a checksum to compare", text: $model.expected)
-                .textFieldStyle(.roundedBorder)
-                .font(.body.monospaced())
-            comparison
+        } label: {
+            // A toolbar draws a label icon-only; the methods chosen are the
+            // point of the menu, so their names stay in view.
+            Label(model.methods.joined(separator: ", "), systemImage: "number")
+                .labelStyle(.titleAndIcon)
         }
-        .padding(10)
+        .fixedSize()
+        .help("Choose which checksums to compute")
+    }
+
+    private var expectedField: some View {
+        TextField("Paste a checksum to compare", text: $model.expected)
+            .textFieldStyle(.roundedBorder)
+            .font(.body.monospaced())
     }
 
     @ViewBuilder
@@ -145,6 +159,9 @@ struct ChecksumView: View {
 
     private var footer: some View {
         HStack(spacing: 10) {
+            // Next to the totals rather than by the field, which may be in
+            // the toolbar.
+            comparison
             if let report = model.report {
                 Text("\(Display.count(report.files, .file)), \(Display.bytes(report.bytes))")
                 if !report.failures.isEmpty {

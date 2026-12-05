@@ -1,85 +1,55 @@
 {
-  "color-space-for-untagged-svg-colors" : "display-p3",
-  "features" : [
-    "refractivity"
-  ],
   "fill" : {
     "linear-gradient" : [
-      "srgb:1.00000,0.74384,0.38334,1.00000",
-      "srgb:1.00000,0.04039,0.99130,1.00000"
-    ],
-    "orientation" : {
-      "start" : {
-        "x" : 0.5,
-        "y" : 0
-      },
-      "stop" : {
-        "x" : 0.5,
-        "y" : 0.7
-      }
-    }
+      "display-p3:0.00000,0.00000,0.00000,1.00000",
+      "display-p3:0.11681,0.11681,0.11681,1.00000"
+    ]
   },
   "groups" : [
     {
-      "blur-material" : 0.5,
       "layers" : [
         {
-          "fill-specializations" : [
-            {
-              "value" : "automatic"
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "linear-gradient" : [
-                  "srgb:1.00000,0.74384,0.38334,1.00000",
-                  "srgb:1.00000,0.04039,0.99130,1.00000"
-                ],
-                "orientation" : {
-                  "start" : {
-                    "x" : 0.5,
-                    "y" : 0
-                  },
-                  "stop" : {
-                    "x" : 0.5,
-                    "y" : 0.7
-                  }
-                }
-              }
-            },
-            {
-              "appearance" : "tinted",
-              "value" : {
-                "solid" : "srgb:1.00000,0.95117,0.97442,1.00000"
-              }
-            }
-          ],
-          "glass" : true,
-          "hidden" : false,
-          "image-name" : "7macicon 2.svg",
-          "name" : "7macicon 2",
+          "blend-mode" : "hard-light",
+          "image-name" : "04-emblem-7-classic-rounded.svg",
+          "name" : "04-emblem-7-classic-rounded",
           "position" : {
-            "scale" : 0.74,
+            "scale" : 1.78,
             "translation-in-points" : [
-              -0.0001650141792879367,
-              -0.0003244346577275792
+              0,
+              -184
+            ]
+          }
+        },
+        {
+          "image-name" : "03-zipper-slider.svg",
+          "name" : "03-zipper-slider",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              0,
+              -86
+            ]
+          }
+        },
+        {
+          "image-name" : "02-zipper-track.svg",
+          "name" : "02-zipper-track",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              0,
+              -85.57962963265607
             ]
           }
         }
       ],
-      "lighting" : "individual",
-      "refractivity" : {
-        "depth" : 1,
-        "enabled" : true,
-        "strength" : 1
-      },
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.5
       },
       "translucency" : {
         "enabled" : true,
-        "value" : 0.5
+        "value" : 0.3
       }
     }
   ],

@@ -19,18 +19,44 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var preferences = model.preferences
 
+        // Tabs, as in every Mac app's settings window: one page of eight
+        // sections read as a long form rather than as settings, and the
+        // toolbar tabs are what the system draws for a Settings scene.
+        TabView {
+            general(preferences: $preferences)
+                .tabItem { Label("General", systemImage: "gearshape") }
+            extracting(preferences: $preferences)
+                .tabItem { Label("Extract", systemImage: "arrow.down.doc") }
+            compressing(preferences: $preferences)
+                .tabItem { Label("Compress", systemImage: "doc.zipper") }
+            passwords(preferences: $preferences)
+                .tabItem { Label("Passwords", systemImage: "key") }
+        }
+        .frame(width: 500)
+        .sheet(isPresented: $showsPermissions) {
+            PermissionsView()
+                .environment(model)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            finderMenuEnabled = FIFinderSyncController.isExtensionEnabled
+            isDefaultApp = DefaultArchiveApp.isDefault
+        }
+    }
+
+    private func general(preferences: Bindable<Preferences>) -> some View {
         Form {
-            Section("Appearance") {
-                Picker("Appearance", selection: $preferences.appearance) {
+            Section {
+                // A menu row like the pickers below it: a segmented control
+                // in a grouped form never filled its row and left a gap.
+                Picker("Appearance", selection: preferences.appearance) {
                     ForEach(AppearanceChoice.allCases) { choice in
                         Text(choice.title).tag(choice)
                     }
                 }
-                .pickerStyle(.segmented)
             }
 
-            Section("Opening") {
-                LabeledContent("Default app for archives") {
+            Section {
+                LabeledContent("Default app") {
                     HStack {
                         Text(isDefaultApp ? "7-Mac" : "Another app")
                             .foregroundStyle(.secondary)
@@ -44,18 +70,19 @@ struct SettingsView: View {
                         }
                     }
                 }
-                Picker("Opening an archive from the Finder", selection: $preferences.openAction) {
+                Picker("Open from Finder", selection: preferences.openAction) {
                     ForEach(OpenAction.allCases) { action in
                         Text(action.title).tag(action)
                     }
                 }
-                Text("Dropping an archive on the 7-Mac window always extracts it. File › Open… always shows its contents.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            } header: {
+                Text("Opening")
+            } footer: {
+                Text("Archives dropped on the window are always extracted. File › Open… always shows contents.")
             }
 
-            Section("Finder") {
-                LabeledContent("7-Mac menu in the Finder") {
+            Section {
+                LabeledContent("Finder menu") {
                     HStack {
                         Text(finderMenuEnabled ? "On" : "Off")
                             .foregroundStyle(.secondary)
@@ -64,89 +91,120 @@ struct SettingsView: View {
                         }
                     }
                 }
-                Text("Right-click files in the Finder to extract, open, test or compress them with 7-Mac. The switch is in System Settings, under Login Items & Extensions.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-                finderMenuEnabled = FIFinderSyncController.isExtensionEnabled
-                isDefaultApp = DefaultArchiveApp.isDefault
+            } header: {
+                Text("Finder")
+            } footer: {
+                Text("Adds 7-Mac to the right-click menu in the Finder. Turn it on in System Settings › Login Items & Extensions.")
             }
 
-            Section("Extracting") {
-                Picker("Put files", selection: $preferences.destinationPolicy) {
+            Section {
+                Button("Check Permissions…") { showsPermissions = true }
+            } header: {
+                Text("Permissions")
+            } footer: {
+                Text("7-Mac can only write to folders you have allowed.")
+            }
+        }
+        .formStyle(.grouped)
+        .fixedSize(horizontal: false, vertical: true)
+        // Sized to its content, so a scroll bar can only be a few points
+        // of rounding.
+        .scrollDisabled(true)
+    }
+
+    private func extracting(preferences: Bindable<Preferences>) -> some View {
+        Form {
+            Section {
+                Picker("Put files", selection: preferences.destinationPolicy) {
                     ForEach(DestinationPolicy.allCases) { policy in
                         Text(policy.title).tag(policy)
                     }
                 }
-                if preferences.destinationPolicy == .fixedFolder {
+                if preferences.wrappedValue.destinationPolicy == .fixedFolder {
                     LabeledContent("Folder") {
                         HStack(spacing: 8) {
-                            Text(preferences.fixedDestination?.lastPathComponent ?? String(localized: "Not chosen"))
-                                .foregroundStyle(preferences.fixedDestination == nil ? .secondary : .primary)
-                            Spacer(minLength: 0)
+                            Text(preferences.wrappedValue.fixedDestination?.lastPathComponent ?? String(localized: "Not chosen"))
+                                .foregroundStyle(preferences.wrappedValue.fixedDestination == nil ? .secondary : .primary)
                             Button("Choose…") { chooseFixedFolder() }
                         }
                     }
                 }
-                Picker("If a file is already there", selection: $preferences.overwritePolicy) {
+                Picker("If file exists", selection: preferences.overwritePolicy) {
                     ForEach(SZKOverwritePolicy.offered, id: \.rawValue) { policy in
                         Text(policy.title).tag(policy)
                     }
                 }
-                Toggle("Show the result in the Finder", isOn: $preferences.revealWhenDone)
+                Toggle("Show in Finder", isOn: preferences.revealWhenDone)
             }
-
-            Section("Compressing") {
-                Toggle("Leave out macOS system files", isOn: $preferences.excludesSystemFiles)
-                if preferences.excludesSystemFiles {
-                    TextField("Names", text: Binding(
-                        get: { preferences.excludedNames.joined(separator: ", ").replacingOccurrences(of: "\r", with: "\\r") },
-                        set: { preferences.excludedNames = Self.names(from: $0) }),
-                              axis: .vertical)
-                        .lineLimit(2...4)
-                    HStack {
-                        Text("Separate with commas. `*` and `?` work as in the Terminal.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Button("Restore Defaults") {
-                            preferences.excludedNames = Preferences.defaultExcludedNames
-                        }
-                        .controlSize(.small)
-                    }
-                }
-                Toggle("Store symbolic links as links", isOn: $preferences.storesSymbolicLinks)
-                (preferences.storesSymbolicLinks
-                     ? Text("A link is stored as a link and comes back as one.")
-                     : Text("A link is followed, and what it points to is stored in its place."))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Toggle("Store hard links as links", isOn: $preferences.storesHardLinks)
-            }
-
-            Section("Passwords") {
-                Toggle("Offer to remember passwords in the keychain",
-                       isOn: $preferences.offersKeychain)
-                Text("A password is only ever saved when you tick the box in the prompt. Turning this off also stops 7-Mac using the ones it saved before. Saved passwords are keyed to the archive's path, so moving the file forgets it.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            Section("Permissions") {
-                Text("The sandbox grants access to the files you drop, not to the folders around them. Folders you have allowed 7-Mac to write into are remembered.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Button("Check Permissions…") { showsPermissions = true }
-            }
-        }
-        .sheet(isPresented: $showsPermissions) {
-            PermissionsView()
-                .environment(model)
         }
         .formStyle(.grouped)
-        .frame(width: 480)
         .fixedSize(horizontal: false, vertical: true)
+        // Sized to its content, so a scroll bar can only be a few points
+        // of rounding.
+        .scrollDisabled(true)
+    }
+
+    private func compressing(preferences: Bindable<Preferences>) -> some View {
+        let excludes = preferences.wrappedValue.excludesSystemFiles
+        let storesLinks = preferences.wrappedValue.storesSymbolicLinks
+        return Form {
+            Section {
+                Toggle("Skip system files", isOn: preferences.excludesSystemFiles)
+            }
+
+            if excludes {
+                Section {
+                    // Label hidden: as a leading label it squeezed the names
+                    // into a right-aligned column beside it.
+                    TextField("Names", text: Binding(
+                        get: { preferences.wrappedValue.excludedNames.joined(separator: ", ").replacingOccurrences(of: "\r", with: "\\r") },
+                        set: { preferences.wrappedValue.excludedNames = Self.names(from: $0) }),
+                              axis: .vertical)
+                        .labelsHidden()
+                        .lineLimit(2...4)
+                    HStack {
+                        Spacer()
+                        Button("Restore Defaults") {
+                            preferences.wrappedValue.excludedNames = Preferences.defaultExcludedNames
+                        }
+                    }
+                } header: {
+                    Text("Skipped names")
+                } footer: {
+                    Text("Separate with commas. `*` and `?` work as in the Terminal.")
+                }
+            }
+
+            Section {
+                Toggle("Keep symbolic links", isOn: preferences.storesSymbolicLinks)
+                Toggle("Keep hard links", isOn: preferences.storesHardLinks)
+            } footer: {
+                (storesLinks
+                     ? Text("Links are stored as links.")
+                     : Text("Links are replaced by what they point to."))
+            }
+        }
+        .formStyle(.grouped)
+        .fixedSize(horizontal: false, vertical: true)
+        // Sized to its content, so a scroll bar can only be a few points
+        // of rounding.
+        .scrollDisabled(true)
+    }
+
+    private func passwords(preferences: Bindable<Preferences>) -> some View {
+        Form {
+            Section {
+                Toggle("Offer to save in Keychain",
+                       isOn: preferences.offersKeychain)
+            } footer: {
+                Text("A password is saved only if you tick the box in the prompt. Turning this off also ignores saved passwords. They are tied to the archive's path, so moving the file forgets it.")
+            }
+        }
+        .formStyle(.grouped)
+        .fixedSize(horizontal: false, vertical: true)
+        // Sized to its content, so a scroll bar can only be a few points
+        // of rounding.
+        .scrollDisabled(true)
     }
 
     /// `a, b ,, c` → `["a", "b", "c"]`. `Icon\r`, the Finder's custom icon

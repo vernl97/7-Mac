@@ -51,27 +51,37 @@ final class FinderMenu: FIFinderSync {
 
         let submenu = NSMenu(title: "7-Mac")
         if items.allSatisfy(Self.looksLikeArchive) {
-            submenu.addItem(item(String(localized: "Extract"), "arrow.up.bin", #selector(extract)))
-            submenu.addItem(item(String(localized: "Open Without Extracting"), "eye", #selector(browse)))
-            submenu.addItem(item(String(localized: "Test Archive"), "checkmark.seal", #selector(test)))
+            submenu.addItem(item(String(localized: "Extract"), #selector(extract)))
+            submenu.addItem(item(String(localized: "Open Without Extracting"), #selector(browse)))
+            submenu.addItem(item(String(localized: "Test Archive"), #selector(test)))
             submenu.addItem(.separator())
         }
-        submenu.addItem(item(String(localized: "Compress…"), "archivebox", #selector(compress)))
-        submenu.addItem(item(String(localized: "Checksums…"), "number", #selector(checksums)))
+        submenu.addItem(item(String(localized: "Compress…"), #selector(compress)))
+        submenu.addItem(item(String(localized: "Checksums…"), #selector(checksums)))
 
         let root = NSMenuItem(title: "7-Mac", action: nil, keyEquivalent: "")
-        root.image = NSImage(systemSymbolName: "archivebox", accessibilityDescription: nil)
+        root.image = symbolImage("archivebox")
         root.submenu = submenu
         let menu = NSMenu(title: "")
         menu.addItem(root)
         return menu
     }
 
-    private func item(_ title: String, _ symbol: String, _ action: Selector) -> NSMenuItem {
+    private func item(_ title: String, _ action: Selector) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
         item.target = self
-        item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         return item
+    }
+
+    /// FinderSync serializes menu item images as TIFF over XPC without preserving
+    /// `isTemplate`, so a plain template SF Symbol rasterizes black even in Dark Mode.
+    /// Applying a `.labelColor` palette resolves it for the current appearance first.
+    private func symbolImage(_ name: String) -> NSImage? {
+        guard let image = NSImage(systemSymbolName: name, accessibilityDescription: nil) else {
+            return nil
+        }
+        let config = NSImage.SymbolConfiguration(paletteColors: [.labelColor])
+        return image.withSymbolConfiguration(config) ?? image
     }
 
     @objc private func extract(_ sender: NSMenuItem) { send(.extract) }

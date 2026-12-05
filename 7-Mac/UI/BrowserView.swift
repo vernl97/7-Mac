@@ -86,13 +86,13 @@ private struct BrowserContent: View {
     @State private var isDropTargeted = false
 
     var body: some View {
-        VStack(spacing: 0) {
-            if browser.levels.count > 1 || browser.currentFolder != nil {
-                PathBar(browser: browser)
-                Divider()
-            }
-            table
-            Divider()
+        // The path and the status line are bars the table scrolls under,
+        // not panes stacked beside it: see `edgeBar`.
+        table
+        .edgeBar(.top, isPresent: browser.levels.count > 1 || browser.currentFolder != nil) {
+            PathBar(browser: browser)
+        }
+        .edgeBar(.bottom) {
             StatusBar(browser: browser)
         }
         .searchable(text: $browser.searchText, placement: .toolbar, prompt: "Search names")
@@ -240,7 +240,7 @@ private struct BrowserContent: View {
                       systemImage: browser.canEdit ? "plus.circle.fill" : "nosign")
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
-                    .background(.regularMaterial, in: Capsule())
+                    .floatingCapsule()
                     .padding(.bottom, 16)
             }
         }
@@ -336,9 +336,11 @@ private struct BrowserContent: View {
                     .accessibilityHidden(true)
             }
         }
-        ToolbarItemGroup {
+        ToolbarItem {
             // A toolbar draws a picker's choice icon-only; a menu with its
-            // own label keeps the name of the filter in view.
+            // own label keeps the name of the filter in view. It stands
+            // alone: a titled item in a group of bare symbols reads as one
+            // more of them.
             Menu {
                 Picker("Show", selection: $browser.filter) {
                     ForEach(EntryFilter.allCases) { filter in
@@ -352,7 +354,10 @@ private struct BrowserContent: View {
                     .labelStyle(.titleAndIcon)
             }
             .help("Show only one kind of file")
-
+        }
+        // Reading the archive: look, take out, check. One group, so the
+        // toolbar has three besides Back/Forward and the search field.
+        ToolbarItemGroup {
             Button("Quick Look", systemImage: "eye") {
                 if let node = browser.previewableSelection { Task { await browser.preview(node) } }
             }
@@ -363,8 +368,7 @@ private struct BrowserContent: View {
                 chooseDestinationAndExtract()
             }
             .help(browser.extractionSummary)
-        }
-        ToolbarItem {
+
             // Folded away so the search field has room to stay open: when the
             // toolbar runs short, macOS collapses it to a button whose
             // expanded field lets clicks through to the items beneath.
@@ -380,6 +384,7 @@ private struct BrowserContent: View {
             .disabled(browser.activity != nil)
             .help("Test the archive or work out checksums")
         }
+        // Changing the archive.
         ToolbarItemGroup {
             Button("Add Files…", systemImage: "plus") { chooseFilesToAdd() }
                 .disabled(!browser.canEdit)

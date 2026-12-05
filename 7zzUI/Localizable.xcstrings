@@ -5275,6 +5275,7 @@
       }
     },
     "Another app" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8694,6 +8695,7 @@
       }
     },
     "Default app" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9159,48 +9161,48 @@
         }
       }
     },
-    "Double-clicking a .zip, .7z, .rar or any other archive 7zzUI can read will open it here. Disc images keep opening as they do now." : {
+    "Double-clicking a .zip, .7z, .rar or other common archive will open it here. Disc images keep opening as they do now." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Doppelklick auf eine .zip-, .7z-, .rar- oder eine andere Archivdatei, die 7zzUI lesen kann, öffnet sie hier. Disk-Images werden weiterhin wie bisher geöffnet."
+            "value" : "Ein Doppelklick auf eine .zip-, .7z-, .rar- oder eine andere gängige Archivdatei öffnet sie hier. Disk-Images werden weiterhin wie bisher geöffnet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Al hacer doble clic en un .zip, .7z, .rar o cualquier otro archivo comprimido que 7zzUI sepa leer, se abrirá aquí. Las imágenes de disco se siguen abriendo como hasta ahora."
+            "value" : "Al hacer doble clic en un .zip, .7z, .rar u otro archivo comprimido habitual, se abrirá aquí. Las imágenes de disco se siguen abriendo como hasta ahora."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un double-clic sur un .zip, un .7z, un .rar ou toute autre archive que 7zzUI sait lire l’ouvrira ici. Les images disque continuent de s’ouvrir comme maintenant."
+            "value" : "Un double-clic sur un .zip, un .7z, un .rar ou une autre archive courante l’ouvrira ici. Les images disque continuent de s’ouvrir comme maintenant."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Facendo doppio clic su un .zip, .7z, .rar o qualsiasi altro archivio che 7zzUI sa leggere, si aprirà qui. Le immagini disco continuano ad aprirsi come adesso."
+            "value" : "Facendo doppio clic su un .zip, .7z, .rar o un altro archivio comune, si aprirà qui. Le immagini disco continuano ad aprirsi come adesso."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als je dubbelklikt op een .zip, .7z, .rar of een ander archief dat 7zzUI kan lezen, wordt het hier geopend. Schijfkopieën worden nog steeds geopend zoals nu."
+            "value" : "Als je dubbelklikt op een .zip, .7z, .rar of een ander gangbaar archief, wordt het hier geopend. Schijfkopieën worden nog steeds geopend zoals nu."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dwukrotne kliknięcie pliku .zip, .7z, .rar lub innego archiwum, które 7zzUI potrafi odczytać, otworzy go tutaj. Obrazy dysków będą otwierane tak jak dotąd."
+            "value" : "Dwukrotne kliknięcie pliku .zip, .7z, .rar lub innego popularnego archiwum otworzy go tutaj. Obrazy dysków będą otwierane tak jak dotąd."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fazer duplo clique num .zip, .7z, .rar ou em qualquer outro arquivo que o 7zzUI consiga ler irá abri-lo aqui. As imagens de disco continuam a abrir como até agora."
+            "value" : "Fazer duplo clique num .zip, .7z, .rar ou noutro arquivo comum irá abri-lo aqui. As imagens de disco continuam a abrir como até agora."
           }
         }
       }
@@ -12725,52 +12727,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O macOS pede que seja o próprio utilizador a autorizar isto: em Definições do Sistema, em Itens de início de sessão e extensões, ative a extensão do Finder do 7zzUI e depois volte aqui."
-          }
-        }
-      }
-    },
-    "macOS did not let 7zzUI open these: %@. Try again from Settings › General." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS hat 7zzUI nicht erlaubt, diese zu öffnen: %@. Versuche es erneut unter „Einstellungen“ › „Allgemein“."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS no ha dejado que 7zzUI abra estos: %@. Vuelve a intentarlo desde Ajustes › General."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS n’a pas laissé 7zzUI ouvrir ceux-ci : %@. Réessayez depuis Réglages › Général."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS non ha permesso a 7zzUI di aprire questi: %@. Riprova da Impostazioni › Generali."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS liet 7zzUI deze niet openen: %@. Probeer het opnieuw via Instellingen › Algemeen."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS nie pozwolił 7zzUI otworzyć tych elementów: %@. Spróbuj ponownie w Ustawieniach › Ogólne."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O macOS não deixou o 7zzUI abrir estes: %@. Tente novamente em Definições › Geral."
           }
         }
       }
@@ -21358,6 +21314,374 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pode alterar isto mais tarde nas Definições, ou para um único tipo na janela Obter informações do Finder."
+          }
+        }
+      }
+    },
+    "7zzUI already opens these archives." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7zzUI öffnet diese Archive bereits."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7zzUI ya abre estos archivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7zzUI ouvre déjà ces archives."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7zzUI apre già questi archivi."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7zzUI opent deze archieven al."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7zzUI już otwiera te archiwa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O 7zzUI já abre estes arquivos."
+          }
+        }
+      }
+    },
+    "macOS asks you to confirm each archive type separately: %lld in all." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bittet dich, jeden Archivtyp einzeln zu bestätigen: insgesamt %lld."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS te pide confirmar cada tipo de archivo por separado: %lld en total."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS vous demande de confirmer chaque type d’archive séparément : %lld au total."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ti chiede di confermare ogni tipo di archivio separatamente: %lld in tutto."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS vraagt je elk archieftype apart te bevestigen: %lld in totaal."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS poprosi o osobne potwierdzenie każdego typu archiwum: łącznie %lld."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS pede-lhe que confirme cada tipo de arquivo em separado: %lld no total."
+          }
+        }
+      }
+    },
+    "macOS asks you to confirm each archive type separately." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bittet dich, jeden Archivtyp einzeln zu bestätigen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS te pide confirmar cada tipo de archivo por separado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS vous demande de confirmer chaque type d’archive séparément."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ti chiede di confermare ogni tipo di archivio separatamente."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS vraagt je elk archieftype apart te bevestigen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS poprosi o osobne potwierdzenie każdego typu archiwum."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS pede-lhe que confirme cada tipo de arquivo em separado."
+          }
+        }
+      }
+    },
+    "macOS asks you to confirm this change." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bittet dich, diese Änderung zu bestätigen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS te pide confirmar este cambio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS vous demande de confirmer cette modification."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS ti chiede di confermare questa modifica."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS vraagt je deze wijziging te bevestigen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS poprosi o potwierdzenie tej zmiany."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS pede-lhe que confirme esta alteração."
+          }
+        }
+      }
+    },
+    "macOS did not let 7zzUI open these: %@. Try again from Settings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS hat 7zzUI nicht erlaubt, diese zu öffnen: %@. Versuche es erneut in den Einstellungen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS no ha dejado que 7zzUI abra estos: %@. Vuelve a intentarlo desde Ajustes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS n’a pas laissé 7zzUI ouvrir ceux-ci : %@. Réessayez depuis Réglages."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS non ha permesso a 7zzUI di aprire questi: %@. Riprova da Impostazioni."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS liet 7zzUI deze niet openen: %@. Probeer het opnieuw via Instellingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nie pozwolił 7zzUI otworzyć tych elementów: %@. Spróbuj ponownie w Ustawieniach."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS não deixou o 7zzUI abrir estes: %@. Tente novamente em Definições."
+          }
+        }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguna"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma"
+          }
+        }
+      }
+    },
+    "Open archives with" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive öffnen mit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir archivos con"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les archives avec"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri gli archivi con"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archieven openen met"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwieraj archiwa w"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir arquivos com"
+          }
+        }
+      }
+    },
+    "Use 7zzUI for All" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7zzUI für alle verwenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar 7zzUI para todos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser 7zzUI pour tous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa 7zzUI per tutti"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik 7zzUI voor alles"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyj 7zzUI dla wszystkich"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar o 7zzUI para todos"
           }
         }
       }

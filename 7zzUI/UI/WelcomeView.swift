@@ -26,6 +26,8 @@ struct WelcomeView: View {
     /// Set when the system turned down part of the request.
     @State private var refusal: String?
     @State private var finderMenuEnabled = FIFinderSyncController.isExtensionEnabled
+    /// Curated types another app still opens: one system dialog each.
+    @State private var typesToChange = DefaultArchiveApp.typesToChange.count
 
     var body: some View {
         VStack(spacing: 0) {
@@ -53,6 +55,7 @@ struct WelcomeView: View {
         .interactiveDismissDisabled()
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             finderMenuEnabled = FIFinderSyncController.isExtensionEnabled
+            typesToChange = DefaultArchiveApp.typesToChange.count
         }
     }
 
@@ -67,7 +70,21 @@ struct WelcomeView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Open archives with 7zzUI?")
                     .font(.title2.bold())
-                Text("Double-clicking a .zip, .7z, .rar or any other archive 7zzUI can read will open it here. Disc images keep opening as they do now.")
+                Text("Double-clicking a .zip, .7z, .rar or other common archive will open it here. Disc images keep opening as they do now.")
+                // macOS asks once per type, with no way to answer for all.
+                if typesToChange > 1 {
+                    Text("macOS asks you to confirm each archive type separately: \(typesToChange) in all.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else if typesToChange == 1 {
+                    Text("macOS asks you to confirm this change.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("7zzUI already opens these archives.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
                 Text("You can change this later in Settings, or for a single type in the Finder’s Get Info window.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -110,7 +127,7 @@ struct WelcomeView: View {
     private var buttons: some View {
         switch step {
         case .defaultApp:
-            if refusal != nil {
+            if refusal != nil || typesToChange == 0 {
                 Button("Continue") { step = .finderMenu }
                     .keyboardShortcut(.defaultAction)
             } else {
@@ -145,7 +162,7 @@ struct WelcomeView: View {
                 step = .finderMenu
             } else {
                 let names = refused.map { $0.preferredFilenameExtension.map { ".\($0)" } ?? $0.identifier }
-                refusal = String(localized: "macOS did not let 7zzUI open these: \(names.formatted(.list(type: .and))). Try again from Settings › General.")
+                refusal = String(localized: "macOS did not let 7zzUI open these: \(names.formatted(.list(type: .and))). Try again from Settings.")
             }
         }
     }

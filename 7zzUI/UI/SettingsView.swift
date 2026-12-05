@@ -10,7 +10,7 @@ import SevenZipKit
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
-    @State private var isDefaultApp = DefaultArchiveApp.isDefault
+    @State private var handlers = SettingsView.currentHandlers()
     @State private var finderChecks: [PermissionCheck] = []
     @State private var folderChecks: [PermissionCheck] = []
     @State private var confirmsForgetAll = false
@@ -38,7 +38,7 @@ struct SettingsView: View {
         // Asked again whenever the app comes back to the front: these switches
         // live in System Settings, and that is where the person just was.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            isDefaultApp = DefaultArchiveApp.isDefault
+            handlers = Self.currentHandlers()
             refreshPermissions()
         }
     }
@@ -56,20 +56,22 @@ struct SettingsView: View {
             }
 
             Section {
-                LabeledContent("Default app") {
+                ForEach(DefaultArchiveApp.formats) { format in
+                    defaultAppRow(format)
+                }
+                if handlers.values.contains(where: { !$0.isOurs }) {
                     HStack {
-                        Text(isDefaultApp ? "7zzUI" : "Another app")
-                            .foregroundStyle(.secondary)
-                        if !isDefaultApp {
-                            Button("Use 7zzUI") {
-                                Task {
-                                    await DefaultArchiveApp.makeDefault()
-                                    isDefaultApp = DefaultArchiveApp.isDefault
-                                }
-                            }
-                        }
+                        Spacer()
+                        Button("Use 7zzUI for All") { makeDefault(DefaultArchiveApp.formats) }
                     }
                 }
+            } header: {
+                Text("Open archives with")
+            } footer: {
+                Text("macOS asks you to confirm each archive type separately.")
+            }
+
+            Section {
                 Picker("Open from Finder", selection: preferences.openAction) {
                     ForEach(OpenAction.allCases) { action in
                         Text(action.title).tag(action)
@@ -86,6 +88,40 @@ struct SettingsView: View {
         // Sized to its content, so a scroll bar can only be a few points
         // of rounding.
         .scrollDisabled(true)
+    }
+
+    private struct Handler {
+        let isOurs: Bool
+        let name: String?
+    }
+
+    private static func currentHandlers() -> [String: Handler] {
+        Dictionary(uniqueKeysWithValues: DefaultArchiveApp.formats.map {
+            ($0.id, Handler(isOurs: DefaultArchiveApp.isDefault($0), name: DefaultArchiveApp.handlerName(for: $0)))
+        })
+    }
+
+    private func defaultAppRow(_ format: ArchiveFormatChoice) -> some View {
+        let handler = handlers[format.id]
+        return LabeledContent(format.name) {
+            HStack {
+                Text(handler?.isOurs == true ? "7zzUI" : (handler?.name ?? String(localized: "None")))
+                    .foregroundStyle(.secondary)
+                if handler?.isOurs != true {
+                    Button("Use 7zzUI") { makeDefault([format]) }
+                        .controlSize(.small)
+                }
+            }
+        }
+    }
+
+    private func makeDefault(_ formats: [ArchiveFormatChoice]) {
+        Task {
+            for format in formats {
+                await DefaultArchiveApp.makeDefault(format)
+                handlers = Self.currentHandlers()
+            }
+        }
     }
 
     private func extracting(preferences: Bindable<Preferences>) -> some View {

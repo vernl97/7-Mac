@@ -13,13 +13,18 @@
     </linearGradient>
   </defs>
 
-  <!-- Classic 7-Zip boxed "7" cutout only, centered at x=512, y=666..836 -->
+  <!-- Classic 7-Zip rounded boxed "7" cutout only, centered at x=512, y=666..836 -->
   <g filter="url(#emblemShadow)">
     <path fill-rule="evenodd"
-          d="M 424 666
-             L 600 666
-             L 600 836
-             L 424 836 Z
+          d="M 460 666
+             H 564
+             A 36 36 0 0 1 600 702
+             V 800
+             A 36 36 0 0 1 564 836
+             H 460
+             A 36 36 0 0 1 424 800
+             V 702
+             A 36 36 0 0 1 460 666 Z
              M 460 692
              L 570 692
              L 570 725

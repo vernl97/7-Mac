@@ -155,3 +155,11 @@ struct WelcomeView: View {
         dismiss()
     }
 }
+
+#if DEBUG
+#Preview {
+    let prefs = Preferences(defaults: UserDefaults(suiteName: "Preview-\(UUID().uuidString)")!)
+    return WelcomeView()
+        .environment(AppModel(preferences: prefs))
+}
+#endif

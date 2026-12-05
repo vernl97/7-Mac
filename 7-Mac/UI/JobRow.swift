@@ -68,3 +68,24 @@ struct JobRow: View {
         }
     }
 }
+
+#if DEBUG
+#Preview("Running") {
+    let job = Job(.extract(archive: URL(filePath: "/tmp/ProjectBackup.7z")))
+    job.begin()
+    job.totalBytes = 120_000_000
+    job.completedBytes = 48_000_000
+    return JobRow(job: job)
+        .padding()
+        .frame(width: 480)
+}
+
+#Preview("Finished") {
+    let job = Job(.extract(archive: URL(filePath: "/tmp/Assets.zip")))
+    job.begin()
+    job.finish(ArchiveOutcome(files: 42, folders: 5, bytes: 18_400_000), at: URL(filePath: "/tmp/Assets"))
+    return JobRow(job: job)
+        .padding()
+        .frame(width: 480)
+}
+#endif

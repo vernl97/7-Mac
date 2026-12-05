@@ -225,3 +225,11 @@ struct SettingsView: View {
         }
     }
 }
+
+#if DEBUG
+#Preview {
+    let prefs = Preferences(defaults: UserDefaults(suiteName: "Preview-\(UUID().uuidString)")!)
+    return SettingsView()
+        .environment(AppModel(preferences: prefs))
+}
+#endif

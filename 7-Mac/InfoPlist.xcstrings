@@ -149,6 +149,12 @@
       "comment" : "Bundle display name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "7-Mac"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -161,6 +167,12 @@
       "comment" : "Bundle name",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "7-Mac"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
@@ -1128,5 +1140,5 @@
       }
     }
   },
-  "version" : "1.0"
+  "version" : "1.3"
 }

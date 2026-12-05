@@ -22,6 +22,9 @@ nonisolated struct CompressionRequest: Sendable {
     var excludedNames: [String] = []
     var storesSymbolicLinks = true
     var storesHardLinks = true
+    /// The person chose this name in the save panel and confirmed replacing
+    /// the file already there. Without it a taken name steps aside instead.
+    var replacesExisting = false
 }
 
 /// Entries picked in a browser window, out of an archive it already has
@@ -271,11 +274,6 @@ final class Job: Identifiable {
             var parts = [Display.count(outcome.files, .file)]
             if outcome.folders > 0 {
                 parts.append(Display.count(outcome.folders, .folder))
-            }
-            if isExtraction {
-                parts.append(Display.bytes(outcome.bytes))
-            } else if outcome.archiveSize > 0 {
-                parts.append(Display.bytes(outcome.archiveSize))
             }
             if !outcome.entryErrors.isEmpty {
                 parts.append(String(localized: "\(outcome.entryErrors.count) skipped"))

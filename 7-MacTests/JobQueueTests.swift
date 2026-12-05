@@ -169,6 +169,33 @@ final class JobQueueTests: XCTestCase {
         XCTAssertEqual(jobs[1].resultURL?.lastPathComponent, "made 2.7z")
     }
 
+    /// A replace confirmed in the save panel writes over the old archive
+    /// rather than stepping aside, and leaves no temporary file behind.
+    func testAConfirmedReplaceOverwritesTheOldArchive() async throws {
+        let output = fixtures.path("out/made.7z")
+        try FileManager.default.createDirectory(at: output.deletingLastPathComponent(),
+                                                withIntermediateDirectories: true)
+        try Data("not an archive".utf8).write(to: output)
+        var request = CompressionRequest(sources: [fixtures.tree],
+                                         output: output,
+                                         formatName: "7z",
+                                         profile: .fast,
+                                         password: nil,
+                                         encryptsHeader: false)
+        request.replacesExisting = true
+
+        let job = try XCTUnwrap(queue.enqueue([.compress(request)]).first)
+        try await finish(job)
+
+        XCTAssertEqual(job.state, .finished, job.statusLine)
+        XCTAssertEqual(job.resultURL?.lastPathComponent, "made.7z")
+        let opened = try await Archive.open(output)
+        XCTAssertTrue(opened.entries.contains { $0.path == "tree/hello.txt" })
+        let left = try FileManager.default.contentsOfDirectory(
+            atPath: output.deletingLastPathComponent().path(percentEncoded: false))
+        XCTAssertEqual(left, ["made.7z"])
+    }
+
     // MARK: - Cancelling
 
     func testCancellingAWaitingJobNeverStartsIt() async throws {

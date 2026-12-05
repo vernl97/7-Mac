@@ -303,8 +303,25 @@ final class JobQueue {
 
         // `create` refuses to write over an existing file, which is the right
         // default for the engine and the wrong one for a queue: two jobs may
-        // have picked the same name minutes apart.
-        output = ArchiveNaming.unique(output)
+        // have picked the same name minutes apart. A replace the person
+        // confirmed is built beside the old file and swapped in only once it
+        // is whole, so a failed or cancelled job leaves the old archive alone.
+        // Split output never lands on the chosen name itself, so it always
+        // steps aside.
+        let replacing = request.replacesExisting && request.volumeSize == 0
+            && output == request.output
+            && FileManager.default.fileExists(atPath: output.path(percentEncoded: false))
+        let destination = output
+        if replacing {
+            output = output.deletingLastPathComponent()
+                .appending(component: ".7-Mac-\(UUID().uuidString)-\(output.lastPathComponent)")
+        } else {
+            output = ArchiveNaming.unique(output)
+        }
+        var built = false
+        defer {
+            if replacing && !built { try? FileManager.default.removeItem(at: output) }
+        }
 
         // A source macOS will not let us read at all — the Photos library is
         // the usual one, behind its own privacy switch — would go in as an
@@ -325,6 +342,11 @@ final class JobQueue {
                                                storesHardLinks: request.storesHardLinks,
                                                onProgress: progressSink(job))
             .adding(entryErrors: unreadable)
+        if replacing {
+            _ = try FileManager.default.replaceItemAt(destination, withItemAt: output)
+            built = true
+            return (outcome, destination)
+        }
         // Split output is `name.7z.001`, `.002`…; the first volume is what
         // to show, and what opens the set.
         if request.volumeSize > 0 {

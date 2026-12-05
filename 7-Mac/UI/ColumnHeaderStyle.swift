@@ -72,8 +72,20 @@ final class StylerView: NSView {
 
     deinit { if let monitor { NSEvent.removeMonitor(monitor) } }
 
+    // Like the Finder, the first (Name) column stays put: it can't be
+    // dragged and no other column can be dropped in front of it. SwiftUI owns
+    // the table's delegate, so this is enforced around the mouse tracking.
+    private var lockedFirst: (table: NSTableView, column: NSTableColumn, reordering: Bool)?
+
     private func handle(_ event: NSEvent) {
         if event.type == .leftMouseUp {
+            if let l = lockedFirst {
+                l.table.allowsColumnReordering = l.reordering
+                if let now = l.table.tableColumns.firstIndex(of: l.column), now != 0 {
+                    l.table.moveColumn(now, toColumn: 0)
+                }
+                lockedFirst = nil
+            }
             if let p = pressedCell { p.cell.setPressed(false, frame: p.frame, in: p.view) }
             pressedCell = nil
             return
@@ -81,7 +93,13 @@ final class StylerView: NSView {
         guard event.window === window, let table = nearestTable(), let header = table.headerView else { return }
         let point = header.convert(event.locationInWindow, from: nil)
         guard header.bounds.contains(point) else { return }
+        lockLastColumnEdge(table)
         let index = header.column(at: point)
+        if index >= 0, index < table.tableColumns.count,
+           let first = table.tableColumns.first(where: { !$0.isHidden }) {
+            lockedFirst = (table, first, table.allowsColumnReordering)
+            if table.tableColumns[index] === first { table.allowsColumnReordering = false }
+        }
         guard index >= 0, index < table.tableColumns.count,
               let cell = table.tableColumns[index].headerCell as? FinderHeaderCell else { return }
         let frame = header.headerRect(ofColumn: index)
@@ -94,8 +112,23 @@ final class StylerView: NSView {
         DispatchQueue.main.async { [weak self] in self?.restyle() }
     }
 
+    // The last visible column has no neighbour to its right, so Finder gives
+    // it no resize handle on that edge; otherwise the empty strip after it
+    // reads (and drags) like one more column. It still follows the window
+    // width through autoresizing.
+    private func lockLastColumnEdge(_ table: NSTableView) {
+        let visible = table.tableColumns.filter { !$0.isHidden }
+        for column in visible {
+            let mask: NSTableColumn.ResizingOptions = column === visible.last
+                ? .autoresizingMask : [.autoresizingMask, .userResizingMask]
+            if column.resizingMask != mask { column.resizingMask = mask }
+        }
+        if let header = table.headerView { header.window?.invalidateCursorRects(for: header) }
+    }
+
     private func restyle() {
         guard let table = nearestTable() else { return }
+        lockLastColumnEdge(table)
         for column in table.tableColumns where !(column.headerCell is FinderHeaderCell) {
             let old = column.headerCell
             let cell = FinderHeaderCell(textCell: old.stringValue)
@@ -174,6 +207,10 @@ final class FinderHeaderCell: NSTableHeaderCell {
         let table = (controlView as? NSTableHeaderView)?.tableView
         let sorting = table?.sortDescriptors.first
         let column = table?.tableColumns.first { $0.headerCell === self }
+        // AppKit also draws copies of this cell, with an empty title, in the
+        // strips before the first and after the last column. They aren't a
+        // column, so a divider there looked like one more, draggable column.
+        guard column != nil else { return }
         let isSorted = sorting != nil && sorting?.key == column?.sortDescriptorPrototype?.key
 
         let paragraph = NSMutableParagraphStyle()

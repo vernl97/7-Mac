@@ -52,6 +52,7 @@ struct BrowserWindow: View {
         .frame(minWidth: 640, minHeight: 360)
         .navigationTitle(browser.current?.title ?? browser.url.lastPathComponent)
         .navigationSubtitle(subtitle)
+        .navigationDocument(browser.url)
         .sheet(item: $browser.passwordPrompt) { PasswordSheet(prompt: $0) }
         .alert("Something went wrong",
                isPresented: Binding(get: { browser.problem != nil },
@@ -68,7 +69,6 @@ struct BrowserWindow: View {
         guard let level = browser.current else { return "" }
         let tree = level.tree
         var parts = [level.archive.formatName,
-                     Display.count(UInt64(tree.fileCount), .file),
                      Display.bytes(tree.totalSize)]
         if let packed = tree.totalPackedSize, tree.totalSize > 0, packed > 0 {
             parts.append(String(localized: "\(Display.bytes(packed)) packed"))
@@ -77,27 +77,97 @@ struct BrowserWindow: View {
     }
 }
 
+struct BrowserActions {
+    let canGoBack: Bool
+    let canGoForward: Bool
+    let canGoUp: Bool
+    let canOpenSelection: Bool
+    let canQuickLook: Bool
+    let canEdit: Bool
+    let hasSelection: Bool
+    let hasSingleSelection: Bool
+    let isBusy: Bool
+    let isInspectorShown: Bool
+    let isPathBarShown: Bool
+    let isStatusBarShown: Bool
+    let canIncreaseIconSize: Bool
+    let canDecreaseIconSize: Bool
+    let canResetIconSize: Bool
+
+    let goBack: () -> Void
+    let goForward: () -> Void
+    let goUp: () -> Void
+    let openSelection: () -> Void
+    let quickLook: () -> Void
+    let extract: () -> Void
+    let addFiles: () -> Void
+    let renameSelection: () -> Void
+    let deleteSelection: () -> Void
+    let copyPath: () -> Void
+    let test: () -> Void
+    let checksums: () -> Void
+    let toggleInspector: () -> Void
+    let togglePathBar: () -> Void
+    let toggleStatusBar: () -> Void
+    let increaseIconSize: () -> Void
+    let decreaseIconSize: () -> Void
+    let resetIconSize: () -> Void
+}
+
+private struct BrowserActionsKey: FocusedValueKey {
+    typealias Value = BrowserActions
+}
+
+extension FocusedValues {
+    var browserActions: BrowserActions? {
+        get { self[BrowserActionsKey.self] }
+        set { self[BrowserActionsKey.self] = newValue }
+    }
+}
+
 private struct BrowserContent: View {
     @Environment(AppModel.self) private var model
     @Environment(\.undoManager) private var undoManager
     @Bindable var browser: ArchiveBrowser
-    @SceneStorage("BrowserColumns") private var columns = TableColumnCustomization<ArchiveNode>()
+    @SceneStorage("BrowserColumns.v3") private var columns = TableColumnCustomization<ArchiveNode>()
+    private static let iconSizes: [Double] = [16, 24, 32]
+
+    @AppStorage("BrowserShowInspector") private var showInspector = false
+    @AppStorage("BrowserShowPathBar") private var showPathBar = false
+    @AppStorage("BrowserShowStatusBar") private var showStatusBar = true
+    @AppStorage("BrowserIconSize") private var iconSize: Double = 16
+    @State private var expandedRoots: Set<ArchiveNode.ID> = []
+    @State private var autoExpandedLevelID: ArchiveBrowser.Level.ID?
     @State private var renaming: ArchiveNode?
     @State private var isDropTargeted = false
+    @FocusState private var tableFocused: Bool
 
     var body: some View {
         // The path and the status line are bars the table scrolls under,
         // not panes stacked beside it: see `edgeBar`.
         table
-        .edgeBar(.top, isPresent: browser.levels.count > 1 || browser.currentFolder != nil) {
-            PathBar(browser: browser)
+        .edgeBar(.bottom, isPresent: showPathBar || showStatusBar) {
+            VStack(spacing: 0) {
+                Divider()
+                if showPathBar {
+                    PathBar(browser: browser)
+                }
+                if showPathBar && showStatusBar {
+                    Divider()
+                }
+                if showStatusBar {
+                    StatusBar(browser: browser)
+                }
+            }
+            .background(.bar)
         }
-        .edgeBar(.bottom) {
-            StatusBar(browser: browser)
+        .inspector(isPresented: $showInspector) {
+            BrowserInspectorView(browser: browser, onExtract: chooseDestinationAndExtract)
+                .inspectorColumnWidth(min: 220, ideal: 260, max: 360)
         }
-        .searchable(text: $browser.searchText, placement: .toolbar, prompt: "Search names")
+        .searchable(text: $browser.searchText, placement: .toolbar, prompt: "Search")
         .quickLookPreview($browser.previewURL)
-        .toolbar { toolbar }
+        .toolbar(id: "archive-browser") { toolbar }
         .sheet(item: $renaming) { node in
             RenameSheet(browser: browser, node: node)
         }
@@ -111,8 +181,15 @@ private struct BrowserContent: View {
                     .frame(width: 820, height: 440)
             }
         }
-        .onAppear { browser.undoManager = undoManager }
+        .focusedSceneValue(\.browserActions, makeActions())
+        .onAppear {
+            browser.undoManager = undoManager
+            autoExpandSingleRootIfNeeded()
+        }
         .onChange(of: undoManager) { browser.undoManager = undoManager }
+        .onChange(of: browser.current?.id) { _, _ in
+            autoExpandSingleRootIfNeeded()
+        }
     }
 
     /// Where a drop, or Add Files…, puts things: into the one selected
@@ -135,55 +212,72 @@ private struct BrowserContent: View {
         Table(of: ArchiveNode.self, selection: $browser.selection,
               sortOrder: $browser.sortOrder, columnCustomization: $columns) {
             TableColumn("Name", value: \.name, comparator: .localizedStandard) { node in
-                NameCell(node: node, showsPath: browser.isShowingMatches)
+                NameCell(node: node, showsPath: browser.isShowingMatches, iconSize: clampedIconSize)
             }
             .width(min: 180, ideal: 300)
             .customizationID("name")
             .disabledCustomizationBehavior(.visibility)
 
+            // Finder's list view order: Name, Date Modified, Size, Kind.
+            TableColumn("Date Modified", value: \.sortModified) { node in
+                Text(node.modified.map(Display.modified) ?? "--")
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .width(min: 120, ideal: 170)
+            .customizationID("modified")
+
             TableColumn("Size", value: \.sortSize) { node in
-                NumberCell(text: node.size.map(Display.bytes) ?? "")
+                NumberCell(text: node.size.map(Display.bytes) ?? "--")
             }
             .width(min: 60, ideal: 80)
             .alignment(.trailing)
             .customizationID("size")
 
+            TableColumn("Kind", value: \.kindDescription, comparator: .localizedStandard) { node in
+                Text(node.kindDescription)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            .width(min: 80, ideal: 140)
+            .customizationID("kind")
+
             TableColumn("Packed", value: \.sortPackedSize) { node in
-                NumberCell(text: node.packedSize.map(Display.bytes) ?? "")
+                NumberCell(text: node.packedSize.map(Display.bytes) ?? "--")
             }
             .width(min: 60, ideal: 80)
             .alignment(.trailing)
             .customizationID("packed")
+            .defaultVisibility(.hidden)
 
             TableColumn("Ratio", value: \.sortRatio) { node in
-                NumberCell(text: node.ratioDescription)
+                NumberCell(text: node.ratioDescription.isEmpty ? "--" : node.ratioDescription)
             }
             .width(min: 44, ideal: 52)
             .alignment(.trailing)
             .customizationID("ratio")
+            .defaultVisibility(.hidden)
 
             TableColumn("Method", value: \.method, comparator: .localizedStandard) { node in
-                Text(node.method).foregroundStyle(.secondary)
+                Text(node.method.isEmpty ? "--" : node.method)
+                    .foregroundStyle(.secondary)
             }
             .width(min: 60, ideal: 100)
             .customizationID("method")
-
-            TableColumn("Modified", value: \.sortModified) { node in
-                Text(node.modified?.formatted(date: .abbreviated, time: .shortened) ?? "")
-                    .foregroundStyle(.secondary)
-            }
-            .width(min: 100, ideal: 150)
-            .customizationID("modified")
+            .defaultVisibility(.hidden)
 
             TableColumn("CRC", value: \.sortChecksum) { node in
-                NumberCell(text: node.checksumDescription, monospaced: true)
+                NumberCell(text: node.checksumDescription.isEmpty ? "--" : node.checksumDescription,
+                           monospaced: true)
             }
             .width(min: 70, ideal: 80)
             .customizationID("crc")
             .defaultVisibility(.hidden)
 
             TableColumn("Permissions", value: \.sortPermissions) { node in
-                NumberCell(text: node.permissionsDescription, monospaced: true)
+                NumberCell(text: node.permissionsDescription.isEmpty ? "--" : node.permissionsDescription,
+                           monospaced: true)
             }
             .width(min: 80, ideal: 90)
             .customizationID("permissions")
@@ -192,9 +286,26 @@ private struct BrowserContent: View {
             if browser.isShowingMatches {
                 ForEach(browser.matches) { TableRow($0) }
             } else {
-                OutlineGroup(browser.roots, children: \.outlineChildren) { TableRow($0) }
+                ForEach(browser.roots) { root in
+                    if let children = root.outlineChildren {
+                        DisclosureTableRow(root, isExpanded: Binding(
+                            get: { expandedRoots.contains(root.id) },
+                            set: { expanded in
+                                if expanded { expandedRoots.insert(root.id) }
+                                else { expandedRoots.remove(root.id) }
+                            }
+                        )) {
+                            OutlineGroup(children, children: \.outlineChildren) { TableRow($0) }
+                        }
+                    } else {
+                        TableRow(root)
+                    }
+                }
             }
         }
+        .finderTableStyle(iconSize: clampedIconSize)
+        .focused($tableFocused)
+        .defaultFocus($tableFocused, true)
         .contextMenu(forSelectionType: ArchiveNode.ID.self) { ids in
             menu(for: ids)
         } primaryAction: { ids in
@@ -207,6 +318,11 @@ private struct BrowserContent: View {
             }
             guard let node = browser.previewableSelection else { return .ignored }
             Task { await browser.preview(node) }
+            return .handled
+        }
+        .onKeyPress(characters: CharacterSet(charactersIn: "="), phases: .down) { press in
+            guard press.modifiers == .command else { return .ignored }
+            increaseIconSize()
             return .handled
         }
         .onDeleteCommand {
@@ -311,36 +427,21 @@ private struct BrowserContent: View {
     }
 
     @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .navigation) {
+    private var toolbar: some CustomizableToolbarContent {
+        ToolbarItem(id: "navigation", placement: .navigation) {
             ControlGroup {
                 Button("Back", systemImage: "chevron.left") { browser.goBackInHistory() }
                     .disabled(!browser.canGoBackInHistory || browser.activity != nil)
-                    .keyboardShortcut("[", modifiers: .command)
                     .help("See the previous location")
                 Button("Forward", systemImage: "chevron.right") { browser.goForwardInHistory() }
                     .disabled(!browser.canGoForwardInHistory || browser.activity != nil)
-                    .keyboardShortcut("]", modifiers: .command)
                     .help("See the next location")
             } label: {
                 Label("Back/Forward", systemImage: "chevron.left.chevron.right")
             }
             .controlGroupStyle(.navigation)
-            .background {
-                // Finder's ⌘↑, with no button of its own: the path bar is
-                // the visible way up.
-                Button("Enclosing Folder") { browser.goUp() }
-                    .keyboardShortcut(.upArrow, modifiers: .command)
-                    .disabled(!browser.canGoUp || browser.activity != nil)
-                    .opacity(0)
-                    .accessibilityHidden(true)
-            }
         }
-        ToolbarItem {
-            // A toolbar draws a picker's choice icon-only; a menu with its
-            // own label keeps the name of the filter in view. It stands
-            // alone: a titled item in a group of bare symbols reads as one
-            // more of them.
+        ToolbarItem(id: "filter") {
             Menu {
                 Picker("Show", selection: $browser.filter) {
                     ForEach(EntryFilter.allCases) { filter in
@@ -350,46 +451,74 @@ private struct BrowserContent: View {
                 .pickerStyle(.inline)
                 .labelsHidden()
             } label: {
-                Label(browser.filter.title, systemImage: browser.filter.systemImage)
-                    .labelStyle(.titleAndIcon)
+                if browser.filter == .everything {
+                    Label("Filter", systemImage: EntryFilter.everything.systemImage)
+                        .labelStyle(.iconOnly)
+                } else {
+                    Label(browser.filter.title, systemImage: browser.filter.systemImage)
+                        .labelStyle(.titleAndIcon)
+                }
             }
             .help("Show only one kind of file")
         }
-        // Reading the archive: look, take out, check. One group, so the
-        // toolbar has three besides Back/Forward and the search field.
-        ToolbarItemGroup {
+        ToolbarItem(id: "extract", placement: .primaryAction) {
+            Button("Extract…", systemImage: "arrow.down.document") {
+                chooseDestinationAndExtract()
+            }
+            .help(browser.extractionSummary)
+        }
+        ToolbarItem(id: "more") {
+            Menu {
+                Button("Quick Look", systemImage: "eye") {
+                    if let node = browser.previewableSelection { Task { await browser.preview(node) } }
+                }
+                .disabled(browser.previewableSelection == nil || browser.activity != nil)
+
+                if browser.editBlockedReason == nil {
+                    Divider()
+                    Button("Add Files…", systemImage: "plus") { chooseFilesToAdd() }
+                        .disabled(!browser.canEdit)
+                    Button("Delete", systemImage: "trash") {
+                        let ids = browser.selection
+                        Task { await browser.delete(ids) }
+                    }
+                    .disabled(!browser.canEdit || browser.selection.isEmpty)
+                }
+
+                Divider()
+                Button("Test", systemImage: "checkmark.shield") { Task { await browser.test() } }
+                Button("Checksums", systemImage: "number") { Task { await browser.showChecksums() } }
+            } label: {
+                Label("More", systemImage: "ellipsis")
+            }
+            .disabled(browser.activity != nil)
+            .help("More actions for this archive")
+        }
+        ToolbarItem(id: "inspector") {
+            Button("Inspector", systemImage: "sidebar.trailing") {
+                showInspector.toggle()
+            }
+            .help("Show or hide the Inspector")
+        }
+        optionalToolbarItems
+    }
+
+    @ToolbarContentBuilder
+    private var optionalToolbarItems: some CustomizableToolbarContent {
+        ToolbarItem(id: "quicklook", showsByDefault: false) {
             Button("Quick Look", systemImage: "eye") {
                 if let node = browser.previewableSelection { Task { await browser.preview(node) } }
             }
             .disabled(browser.previewableSelection == nil || browser.activity != nil)
             .help("Preview the selected file")
-
-            Button("Extract…", systemImage: "arrow.down.document") {
-                chooseDestinationAndExtract()
-            }
-            .help(browser.extractionSummary)
-
-            // Folded away so the search field has room to stay open: when the
-            // toolbar runs short, macOS collapses it to a button whose
-            // expanded field lets clicks through to the items beneath.
-            Menu {
-                Button("Test", systemImage: "checkmark.shield") { Task { await browser.test() } }
-                    .help(browser.selection.isEmpty ? Text("Check every entry decodes intact")
-                                                    : Text("Check the selected entries decode intact"))
-                Button("Checksums", systemImage: "number") { Task { await browser.showChecksums() } }
-                    .help("Checksums of the selected entries, or all of them")
-            } label: {
-                Label("More", systemImage: "ellipsis")
-            }
-            .disabled(browser.activity != nil)
-            .help("Test the archive or work out checksums")
         }
-        // Changing the archive.
-        ToolbarItemGroup {
+        ToolbarItem(id: "add", showsByDefault: false) {
             Button("Add Files…", systemImage: "plus") { chooseFilesToAdd() }
                 .disabled(!browser.canEdit)
                 .help(browser.editBlockedReason.map { String(localized: "Cannot change this archive: \($0)") }
                       ?? String(localized: "Add files to \(addTargetName)"))
+        }
+        ToolbarItem(id: "delete", showsByDefault: false) {
             Button("Delete", systemImage: "trash") {
                 let ids = browser.selection
                 Task { await browser.delete(ids) }
@@ -397,6 +526,106 @@ private struct BrowserContent: View {
             .disabled(!browser.canEdit || browser.selection.isEmpty)
             .help("Remove the selected items from the archive")
         }
+        ToolbarItem(id: "test", showsByDefault: false) {
+            Button("Test", systemImage: "checkmark.shield") { Task { await browser.test() } }
+                .disabled(browser.activity != nil)
+                .help(browser.selection.isEmpty ? Text("Check every entry decodes intact")
+                                                : Text("Check the selected entries decode intact"))
+        }
+        ToolbarItem(id: "checksums", showsByDefault: false) {
+            Button("Checksums", systemImage: "number") { Task { await browser.showChecksums() } }
+                .disabled(browser.activity != nil)
+                .help("Checksums of the selected entries, or all of them")
+        }
+    }
+
+    private func autoExpandSingleRootIfNeeded() {
+        guard let level = browser.current,
+              browser.currentFolder == nil,
+              browser.roots.count == 1,
+              let only = browser.roots.first,
+              only.isDirectory,
+              autoExpandedLevelID != level.id
+        else { return }
+        expandedRoots.insert(only.id)
+        autoExpandedLevelID = level.id
+    }
+
+    private var clampedIconSize: Double {
+        Self.iconSizes.min { abs($0 - iconSize) < abs($1 - iconSize) } ?? 16
+    }
+
+    private func increaseIconSize() {
+        let current = clampedIconSize
+        if let next = Self.iconSizes.first(where: { $0 > current }) {
+            iconSize = next
+        }
+    }
+
+    private func decreaseIconSize() {
+        let current = clampedIconSize
+        if let previous = Self.iconSizes.last(where: { $0 < current }) {
+            iconSize = previous
+        }
+    }
+
+    private func resetIconSize() {
+        iconSize = 16
+    }
+
+    private func makeActions() -> BrowserActions {
+        let singleNode: ArchiveNode? = if browser.selection.count == 1,
+                                          let id = browser.selection.first {
+            browser.current?.tree.node(id)
+        } else {
+            nil
+        }
+        return BrowserActions(
+            canGoBack: browser.canGoBackInHistory && browser.activity == nil,
+            canGoForward: browser.canGoForwardInHistory && browser.activity == nil,
+            canGoUp: browser.canGoUp && browser.activity == nil,
+            canOpenSelection: singleNode != nil && browser.activity == nil,
+            canQuickLook: browser.previewableSelection != nil && browser.activity == nil,
+            canEdit: browser.canEdit,
+            hasSelection: !browser.selection.isEmpty,
+            hasSingleSelection: singleNode != nil,
+            isBusy: browser.activity != nil,
+            isInspectorShown: showInspector,
+            isPathBarShown: showPathBar,
+            isStatusBarShown: showStatusBar,
+            canIncreaseIconSize: clampedIconSize < (Self.iconSizes.last ?? 32),
+            canDecreaseIconSize: clampedIconSize > (Self.iconSizes.first ?? 16),
+            canResetIconSize: clampedIconSize != 16,
+            goBack: { browser.goBackInHistory() },
+            goForward: { browser.goForwardInHistory() },
+            goUp: { browser.goUp() },
+            openSelection: { open(browser.selection) },
+            quickLook: {
+                if let node = browser.previewableSelection { Task { await browser.preview(node) } }
+            },
+            extract: { chooseDestinationAndExtract() },
+            addFiles: { chooseFilesToAdd() },
+            renameSelection: {
+                if let node = singleNode { renaming = node }
+            },
+            deleteSelection: {
+                let ids = browser.selection
+                Task { await browser.delete(ids) }
+            },
+            copyPath: {
+                guard let node = singleNode else { return }
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(node.path, forType: .string)
+            },
+            test: { Task { await browser.test() } },
+            checksums: { Task { await browser.showChecksums() } },
+            toggleInspector: { showInspector.toggle() },
+            togglePathBar: { showPathBar.toggle() },
+            toggleStatusBar: { showStatusBar.toggle() },
+            increaseIconSize: { increaseIconSize() },
+            decreaseIconSize: { decreaseIconSize() },
+            resetIconSize: { resetIconSize() }
+        )
     }
 
     private func chooseFilesToAdd() {
@@ -437,12 +666,14 @@ private struct BrowserContent: View {
 private struct NameCell: View {
     let node: ArchiveNode
     let showsPath: Bool
+    var iconSize: CGFloat = 16
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: iconSize > 16 ? 8 : 6) {
             Image(nsImage: FileIcons.icon(for: node))
                 .resizable()
-                .frame(width: 16, height: 16)
+                .interpolation(.high)
+                .frame(width: iconSize, height: iconSize)
             VStack(alignment: .leading, spacing: 0) {
                 Text(node.name)
                     .lineLimit(1)
@@ -468,6 +699,7 @@ private struct NameCell: View {
                     .help("Symbolic link")
             }
         }
+        .padding(.vertical, iconSize > 16 ? 2 : 0)
         .background(DragTag(nodeID: node.id))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
@@ -561,47 +793,55 @@ private struct StatusBar: View {
     let browser: ArchiveBrowser
 
     var body: some View {
-        HStack(spacing: 10) {
+        Group {
             if let activity = browser.activity {
-                ProgressView(value: activity.fractionCompleted)
-                    .progressViewStyle(.linear)
-                    .frame(width: 120)
-                    .accessibilityLabel(activity.title)
-                Text(activity.title)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                if activity.totalBytes > 0 {
-                    Text("\(Display.bytes(activity.completedBytes)) of \(Display.bytes(activity.totalBytes))")
-                        .monospacedDigit()
+                HStack(spacing: 10) {
+                    ProgressView(value: activity.fractionCompleted)
+                        .progressViewStyle(.linear)
+                        .frame(width: 120)
+                        .accessibilityLabel(activity.title)
+                    Text(activity.title)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    if activity.totalBytes > 0 {
+                        Text("\(Display.bytes(activity.completedBytes)) of \(Display.bytes(activity.totalBytes))")
+                            .monospacedDigit()
+                    }
+                    Button("Stop", systemImage: "xmark.circle.fill") { activity.cancel() }
+                        .buttonStyle(.borderless)
+                        .labelStyle(.iconOnly)
+                    Spacer(minLength: 0)
                 }
-                Button("Stop", systemImage: "xmark.circle.fill") { activity.cancel() }
-                    .buttonStyle(.borderless)
-                    .labelStyle(.iconOnly)
             } else {
-                Text(selectionLine)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 0)
-            if let level = browser.current {
-                if let reason = browser.editBlockedReason, browser.levels.count == 1 {
-                    Label("Read-only", systemImage: "lock.doc")
-                        .help("This archive cannot be changed: \(reason)")
-                }
-                if level.archive.hasEncryptedHeader {
-                    Label("Encrypted list", systemImage: "lock")
-                }
-                if browser.levels.count > 1 {
-                    (level.isInPlace ? Text("Read in place") : Text("Unpacked to a temporary file"))
-                        .help(level.isInPlace
-                              ? Text("Read straight out of the archive around it")
-                              : Text("The archive around it compresses its contents, so this one was unpacked first"))
+                ZStack {
+                    Text(selectionLine)
+                        .lineLimit(1)
+
+                    HStack(spacing: 10) {
+                        Spacer(minLength: 0)
+                        if let level = browser.current {
+                            if let reason = browser.editBlockedReason, browser.levels.count == 1 {
+                                Label("Read-only", systemImage: "lock.doc")
+                                    .help("This archive cannot be changed: \(reason)")
+                            }
+                            if level.archive.hasEncryptedHeader {
+                                Label("Encrypted list", systemImage: "lock")
+                            }
+                            if browser.levels.count > 1 {
+                                (level.isInPlace ? Text("Read in place") : Text("Unpacked to a temporary file"))
+                                    .help(level.isInPlace
+                                          ? Text("Read straight out of the archive around it")
+                                          : Text("The archive around it compresses its contents, so this one was unpacked first"))
+                            }
+                        }
+                    }
                 }
             }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
         .padding(.horizontal, 12)
-        .padding(.vertical, 5)
+        .padding(.vertical, 6)
     }
 
     private var selectionLine: String {

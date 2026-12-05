@@ -569,6 +569,8 @@ final class CompressionDraft: Identifiable {
     var encryptsHeader = false
     /// Bytes per volume; 0 for one file.
     var volumeSize: UInt64 = 0
+    /// Set when the save panel confirmed replacing the file at `output`.
+    var replacesExisting = false
 
     let preferences: Preferences
 
@@ -673,19 +675,6 @@ final class CompressionDraft: Identifiable {
         if formatName != "7z" { profile.solid = .automatic }
     }
 
-    func chooseOutput() {
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = output.lastPathComponent
-        panel.directoryURL = output.deletingLastPathComponent()
-        panel.canCreateDirectories = true
-        panel.message = String(localized: "Where should the archive go?")
-        guard panel.runModal() == .OK, let chosen = panel.url else { return }
-        // A save panel is also a grant: remember it so the job does not have
-        // to ask again for the same folder.
-        FolderAccess.shared.grant(chosen.deletingLastPathComponent())
-        output = chosen
-    }
-
     /// Whether the job will have to stop and ask before it can write here.
     /// Saying so in the sheet is better than a panel appearing later.
     var needsPermission: Bool {
@@ -702,6 +691,7 @@ final class CompressionDraft: Identifiable {
                            volumeSize: volumeSize,
                            excludedNames: preferences.creationExclusions,
                            storesSymbolicLinks: preferences.storesSymbolicLinks,
-                           storesHardLinks: preferences.storesHardLinks)
+                           storesHardLinks: preferences.storesHardLinks,
+                           replacesExisting: replacesExisting)
     }
 }

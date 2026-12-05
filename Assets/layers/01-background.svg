@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Outer app icon drop shadow -->
+    <filter id="iconShadow" x="-10%" y="-10%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+
+    <!-- Squircle clip path -->
+    <clipPath id="squircleClip">
+      <rect x="100" y="100" width="824" height="824" rx="185" ry="185"/>
+    </clipPath>
+
+    <!-- Graphite / anodized slate squircle gradient -->
+    <linearGradient id="bgGrad" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#454B57"/>
+      <stop offset="46%" stop-color="#23272F"/>
+      <stop offset="100%" stop-color="#14171C"/>
+    </linearGradient>
+
+    <!-- Subtle inner top rim highlight -->
+    <linearGradient id="innerRimGrad" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="18%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="85%" stop-color="#000000" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base macOS Squircle -->
+  <g filter="url(#iconShadow)">
+    <rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="url(#bgGrad)"/>
+  </g>
+
+  <!-- Subtle inner border highlight/shadow -->
+  <g clip-path="url(#squircleClip)">
+    <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" ry="183.5"
+          fill="none" stroke="url(#innerRimGrad)" stroke-width="3"/>
+  </g>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Soft drop shadow for 7z emblem -->
+    <filter id="emblemShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+
+    <!-- Metallic silver-white gradient for 7z emblem -->
+    <linearGradient id="emblemGrad" x1="512" y1="666" x2="512" y2="836" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#EEF2F7"/>
+      <stop offset="100%" stop-color="#D4DCE5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 7-Zip Emblem ("7" + boxed "z") in lower half (y=666..836, centered at x=512) -->
+  <g filter="url(#emblemShadow)">
+    <!-- Bold geometric "7" (x=340..480, y=668..834) -->
+    <path d="M 342 668
+             L 480 668
+             L 480 698
+             C 452 738, 428 784, 418 834
+             L 372 834
+             C 383 784, 405 740, 434 704
+             L 342 704 Z"
+          fill="url(#emblemGrad)"/>
+
+    <!-- Rounded badge for "z" (x=508..684, y=666..836, rx=22) -->
+    <rect x="508" y="666" width="176" height="170" rx="22" ry="22" fill="url(#emblemGrad)"/>
+
+    <!-- Bold geometric lowercase "z" carved into the badge (centered at x=596, y=751) -->
+    <path d="M 545 698
+             L 647 698
+             L 647 724
+             L 585 778
+             L 649 778
+             L 649 804
+             L 543 804
+             L 543 778
+             L 605 724
+             L 545 724 Z"
+          fill="#181B21"/>
+  </g>
+</svg>

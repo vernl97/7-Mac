@@ -1,0 +1,376 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Outer app icon drop shadow -->
+    <filter id="iconShadow" x="-10%" y="-10%" width="124%" height="128%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.34"/>
+    </filter>
+
+    <!-- Soft drop shadow for zipper slider & pull tab -->
+    <filter id="sliderShadow" x="-30%" y="-20%" width="160%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#000000" flood-opacity="0.58"/>
+    </filter>
+
+    <!-- Soft drop shadow for 7z emblem -->
+    <filter id="emblemShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+
+    <!-- Squircle clip path -->
+    <clipPath id="squircleClip">
+      <rect x="100" y="100" width="824" height="824" rx="185" ry="185"/>
+    </clipPath>
+
+    <!-- Graphite / anodized slate squircle gradient -->
+    <linearGradient id="bgGrad" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#454B57"/>
+      <stop offset="46%" stop-color="#23272F"/>
+      <stop offset="100%" stop-color="#14171C"/>
+    </linearGradient>
+
+    <!-- Subtle inner top rim highlight -->
+    <linearGradient id="innerRimGrad" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="18%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="85%" stop-color="#000000" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+    </linearGradient>
+
+    <!-- Recessed zipper channel gradient -->
+    <linearGradient id="channelGrad" x1="456" y1="100" x2="568" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171A20"/>
+      <stop offset="18%" stop-color="#0B0C10"/>
+      <stop offset="82%" stop-color="#0B0C10"/>
+      <stop offset="100%" stop-color="#171A20"/>
+    </linearGradient>
+
+    <!-- Metallic zipper teeth gradient -->
+    <linearGradient id="toothGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5F8FB"/>
+      <stop offset="45%" stop-color="#D4DCE6"/>
+      <stop offset="100%" stop-color="#9CA8B6"/>
+    </linearGradient>
+
+    <!-- Horizontal metallic gradient for slider crown -->
+    <linearGradient id="crownGrad" x1="462" y1="204" x2="562" y2="294" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A6B1BE"/>
+      <stop offset="22%" stop-color="#E8EEF5"/>
+      <stop offset="50%" stop-color="#F8FAFC"/>
+      <stop offset="78%" stop-color="#CFD8E3"/>
+      <stop offset="100%" stop-color="#8C97A4"/>
+    </linearGradient>
+
+    <!-- Vertical brushed metal gradient for slider bridge & pull tab -->
+    <linearGradient id="pullGrad" x1="512" y1="282" x2="512" y2="444" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CBD4DF"/>
+      <stop offset="18%" stop-color="#F4F7FA"/>
+      <stop offset="55%" stop-color="#DCE3EC"/>
+      <stop offset="100%" stop-color="#A5B0BD"/>
+    </linearGradient>
+
+    <linearGradient id="pinGrad" x1="496" y1="196" x2="528" y2="292" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EEF2F6"/>
+      <stop offset="50%" stop-color="#D0D8E2"/>
+      <stop offset="100%" stop-color="#9BA6B4"/>
+    </linearGradient>
+
+    <!-- Metallic silver-white gradient for 7z emblem -->
+    <linearGradient id="emblemGrad" x1="512" y1="666" x2="512" y2="836" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#EEF2F7"/>
+      <stop offset="100%" stop-color="#D4DCE5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Base macOS Squircle -->
+  <g filter="url(#iconShadow)">
+    <rect x="100" y="100" width="824" height="824" rx="185" ry="185" fill="url(#bgGrad)"/>
+  </g>
+
+  <!-- Clipped Artwork Inside Squircle -->
+  <g clip-path="url(#squircleClip)">
+    <!-- Subtle inner border highlight/shadow -->
+    <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" ry="183.5"
+          fill="none" stroke="url(#innerRimGrad)" stroke-width="3"/>
+
+    <!-- Zipper Tape / Recessed Channel -->
+    <path d="M 426 100
+             C 436 168, 456 218, 456 266
+             L 456 554
+             A 56 56 0 0 0 568 554
+             L 568 266
+             C 568 218, 588 168, 598 100 Z"
+          fill="url(#channelGrad)"
+          stroke="#4F5664" stroke-opacity="0.45" stroke-width="2"/>
+
+    <!-- Subtle inner fabric seam lines along the zipper tape -->
+    <path d="M 434 100 C 444 168, 463 218, 463 266 L 463 554 A 49 49 0 0 0 561 554 L 561 266 C 561 218, 580 168, 590 100"
+          fill="none" stroke="#2D323B" stroke-width="2" stroke-dasharray="5 5" stroke-opacity="0.8"/>
+
+    <!-- Top V-split inner background (squircle slate peeking between parted zipper tape) -->
+    <path d="M 470 100 L 512 222 L 554 100 Z" fill="#2A2F39"/>
+    <path d="M 476 100 L 512 216 L 548 100" fill="none" stroke="#111419" stroke-width="4" opacity="0.65"/>
+
+    <!-- Splayed Top Teeth (above slider, y=96..196) -->
+    <!-- Left splayed teeth -->
+    <g>
+      <g transform="translate(457, 96) rotate(-22)">
+        <rect x="-20" y="-7.5" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.8"/>
+        <rect x="2" y="-4" width="12" height="8" rx="2" fill="url(#toothGrad)"/>
+        <circle cx="15" cy="0" r="4.8" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(467, 121) rotate(-17)">
+        <rect x="-20" y="-7.5" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.8"/>
+        <rect x="2" y="-4" width="12" height="8" rx="2" fill="url(#toothGrad)"/>
+        <circle cx="15" cy="0" r="4.8" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(477, 146) rotate(-12)">
+        <rect x="-20" y="-7.5" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.8"/>
+        <rect x="2" y="-4" width="12" height="8" rx="2" fill="url(#toothGrad)"/>
+        <circle cx="15" cy="0" r="4.8" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(486, 171) rotate(-8)">
+        <rect x="-20" y="-7.5" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.8"/>
+        <rect x="2" y="-4" width="12" height="8" rx="2" fill="url(#toothGrad)"/>
+        <circle cx="15" cy="0" r="4.8" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(493, 196) rotate(-4)">
+        <rect x="-20" y="-7.5" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.8"/>
+        <rect x="2" y="-4" width="12" height="8" rx="2" fill="url(#toothGrad)"/>
+        <circle cx="15" cy="0" r="4.8" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.7"/>
+      </g>
+    </g>
+
+    <!-- Right splayed teeth -->
+    <g>
+      <g transform="translate(567, 96) rotate(22)">
+        <rect x="-4" y="-7.5" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.8"/>
+        <rect x="-14" y="-4" width="12" height="8" rx="2" fill="url(#toothGrad)"/>
+        <circle cx="-15" cy="0" r="4.8" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(557, 121) rotate(17)">
+        <rect x="-4" y="-7.5" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.8"/>
+        <rect x="-14" y="-4" width="12" height="8" rx="2" fill="url(#toothGrad)"/>
+        <circle cx="-15" cy="0" r="4.8" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(547, 146) rotate(12)">
+        <rect x="-4" y="-7.5" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.8"/>
+        <rect x="-14" y="-4" width="12" height="8" rx="2" fill="url(#toothGrad)"/>
+        <circle cx="-15" cy="0" r="4.8" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(538, 171) rotate(8)">
+        <rect x="-4" y="-7.5" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.8"/>
+        <rect x="-14" y="-4" width="12" height="8" rx="2" fill="url(#toothGrad)"/>
+        <circle cx="-15" cy="0" r="4.8" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(531, 196) rotate(4)">
+        <rect x="-4" y="-7.5" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.8"/>
+        <rect x="-14" y="-4" width="12" height="8" rx="2" fill="url(#toothGrad)"/>
+        <circle cx="-15" cy="0" r="4.8" fill="url(#toothGrad)" stroke="#5C6573" stroke-width="0.7"/>
+      </g>
+    </g>
+
+    <!-- Interlocking Zipper Teeth (from under slider down to bottom stop, y=266..545) -->
+    <!-- Left teeth: y = 266, 290, 314, 338, 362, 386, 410, 434, 458, 482, 506, 530 -->
+    <!-- Right teeth: y = 278, 302, 326, 350, 374, 398, 422, 446, 470, 494, 518 -->
+    <g id="interlockingTeeth">
+      <!-- Left column -->
+      <g transform="translate(0, 266)">
+        <rect x="471" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="494" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="515" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 290)">
+        <rect x="471" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="494" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="515" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 314)">
+        <rect x="471" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="494" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="515" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 338)">
+        <rect x="471" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="494" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="515" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 362)">
+        <rect x="471" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="494" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="515" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 386)">
+        <rect x="471" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="494" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="515" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 410)">
+        <rect x="471" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="494" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="515" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 434)">
+        <rect x="471" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="494" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="515" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 458)">
+        <rect x="471" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="494" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="515" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 482)">
+        <rect x="471" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="494" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="515" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 506)">
+        <rect x="471" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="494" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="515" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 530)">
+        <rect x="471" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="494" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="515" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+
+      <!-- Right column -->
+      <g transform="translate(0, 278)">
+        <rect x="529" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="511" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="509" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 302)">
+        <rect x="529" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="511" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="509" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 326)">
+        <rect x="529" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="511" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="509" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 350)">
+        <rect x="529" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="511" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="509" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 374)">
+        <rect x="529" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="511" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="509" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 398)">
+        <rect x="529" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="511" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="509" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 422)">
+        <rect x="529" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="511" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="509" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 446)">
+        <rect x="529" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="511" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="509" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 470)">
+        <rect x="529" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="511" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="509" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 494)">
+        <rect x="529" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="511" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="509" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+      <g transform="translate(0, 518)">
+        <rect x="529" y="0" width="24" height="15" rx="3" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.8"/>
+        <rect x="511" y="3.5" width="19" height="8" rx="1.5" fill="url(#toothGrad)"/>
+        <circle cx="509" cy="7.5" r="4.8" fill="url(#toothGrad)" stroke="#555E6B" stroke-width="0.7"/>
+      </g>
+    </g>
+
+    <!-- Bottom Stop Bar (y=554..574) -->
+    <rect x="470" y="554" width="84" height="20" rx="5" ry="5"
+          fill="url(#toothGrad)" stroke="#555E6B" stroke-width="1"/>
+    <line x1="474" y1="557" x2="550" y2="557" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="1.5" stroke-linecap="round"/>
+
+    <!-- Zipper Slider & Pull Tab Assembly -->
+    <g filter="url(#sliderShadow)">
+      <!-- Slider Crown Body (y=204..294) -->
+      <path d="M 480 204
+               L 544 204
+               C 558 204, 566 216, 564 234
+               L 556 274
+               C 553 288, 544 294, 530 294
+               L 494 294
+               C 480 294, 471 288, 468 274
+               L 460 234
+               C 458 216, 466 204, 480 204 Z"
+            fill="url(#crownGrad)" stroke="#687280" stroke-width="1.2"/>
+
+      <!-- Crown subtle sculpted specular arc -->
+      <path d="M 476 209 L 548 209 C 556 209, 561 218, 559 230"
+            fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- Tapered Teardrop Pull Tab (y=282..444) with circular cutout at (512, 394, r=29) -->
+      <path fill-rule="evenodd"
+            d="M 494 282
+               L 530 282
+               C 534 282, 537 290, 541 312
+               L 557 372
+               A 50 50 0 1 1 467 372
+               L 483 312
+               C 487 290, 490 282, 494 282 Z
+               M 512 365
+               A 29 29 0 1 0 512 423
+               A 29 29 0 1 0 512 365 Z"
+            fill="url(#pullGrad)" stroke="#6E7887" stroke-width="1.4"/>
+
+      <!-- Pull tab inner rim highlights -->
+      <path d="M 492 287 L 532 287 C 535 287, 538 298, 541 314 L 555 372 A 47 47 0 1 1 469 372 L 483 314 C 486 298, 489 287, 492 287 Z"
+            fill="none" stroke="#FFFFFF" stroke-opacity="0.52" stroke-width="1.5"/>
+      <circle cx="512" cy="394" r="30.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.48" stroke-width="1.4"/>
+
+      <!-- Center Bridge / Pin (x=496..528, y=196..292) -->
+      <rect x="496" y="196" width="32" height="96" rx="10" ry="10"
+            fill="url(#pinGrad)" stroke="#636D7A" stroke-width="1.2"/>
+      <!-- Pin specular vertical highlight -->
+      <line x1="504" y1="204" x2="504" y2="284" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round"/>
+      <!-- Hinge rivet line -->
+      <line x1="498" y1="278" x2="526" y2="278" stroke="#6B7583" stroke-opacity="0.6" stroke-width="1.5"/>
+    </g>
+
+    <!-- 7-Zip Emblem ("7" + boxed "z") in lower half (y=666..836, centered at x=512) -->
+    <g filter="url(#emblemShadow)">
+      <!-- Bold geometric "7" (x=340..480, y=668..834) -->
+      <path d="M 342 668
+               L 480 668
+               L 480 698
+               C 452 738, 428 784, 418 834
+               L 372 834
+               C 383 784, 405 740, 434 704
+               L 342 704 Z"
+            fill="url(#emblemGrad)"/>
+
+      <!-- Rounded badge for "z" (x=508..684, y=666..836, rx=22) -->
+      <rect x="508" y="666" width="176" height="170" rx="22" ry="22" fill="url(#emblemGrad)"/>
+
+      <!-- Bold geometric lowercase "z" carved into the badge (centered at x=596, y=751) -->
+      <path d="M 545 698
+               L 647 698
+               L 647 724
+               L 585 778
+               L 649 778
+               L 649 804
+               L 543 804
+               L 543 778
+               L 605 724
+               L 545 724 Z"
+            fill="#181B21"/>
+    </g>
+  </g>
+</svg>

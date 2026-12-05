@@ -56,7 +56,11 @@ struct ContentView: View {
         // count under it, which is what it is there to carry. The window
         // keeps its name for the Window menu and Mission Control.
         .hidesTitle(subtitle.isEmpty)
+        .hidesToolbarBackground(isEmpty)
         .toolbar {
+            if #available(macOS 26, *) {
+                ToolbarSpacer(.flexible)
+            }
             // Named, not left automatic: without the title the automatic
             // placement slides up against the traffic lights.
             ToolbarItemGroup(placement: .primaryAction) {
@@ -79,7 +83,8 @@ struct ContentView: View {
             }
         }
         .sheet(item: $model.mainPasswordPrompt) { PasswordSheet(prompt: $0) }
-        .sheet(item: $model.compressionDraft) { CompressSheet(draft: $0) }
+        // The system save panel, not a SwiftUI sheet: see CompressPanel.
+        .background(CompressPanelPresenter(draft: model.compressionDraft, model: model))
         .sheet(item: $model.shownTestReport) { report in
             TestReportView(report: report) { model.shownTestReport = nil }
         }
@@ -353,6 +358,7 @@ private struct MainList: View {
                 }
             }
         }
+        .finderTableStyle()
         .contextMenu(forSelectionType: MainRow.ID.self) { ids in
             menu(for: ids)
         } primaryAction: { ids in

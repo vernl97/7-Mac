@@ -119,6 +119,7 @@ struct ChecksumView: View {
                     .width(min: 80, ideal: method.hasPrefix("CRC") || method == "XXH64" ? 150 : 320)
                 }
             }
+            .finderTableStyle()
             .contextMenu(forSelectionType: HashReport.Item.ID.self) { _ in
                 Button("Copy All") { model.copyReport() }
             }
@@ -276,6 +277,7 @@ struct TestReportView: View {
                 }
                 .width(min: 90, ideal: 160)
             }
+            .finderTableStyle()
             .frame(minHeight: 220)
 
             HStack {
@@ -292,3 +294,9 @@ struct TestReportView: View {
         .frame(width: 640, height: 460)
     }
 }
+
+#if DEBUG
+#Preview {
+    ChecksumView(model: ChecksumModel(source: .files([URL(filePath: "/etc/hosts")])), onClose: {})
+}
+#endif

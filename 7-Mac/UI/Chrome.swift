@@ -57,6 +57,17 @@ extension View {
         }
     }
 
+    /// Hides the window toolbar's background so an empty drop surface reads
+    /// as one seamless pane.
+    @ViewBuilder
+    func hidesToolbarBackground(_ hidden: Bool) -> some View {
+        if #available(macOS 15, *) {
+            toolbarBackgroundVisibility(hidden ? .hidden : .automatic, for: .windowToolbar)
+        } else {
+            self
+        }
+    }
+
     /// A hint floating over content while something is dragged: transient,
     /// so it is one of the few places glass belongs. Glass follows Reduce
     /// Transparency and Increase Contrast by itself.

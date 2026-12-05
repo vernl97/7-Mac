@@ -167,7 +167,7 @@ nonisolated enum EntryFilter: String, CaseIterable, Identifiable, Sendable {
 
     var systemImage: String {
         switch self {
-        case .everything: "square.grid.2x2"
+        case .everything: "line.3.horizontal.decrease"
         case .images:     "photo"
         case .movies:     "film"
         case .audio:      "waveform"
@@ -427,5 +427,19 @@ nonisolated extension ArchiveNode {
     var ratioDescription: String {
         guard let ratio else { return "" }
         return ratio.formatted(.percent.precision(.fractionLength(0)))
+    }
+
+    var kindDescription: String {
+        if isDirectory {
+            return UTType.folder.localizedDescription ?? String(localized: "Folder")
+        }
+        if isSymbolicLink {
+            return UTType.symbolicLink.localizedDescription ?? String(localized: "Alias")
+        }
+        let ext = (name as NSString).pathExtension
+        if !ext.isEmpty, let type = UTType(filenameExtension: ext), let desc = type.localizedDescription {
+            return desc
+        }
+        return String(localized: "Document")
     }
 }

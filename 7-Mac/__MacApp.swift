@@ -85,6 +85,7 @@ struct SevenMacCommands: Commands {
     let model: AppModel
     private let updater = Updater.shared
     @Environment(\.openWindow) private var openWindow
+    @FocusedValue(\.browserActions) private var browserActions
 
     var body: some Commands {
         let _ = model.install(openWindow)
@@ -106,7 +107,7 @@ struct SevenMacCommands: Commands {
                 .keyboardShortcut("n")
             Divider()
             Button("Test Archive…") { model.chooseArchivesToTest() }
-                .keyboardShortcut("t")
+                .keyboardShortcut("t", modifiers: [.command, .option])
             Button("Checksums…") { model.chooseItemsForChecksums() }
                 .keyboardShortcut("c", modifiers: [.command, .shift])
         }
@@ -116,6 +117,63 @@ struct SevenMacCommands: Commands {
                 .disabled(!model.queue.isBusy)
             Button("Clear Finished Jobs") { model.queue.clearFinished() }
                 .disabled(!model.queue.hasFinishedJobs)
+        }
+        CommandGroup(after: .pasteboard) {
+            Divider()
+            Button("Copy Path") { browserActions?.copyPath() }
+                .keyboardShortcut("c", modifiers: [.command, .option])
+                .disabled(browserActions?.hasSingleSelection != true)
+            Divider()
+            Button("Rename…") { browserActions?.renameSelection() }
+                .disabled(browserActions?.canEdit != true || browserActions?.hasSingleSelection != true)
+            Button("Delete") { browserActions?.deleteSelection() }
+                .keyboardShortcut(.delete, modifiers: .command)
+                .disabled(browserActions?.canEdit != true || browserActions?.hasSelection != true)
+            Button("Add Files…") { browserActions?.addFiles() }
+                .disabled(browserActions?.canEdit != true)
+        }
+        CommandGroup(after: .toolbar) {
+            Divider()
+            Button(browserActions?.isInspectorShown == true ? "Hide Inspector" : "Show Inspector") {
+                browserActions?.toggleInspector()
+            }
+            .keyboardShortcut("i", modifiers: .command)
+            .disabled(browserActions == nil)
+            Button(browserActions?.isPathBarShown == true ? "Hide Path Bar" : "Show Path Bar") {
+                browserActions?.togglePathBar()
+            }
+            .keyboardShortcut("p", modifiers: [.command, .option])
+            .disabled(browserActions == nil)
+            Button(browserActions?.isStatusBarShown == true ? "Hide Status Bar" : "Show Status Bar") {
+                browserActions?.toggleStatusBar()
+            }
+            .keyboardShortcut("/", modifiers: .command)
+            .disabled(browserActions == nil)
+            Divider()
+            Button("Larger Icons") { browserActions?.increaseIconSize() }
+                .keyboardShortcut("+", modifiers: .command)
+                .disabled(browserActions?.canIncreaseIconSize != true)
+            Button("Smaller Icons") { browserActions?.decreaseIconSize() }
+                .keyboardShortcut("-", modifiers: .command)
+                .disabled(browserActions?.canDecreaseIconSize != true)
+            Button("Default Icon Size") { browserActions?.resetIconSize() }
+                .keyboardShortcut("0", modifiers: .command)
+                .disabled(browserActions?.canResetIconSize != true)
+        }
+        CommandMenu("Go") {
+            Button("Back") { browserActions?.goBack() }
+                .keyboardShortcut("[", modifiers: .command)
+                .disabled(browserActions?.canGoBack != true)
+            Button("Forward") { browserActions?.goForward() }
+                .keyboardShortcut("]", modifiers: .command)
+                .disabled(browserActions?.canGoForward != true)
+            Button("Enclosing Folder") { browserActions?.goUp() }
+                .keyboardShortcut(.upArrow, modifiers: .command)
+                .disabled(browserActions?.canGoUp != true)
+            Divider()
+            Button("Open") { browserActions?.openSelection() }
+                .keyboardShortcut(.downArrow, modifiers: .command)
+                .disabled(browserActions?.canOpenSelection != true)
         }
         CommandGroup(replacing: .help) {
             Button("7-Zip Engine") { openWindow(id: WindowID.engine) }

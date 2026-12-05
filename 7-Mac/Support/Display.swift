@@ -13,6 +13,21 @@ nonisolated enum Display {
         count.formatted(.byteCount(style: .file))
     }
 
+    /// The Finder's Date Modified: "Today at 14:05", "26 Oct 2026 at 15:33".
+    /// Relative day names and the "at" come from the formatter itself, so
+    /// every language gets its own.
+    private static let modifiedFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .short
+        formatter.doesRelativeDateFormatting = true
+        return formatter
+    }()
+
+    static func modified(_ date: Date) -> String {
+        modifiedFormatter.string(from: date)
+    }
+
     /// `8.4 MB/s`.
     static func rate(_ bytesPerSecond: Double) -> String {
         let clamped = UInt64(max(0, bytesPerSecond.rounded()))

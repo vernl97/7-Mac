@@ -73,6 +73,7 @@ struct EngineInfoView: View {
             }
             .width(80)
         }
+        .finderTableStyle()
         .frame(minWidth: 560, minHeight: 420)
         .navigationSubtitle(subtitle)
         .searchable(text: $query, prompt: "Filter formats")

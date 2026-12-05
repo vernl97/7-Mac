@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Soft drop shadow for 7z emblem -->
+    <filter id="emblemShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+
+    <!-- Metallic silver-white gradient for 7z emblem -->
+    <linearGradient id="emblemGrad" x1="512" y1="666" x2="512" y2="836" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#EEF2F7"/>
+      <stop offset="100%" stop-color="#D4DCE5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Classic 7-Zip Emblem (boxed "7" cutout + standalone "z"), centered at x=512, y=666..836 -->
+  <g filter="url(#emblemShadow)">
+    <!-- Left rectangular box with angular dogleg "7" cutout -->
+    <path fill-rule="evenodd"
+          d="M 360 666
+             L 536 666
+             L 536 836
+             L 360 836 Z
+             M 396 692
+             L 506 692
+             L 506 725
+             L 465 766
+             L 465 810
+             L 426 810
+             L 426 766
+             L 472 720
+             L 396 720 Z"
+          fill="url(#emblemGrad)"/>
+
+    <!-- Right standalone geometric "z" bottom-aligned at y=836 -->
+    <path d="M 564 716
+             L 664 716
+             L 664 746
+             L 604 810
+             L 664 810
+             L 664 836
+             L 564 836
+             L 564 807
+             L 624 743
+             L 564 743 Z"
+          fill="url(#emblemGrad)"/>
+  </g>
+</svg>

@@ -38,7 +38,7 @@ struct ArchiveListing {
         let name = escape(url.lastPathComponent)
         let archive: SZKArchive
         do {
-            archive = try SZKArchive(at: url, passwordProvider: nil)
+            archive = try SZKArchive(at: url, passwordProvider: nil, isCancelled: nil)
         } catch let error as NSError {
             let reason = error.domain == SZKErrorDomain && error.code == SZKError.Code.passwordRequired.rawValue
                 ? String(localized: "The list of files is encrypted. Open the archive in 7zzUI to enter the password.")

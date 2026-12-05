@@ -9,6 +9,11 @@
 #ifndef SZKStatus_hpp
 #define SZKStatus_hpp
 
+#include <cstring>
+#include <string>
+
+#include "Common/MyString.h"
+#include "Common/StringConvert.h"
 #include "SZKArchiveCore.hpp"
 
 namespace szk {
@@ -21,6 +26,34 @@ namespace szk {
 /// give the caller a useful answer.
 Result ResultFromHRESULT(HRESULT hr, bool passwordWasAsked, bool passwordWasSupplied,
                          bool passwordUnavailable);
+
+// --- passwords -------------------------------------------------------------
+
+/// Passwords sit in std::string / UString buffers on their way to the engine.
+/// memset_s is the one wipe the optimiser may not drop.
+inline void Wipe(std::string &text)
+{
+    if (!text.empty()) {
+        memset_s(&text[0], text.size(), 0, text.size());
+    }
+}
+
+inline void Wipe(UString &text)
+{
+    if (text.Len() != 0) {
+        memset_s(text.GetBuf(), text.Len() * sizeof(wchar_t), 0, text.Len() * sizeof(wchar_t));
+    }
+}
+
+/// Hands the password to the engine as a BSTR, wiping our own copies.
+inline HRESULT PasswordToBstr(std::string &supplied, BSTR *password)
+{
+    UString wide = GetUnicodeString(supplied.c_str(), CP_UTF8);
+    Wipe(supplied);
+    const HRESULT hr = StringToBstr(wide, password);
+    Wipe(wide);
+    return hr;
+}
 
 }  // namespace szk
 

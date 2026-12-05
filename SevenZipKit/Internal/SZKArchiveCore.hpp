@@ -180,6 +180,11 @@ struct ExtractOptions {
     /// in, rather than with their full archive path: picking `a/b/c.txt`
     /// writes `c.txt`, not `a/b/c.txt`. Only meaningful with `fullPaths`.
     bool relativeToCommonParent = false;
+    /// Most memory, in bytes, one decoder may ask for -- LZMA2 and zstd read
+    /// the size they want from the archive's own header, so without a ceiling
+    /// a crafted file can ask for more than the machine has and get the app
+    /// killed. 0 means half of physical memory.
+    std::uint64_t memoryLimit = 0;
     /// Hash every entry as it decodes, with these engine method names. Used
     /// with `testOnly` by HashEntries; empty for no hashing.
     std::vector<std::string> hashMethods;
@@ -257,6 +262,7 @@ public:
     /// it and must not be used from another thread at the same time.
     std::unique_ptr<Archive> OpenEntry(std::uint32_t index,
                                        const PasswordProvider &password,
+                                       const OpenProgressHandler &progress,
                                        Result &result);
 
     // Rewriting -- Delete, Rename and Add -- lives in SZKUpdateCore.hpp,

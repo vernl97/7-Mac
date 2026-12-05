@@ -30,11 +30,39 @@ NSDate *_Nullable SZKDateFromNanoseconds(bool has, int64_t nanoseconds);
 NSError *SZKErrorFromResult(const szk::Result &result);
 NSError *SZKErrorFromEntryFailure(const szk::EntryFailure &failure);
 
+/// An NSString that has no UTF-8 form -- an unpaired surrogate -- where the
+/// engine needs one. `UTF8String` answers NULL for it, and constructing a
+/// std::string from NULL is undefined.
+struct SZKInvalidText {};
+
+/// UTF-8 of `string`, or throws SZKInvalidText. Only call inside SZKGuarded.
+inline std::string SZKUTF8(NSString *_Nullable string)
+{
+    const char *bytes = string.UTF8String;
+    if (!bytes) {
+        throw SZKInvalidText{};
+    }
+    return bytes;
+}
+
+/// Runs `body` (which returns an szk::Result) so that nothing C++ can throw
+/// leaves it: an exception unwinding into Objective-C or Swift is
+/// std::terminate. bad_alloc and the rest become a failed Result.
+szk::Result SZKGuardedImpl(const std::function<szk::Result()> &body) noexcept;
+
+template <typename Body>
+inline szk::Result SZKGuarded(Body &&body) noexcept
+{
+    return SZKGuardedImpl(std::function<szk::Result()>(std::forward<Body>(body)));
+}
+
 /// Builds the C++ handlers from the Objective-C blocks. The returned
 /// std::functions capture the blocks, so they must not outlive the call.
 szk::PasswordProvider SZKMakePasswordProvider(SZKPasswordProvider _Nullable provider);
 szk::ProgressHandler SZKMakeProgressHandler(SZKProgressHandler _Nullable handler);
 szk::OverwriteHandler SZKMakeOverwriteHandler(SZKOverwriteHandler _Nullable handler);
+/// Adapts a cancellation check to the open-time progress callback.
+szk::OpenProgressHandler SZKMakeOpenCancellation(SZKCancellationCheck _Nullable isCancelled);
 
 @interface SZKProgress ()
 - (instancetype)initWithState:(const szk::Progress &)state;

@@ -5,6 +5,8 @@
 
 #import "SZKHash.h"
 
+#include <stdexcept>
+
 #import "Internal/SZKBridging.h"
 #import "Internal/SZKHashCore.hpp"
 #import "Internal/SZKHash+Private.h"
@@ -85,17 +87,21 @@ static NSArray<NSString *> *SZKStrings(const std::vector<std::string> &strings)
                    progress:(SZKProgressHandler)progress
                       error:(NSError **)error
 {
-    std::vector<std::string> inputs;
-    for (NSURL *url in urls) {
-        inputs.push_back(url.path.UTF8String ?: "");
-    }
-    std::vector<std::string> names;
-    for (NSString *method in methods) {
-        names.push_back(method.UTF8String);
-    }
-
     szk::HashOutcome outcome;
-    const szk::Result result = szk::HashFiles(inputs, names, SZKMakeProgressHandler(progress), outcome);
+    const szk::Result result = SZKGuarded([&] {
+        std::vector<std::string> inputs;
+        for (NSURL *url in urls) {
+            if (!url.isFileURL) {
+                throw std::invalid_argument("not a file URL");
+            }
+            inputs.push_back(SZKUTF8(url.path));
+        }
+        std::vector<std::string> names;
+        for (NSString *method in methods) {
+            names.push_back(SZKUTF8(method));
+        }
+        return szk::HashFiles(inputs, names, SZKMakeProgressHandler(progress), outcome);
+    });
     // A report with a few unreadable files is still a report. Only a run
     // that could not start, or was cancelled, comes back empty-handed.
     if (!result.ok() && (outcome.items.empty() || result.status == szk::Status::cancelled)) {

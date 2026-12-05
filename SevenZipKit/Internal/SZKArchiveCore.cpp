@@ -26,7 +26,12 @@
 #include "7zip/UI/Common/Property.h"
 
 #include <cstdio>
+#include <cstring>
 #include <map>
+
+#include <sys/sysctl.h>
+
+#include "Common/ComTry.h"
 
 #include "SZKArchiveImpl.hpp"
 #include "SZKHashInternal.hpp"
@@ -150,6 +155,18 @@ Text ReadText(IInArchive *archive, UInt32 index, PROPID propID)
     return TextFromUString(value);
 }
 
+/// Half of physical memory: generous for any honest archive, well short of
+/// what gets a process jetsam'd.
+std::uint64_t DefaultMemoryLimit()
+{
+    std::uint64_t physical = 0;
+    size_t size = sizeof(physical);
+    if (sysctlbyname("hw.memsize", &physical, &size, nullptr, 0) != 0 || physical == 0) {
+        return 4ULL << 30;
+    }
+    return physical / 2;
+}
+
 }  // namespace
 
 // ---------------------------------------------------------------------------
@@ -232,25 +249,25 @@ public:
 
     HRESULT Open_CheckBreak() override
     {
+        // The handler doubles as the cancel check, and handlers call this far
+        // more often than SetCompleted: a header scan can run for seconds
+        // without reporting any bytes, and cancel must not wait for it.
+        if (!cancelled_ && progress_ && !progress_(completedFiles_, completedBytes_)) {
+            cancelled_ = true;
+        }
         return cancelled_ ? E_ABORT : S_OK;
     }
 
     HRESULT Open_SetTotal(const UInt64 *files, const UInt64 *bytes) override
     {
-        if (files) { totalFiles_ = *files; }
-        if (bytes) { totalBytes_ = *bytes; }
+        UNUSED_VAR(files) UNUSED_VAR(bytes)
         return Open_CheckBreak();
     }
 
     HRESULT Open_SetCompleted(const UInt64 *files, const UInt64 *bytes) override
     {
-        if (!cancelled_ && progress_) {
-            const std::uint64_t f = files ? *files : totalFiles_;
-            const std::uint64_t b = bytes ? *bytes : totalBytes_;
-            if (!progress_(f, b)) {
-                cancelled_ = true;
-            }
-        }
+        if (files) { completedFiles_ = *files; }
+        if (bytes) { completedBytes_ = *bytes; }
         return Open_CheckBreak();
     }
 
@@ -269,15 +286,14 @@ public:
             return E_ABORT;
         }
         PasswordWasSupplied = true;
-        const UString wide = GetUnicodeString(supplied.c_str(), CP_UTF8);
-        return StringToBstr(wide, password);
+        return PasswordToBstr(supplied, password);
     }
 
 private:
     const PasswordProvider &password_;
     const OpenProgressHandler &progress_;
-    std::uint64_t totalFiles_ = 0;
-    std::uint64_t totalBytes_ = 0;
+    std::uint64_t completedFiles_ = 0;
+    std::uint64_t completedBytes_ = 0;
     bool cancelled_ = false;
 };
 
@@ -334,6 +350,7 @@ std::unique_ptr<Archive> Archive::Open(const std::string &path,
 
 std::unique_ptr<Archive> Archive::OpenEntry(std::uint32_t index,
                                             const PasswordProvider &password,
+                                            const OpenProgressHandler &progress,
                                             Result &result)
 {
     CCodecs *codecs = SharedCodecs();
@@ -372,8 +389,7 @@ std::unique_ptr<Archive> Archive::OpenEntry(std::uint32_t index,
     arc->GetItem_Path(index, itemPath);
 
     auto impl = std::make_unique<Impl>();
-    const OpenProgressHandler noProgress;
-    COpenCallback callback (password, noProgress);
+    COpenCallback callback (password, progress);
 
     CObjectVector<COpenType> types;
     CIntVector excludedFormats;
@@ -433,7 +449,12 @@ std::unique_ptr<Archive> Archive::Finish(std::unique_ptr<Impl> impl, bool header
         return nullptr;
     }
 
-    archive->entries_.reserve(count);
+    // `count` comes straight from the archive's header: a crafted one can claim
+    // four billion entries, and reserving for them all is a bad_alloc (or a
+    // multi-gigabyte allocation) before the first entry is read. Grow on demand
+    // past a sane head start instead.
+    constexpr UInt32 kMaxReserve = 1u << 20;
+    archive->entries_.reserve(std::min(count, kMaxReserve));
     for (UInt32 i = 0; i < count; i++) {
         EntryInfo entry;
         entry.index = i;
@@ -561,16 +582,20 @@ private:
 
 Z7_COM7F_IMF(CExtractCallback::SetTotal(UInt64 total))
 {
+    COM_TRY_BEGIN
     state_.totalBytes = total;
     return Report();
+    COM_TRY_END
 }
 
 Z7_COM7F_IMF(CExtractCallback::SetCompleted(const UInt64 *completeValue))
 {
+    COM_TRY_BEGIN
     if (completeValue) {
         state_.completedBytes = *completeValue;
     }
     return Report();
+    COM_TRY_END
 }
 
 Z7_COM7F_IMF(CExtractCallback::AskOverwrite(
@@ -578,6 +603,7 @@ Z7_COM7F_IMF(CExtractCallback::AskOverwrite(
     const wchar_t *newName, const FILETIME *newTime, const UInt64 *newSize,
     Int32 *answer))
 {
+    COM_TRY_BEGIN
     RINOK(CheckBreak())
 
     if (overwriteAll_) { *answer = NOverwriteAnswer::kYes; return S_OK; }
@@ -615,20 +641,24 @@ Z7_COM7F_IMF(CExtractCallback::AskOverwrite(
             return E_ABORT;
     }
     return S_OK;
+    COM_TRY_END
 }
 
 Z7_COM7F_IMF(CExtractCallback::PrepareOperation(const wchar_t *name, Int32 isFolder,
                                                 Int32 askExtractMode, const UInt64 *position))
 {
+    COM_TRY_BEGIN
     UNUSED_VAR(position)
     askMode_ = askExtractMode;
     state_.currentPath = name ? TextFromUString(UString(name)) : Text();
     state_.currentIsDirectory = (isFolder != 0);
     return Report();
+    COM_TRY_END
 }
 
 Z7_COM7F_IMF(CExtractCallback::MessageError(const wchar_t *message))
 {
+    COM_TRY_BEGIN
     // These are filesystem-level problems -- could not create a folder, could
     // not open an output file. The engine reports them here and still returns
     // kOK from SetOperationResult, because the *decoding* worked; so this is
@@ -641,16 +671,20 @@ Z7_COM7F_IMF(CExtractCallback::MessageError(const wchar_t *message))
     }
     outcome_.failures.push_back(std::move(failure));
     return CheckBreak();
+    COM_TRY_END
 }
 
 Z7_COM7F_IMF(CExtractCallback::SetOperationResult(Int32 opRes, Int32 encrypted))
 {
+    COM_TRY_BEGIN
     return ReportExtractResult(opRes, encrypted, nullptr);
+    COM_TRY_END
 }
 
 Z7_COM7F_IMF(CExtractCallback::ReportExtractResult(Int32 opRes, Int32 encrypted,
                                                    const wchar_t *name))
 {
+    COM_TRY_BEGIN
     if (opRes == NArchive::NExtract::NOperationResult::kOK) {
         // Count only what was really written. In a solid archive the engine
         // walks every entry of a block to reach the ones that were asked for
@@ -676,10 +710,12 @@ Z7_COM7F_IMF(CExtractCallback::ReportExtractResult(Int32 opRes, Int32 encrypted,
     failure.message = DescribeOperationResult(opRes);
     outcome_.failures.push_back(std::move(failure));
     return CheckBreak();
+    COM_TRY_END
 }
 
 Z7_COM7F_IMF(CExtractCallback::CryptoGetTextPassword(BSTR *password))
 {
+    COM_TRY_BEGIN
     PasswordWasAsked = true;
     if (!password_) {
         PasswordUnavailable = true;
@@ -691,8 +727,8 @@ Z7_COM7F_IMF(CExtractCallback::CryptoGetTextPassword(BSTR *password))
         return E_ABORT;
     }
     PasswordWasSupplied = true;
-    const UString wide = GetUnicodeString(supplied.c_str(), CP_UTF8);
-    return StringToBstr(wide, password);
+    return PasswordToBstr(supplied, password);
+    COM_TRY_END
 }
 
 }  // namespace
@@ -713,6 +749,27 @@ Result Archive::Extract(const std::vector<std::uint32_t> &indices,
     const CArc *arc = impl_->link.GetArc();
     IInArchive *inArchive = arc->Archive;
 
+    // An index past the end is out-of-bounds in the handler, which trusts it.
+    for (const std::uint32_t index : indices) {
+        if (index >= entries_.size()) {
+            result.status = Status::failed;
+            result.message = "no such entry";
+            return result;
+        }
+    }
+    // Empty means "everything" below, so a destination that is not there must
+    // not quietly mean the working directory.
+    if (!options.testOnly && options.destinationDirectory.empty()) {
+        result.status = Status::failed;
+        result.message = "no destination directory";
+        return result;
+    }
+
+    // Declared before the extractor so it is destroyed after it: the engine
+    // keeps a pointer to the hash and may touch it while the extractor winds
+    // down.
+    CCapturingHash hash;
+
     // PrepareOperation reports the archive-relative path, the same string
     // entries() carries, so this is enough to total the bytes we write.
     std::map<Text, std::uint64_t> sizeByPath;
@@ -730,7 +787,8 @@ Result Archive::Extract(const std::vector<std::uint32_t> &indices,
                                               archiveSize);
     CMyComPtr<IFolderArchiveExtractCallback> callback (callbackSpec);
 
-    const CExtractNtOptions ntOptions;  // defaults already enable symlinks and hard links
+    CExtractNtOptions ntOptions;  // defaults already enable symlinks and hard links
+    ntOptions.MemLimit = options.memoryLimit != 0 ? options.memoryLimit : DefaultMemoryLimit();
 
     NExtract::NPathMode::EEnum pathMode = (options.paths == PathPolicy::flatten)
         ? NExtract::NPathMode::kNoPaths
@@ -797,7 +855,6 @@ Result Archive::Extract(const std::vector<std::uint32_t> &indices,
     }
     // Hashing rides along on a test: CArchiveExtractCallback routes each
     // entry's decoded bytes through the hash stream when one is set.
-    CCapturingHash hash;
     if (!options.hashMethods.empty()) {
         const HRESULT set = hash.Bundle.SetMethods(HashMethodNames(options.hashMethods));
         if (set != S_OK) {
@@ -818,14 +875,16 @@ Result Archive::Extract(const std::vector<std::uint32_t> &indices,
     const UInt32 indexCount = indices.empty() ? (UInt32)(Int32)-1
                                               : static_cast<UInt32>(indices.size());
 
-    HRESULT hr = inArchive->Extract(indexList, indexCount,
-                                    options.testOnly ? 1 : 0, extractor.Interface());
-
     // Extract() alone does not finish the job. CloseArc() flushes the last
     // file, creates the symbolic and hard links that had to wait until their
     // targets existed, and stamps directory times. Without it symlinks land as
     // empty regular files and folder timestamps are whatever the OS left.
+    // Built before Extract so that if Extract throws, unwinding still closes.
     CArchiveExtractCallback_Closer closer (extractor.ClsPtr());
+
+    HRESULT hr = inArchive->Extract(indexList, indexCount,
+                                    options.testOnly ? 1 : 0, extractor.Interface());
+
     const HRESULT closeResult = closer.Close();
     if (hr == S_OK) {
         hr = closeResult;

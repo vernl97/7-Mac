@@ -5,6 +5,9 @@
 
 #import "SZKBridging.h"
 
+#include <exception>
+#include <new>
+
 NSErrorDomain const SZKErrorDomain = @"SevenZipKitErrorDomain";
 
 #pragma mark - Text and dates
@@ -102,12 +105,41 @@ szk::PasswordProvider SZKMakePasswordProvider(SZKPasswordProvider provider)
     }
     return [provider](std::string &password) {
         NSString *supplied = provider();
-        if (!supplied) {
-            return false;   // the caller declined: cancel
+        const char *bytes = supplied.UTF8String;
+        if (!bytes) {
+            // Declined -- or a password with no UTF-8 form, which cannot be
+            // typed to the engine either way. Treated as declining.
+            return false;
         }
-        password = supplied.UTF8String;
+        password = bytes;
         return true;
     };
+}
+
+szk::Result SZKGuardedImpl(const std::function<szk::Result()> &body) noexcept
+{
+    szk::Result failed;
+    failed.status = szk::Status::failed;
+    try {
+        return body();
+    } catch (const SZKInvalidText &) {
+        failed.message = "a string contains characters that cannot be encoded";
+    } catch (const std::bad_alloc &) {
+        failed.message = "out of memory";
+    } catch (const std::exception &exception) {
+        failed.message = exception.what();
+    } catch (...) {
+        failed.message = "unexpected engine exception";
+    }
+    return failed;
+}
+
+szk::OpenProgressHandler SZKMakeOpenCancellation(SZKCancellationCheck isCancelled)
+{
+    if (!isCancelled) {
+        return nullptr;
+    }
+    return [isCancelled](std::uint64_t, std::uint64_t) { return isCancelled() == NO; };
 }
 
 szk::ProgressHandler SZKMakeProgressHandler(SZKProgressHandler handler)

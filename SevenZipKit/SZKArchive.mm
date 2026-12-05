@@ -5,6 +5,9 @@
 
 #import "SZKArchive.h"
 
+#include <cstring>
+#include <stdexcept>
+
 #import "Internal/SZKArchiveEntry+Private.h"
 #import "Internal/SZKBridging.h"
 #import "Internal/SZKUpdateCore.hpp"
@@ -17,9 +20,16 @@ namespace {
 /// Every path we hand the engine is a plain filesystem path. `NSURL.path`
 /// rather than `fileSystemRepresentation` so that the round trip through
 /// std::string stays UTF-8, which is what the engine expects.
+///
+/// Throws (inside SZKGuarded that is a failed Result) for anything that is not
+/// a file URL with a real path: an empty path would otherwise mean "the
+/// working directory" to the engine, which is never what a caller meant.
 std::string PathFromURL(NSURL *url)
 {
-    return url.path.UTF8String ?: "";
+    if (!url.isFileURL || url.path.length == 0) {
+        throw std::invalid_argument("not a file URL with a path");
+    }
+    return SZKUTF8(url.path);
 }
 
 std::vector<std::uint32_t> IndicesFromIndexSet(NSIndexSet *_Nullable indexes)
@@ -33,9 +43,20 @@ std::vector<std::uint32_t> IndicesFromIndexSet(NSIndexSet *_Nullable indexes)
     // copy, so nothing written inside it would survive.
     for (NSUInteger index = indexes.firstIndex; index != NSNotFound;
          index = [indexes indexGreaterThanIndex:index]) {
+        if (index > UINT32_MAX) {
+            // Truncating would wrap onto some other, valid entry.
+            throw std::out_of_range("entry index out of range");
+        }
         indices.push_back(static_cast<std::uint32_t>(index));
     }
     return indices;
+}
+
+/// An empty, non-nil selection means "nothing"; the core spells "everything"
+/// as an empty list, so the two must not meet there.
+bool IsEmptySelection(NSIndexSet *_Nullable indexes)
+{
+    return indexes != nil && indexes.count == 0;
 }
 
 }  // namespace
@@ -50,12 +71,18 @@ std::vector<std::uint32_t> IndicesFromIndexSet(NSIndexSet *_Nullable indexes)
 
 + (instancetype)archiveAtURL:(NSURL *)url
             passwordProvider:(SZKPasswordProvider)passwordProvider
+                 isCancelled:(SZKCancellationCheck)isCancelled
                        error:(NSError **)error
 {
     szk::Result result;
     szk::PasswordProvider password = SZKMakePasswordProvider(passwordProvider);
-    std::unique_ptr<szk::Archive> opened =
-        szk::Archive::Open(PathFromURL(url), password, nullptr, result);
+    const szk::OpenProgressHandler cancellation = SZKMakeOpenCancellation(isCancelled);
+    std::unique_ptr<szk::Archive> opened;
+    result = SZKGuarded([&] {
+        szk::Result opening;
+        opened = szk::Archive::Open(PathFromURL(url), password, cancellation, opening);
+        return opening;
+    });
 
     if (!opened) {
         if (error) {
@@ -100,6 +127,7 @@ std::vector<std::uint32_t> IndicesFromIndexSet(NSIndexSet *_Nullable indexes)
 
 - (SZKArchive *)openEntryAtIndex:(NSUInteger)index
                 passwordProvider:(SZKPasswordProvider)passwordProvider
+                     isCancelled:(SZKCancellationCheck)isCancelled
                            error:(NSError **)error
 {
     if (index >= _entries.count) {
@@ -114,8 +142,14 @@ std::vector<std::uint32_t> IndicesFromIndexSet(NSIndexSet *_Nullable indexes)
 
     szk::Result result;
     szk::PasswordProvider password = SZKMakePasswordProvider(passwordProvider);
-    std::unique_ptr<szk::Archive> opened =
-        _archive->OpenEntry(static_cast<std::uint32_t>(index), password, result);
+    const szk::OpenProgressHandler cancellation = SZKMakeOpenCancellation(isCancelled);
+    std::unique_ptr<szk::Archive> opened;
+    result = SZKGuarded([&] {
+        szk::Result opening;
+        opened = _archive->OpenEntry(static_cast<std::uint32_t>(index), password,
+                                     cancellation, opening);
+        return opening;
+    });
     if (!opened) {
         if (error) {
             *error = SZKErrorFromResult(result);
@@ -140,8 +174,12 @@ std::vector<std::uint32_t> IndicesFromIndexSet(NSIndexSet *_Nullable indexes)
                outcome:(SZKOutcome *__autoreleasing *)outcome
                  error:(NSError **)error
 {
+    if (IsEmptySelection(indexes)) {
+        if (outcome) { *outcome = [[SZKOutcome alloc] init]; }
+        return YES;
+    }
     szk::ExtractOptions coreOptions;
-    coreOptions.destinationDirectory = PathFromURL(options.destinationDirectory);
+    coreOptions.memoryLimit = options.memoryLimit;
     coreOptions.paths = (options.paths == SZKPathPolicyFlatten) ? szk::PathPolicy::flatten
                                                                 : szk::PathPolicy::fullPaths;
     coreOptions.relativeToCommonParent = options.relativeToCommonParent;
@@ -153,7 +191,8 @@ std::vector<std::uint32_t> IndicesFromIndexSet(NSIndexSet *_Nullable indexes)
         case SZKOverwritePolicyRenameExisting: coreOptions.overwrite = szk::OverwritePolicy::renameExisting; break;
     }
 
-    return [self runExtract:IndicesFromIndexSet(indexes)
+    return [self runExtract:indexes
+                destination:options.destinationDirectory
                     options:coreOptions
                    progress:progress
            passwordProvider:passwordProvider
@@ -168,9 +207,14 @@ std::vector<std::uint32_t> IndicesFromIndexSet(NSIndexSet *_Nullable indexes)
             outcome:(SZKOutcome *__autoreleasing *)outcome
               error:(NSError **)error
 {
+    if (IsEmptySelection(indexes)) {
+        if (outcome) { *outcome = [[SZKOutcome alloc] init]; }
+        return YES;
+    }
     szk::ExtractOptions coreOptions;
     coreOptions.testOnly = true;
-    return [self runExtract:IndicesFromIndexSet(indexes)
+    return [self runExtract:indexes
+                destination:nil
                     options:coreOptions
                    progress:progress
            passwordProvider:passwordProvider
@@ -185,14 +229,19 @@ std::vector<std::uint32_t> IndicesFromIndexSet(NSIndexSet *_Nullable indexes)
               passwordProvider:(SZKPasswordProvider)passwordProvider
                          error:(NSError **)error
 {
-    std::vector<std::string> names;
-    for (NSString *method in methods) {
-        names.push_back(method.UTF8String);
+    if (IsEmptySelection(indexes)) {
+        return [[SZKHashReport alloc] initWithOutcome:szk::HashOutcome()];
     }
     szk::HashOutcome outcome;
-    const szk::Result result = szk::HashEntries(*_archive, IndicesFromIndexSet(indexes), names,
-                                                SZKMakeProgressHandler(progress),
-                                                SZKMakePasswordProvider(passwordProvider), outcome);
+    const szk::Result result = SZKGuarded([&] {
+        std::vector<std::string> names;
+        for (NSString *method in methods) {
+            names.push_back(SZKUTF8(method));
+        }
+        return szk::HashEntries(*_archive, IndicesFromIndexSet(indexes), names,
+                                SZKMakeProgressHandler(progress),
+                                SZKMakePasswordProvider(passwordProvider), outcome);
+    });
     // Entries that failed to decode are the point of a test report; only a
     // run that could not go at all is an error.
     const bool usable = result.ok() || (!outcome.items.empty()
@@ -208,8 +257,9 @@ std::vector<std::uint32_t> IndicesFromIndexSet(NSIndexSet *_Nullable indexes)
     return [[SZKHashReport alloc] initWithOutcome:outcome];
 }
 
-- (BOOL)runExtract:(const std::vector<std::uint32_t> &)indices
-           options:(const szk::ExtractOptions &)options
+- (BOOL)runExtract:(NSIndexSet *)indexes
+      destination:(NSURL *)destination
+          options:(szk::ExtractOptions)options
           progress:(SZKProgressHandler)progress
   passwordProvider:(SZKPasswordProvider)passwordProvider
   overwriteHandler:(SZKOverwriteHandler)overwriteHandler
@@ -217,11 +267,16 @@ std::vector<std::uint32_t> IndicesFromIndexSet(NSIndexSet *_Nullable indexes)
              error:(NSError **)error
 {
     szk::ExtractOutcome coreOutcome;
-    const szk::Result result = _archive->Extract(indices, options,
-                                                 SZKMakeProgressHandler(progress),
-                                                 SZKMakePasswordProvider(passwordProvider),
-                                                 SZKMakeOverwriteHandler(overwriteHandler),
-                                                 coreOutcome);
+    const szk::Result result = SZKGuarded([&] {
+        if (destination) {
+            options.destinationDirectory = PathFromURL(destination);
+        }
+        return _archive->Extract(IndicesFromIndexSet(indexes), options,
+                                 SZKMakeProgressHandler(progress),
+                                 SZKMakePasswordProvider(passwordProvider),
+                                 SZKMakeOverwriteHandler(overwriteHandler),
+                                 coreOutcome);
+    });
 
     // The outcome is worth having either way: a run that wrote 900 of 1000
     // files should say so, not just fail.
@@ -250,9 +305,17 @@ static szk::ModifyOptions ModifyOptionsFor(NSURL *destinationURL, NSString *pass
     szk::ModifyOptions options;
     options.outputPath = PathFromURL(destinationURL);
     if (password) {
-        options.password = password.UTF8String;
+        options.password = SZKUTF8(password);
     }
     return options;
+}
+
+/// Passwords were copied into std::strings for the engine; scrub them.
+static void WipePassword(std::string &password)
+{
+    if (!password.empty()) {
+        memset_s(&password[0], password.size(), 0, password.size());
+    }
 }
 
 /// Shared tail of the three rewrites: box the outcome, map the result.
@@ -282,9 +345,13 @@ static BOOL FinishRewrite(const szk::Result &result, const szk::CreateOutcome &c
                        error:(NSError **)error
 {
     szk::CreateOutcome coreOutcome;
-    const szk::Result result = szk::DeleteEntries(*_archive, IndicesFromIndexSet(indexes),
-                                                  ModifyOptionsFor(destinationURL, password),
-                                                  SZKMakeProgressHandler(progress), coreOutcome);
+    const szk::Result result = SZKGuarded([&] {
+        szk::ModifyOptions options = ModifyOptionsFor(destinationURL, password);
+        const szk::Result done = szk::DeleteEntries(*_archive, IndicesFromIndexSet(indexes), options,
+                                                    SZKMakeProgressHandler(progress), coreOutcome);
+        WipePassword(options.password);
+        return done;
+    });
     return FinishRewrite(result, coreOutcome, outcome, error);
 }
 
@@ -295,15 +362,19 @@ static BOOL FinishRewrite(const szk::Result &result, const szk::CreateOutcome &c
               outcome:(SZKOutcome *__autoreleasing *)outcome
                 error:(NSError **)error
 {
-    std::vector<std::pair<std::uint32_t, std::string>> renames;
-    renames.reserve(newPaths.count);
-    for (NSNumber *index in newPaths) {
-        renames.emplace_back(index.unsignedIntValue, newPaths[index].UTF8String ?: "");
-    }
     szk::CreateOutcome coreOutcome;
-    const szk::Result result = szk::RenameEntries(*_archive, renames,
-                                                  ModifyOptionsFor(destinationURL, password),
-                                                  SZKMakeProgressHandler(progress), coreOutcome);
+    const szk::Result result = SZKGuarded([&] {
+        std::vector<std::pair<std::uint32_t, std::string>> renames;
+        renames.reserve(newPaths.count);
+        for (NSNumber *index in newPaths) {
+            renames.emplace_back(index.unsignedIntValue, SZKUTF8(newPaths[index]));
+        }
+        szk::ModifyOptions options = ModifyOptionsFor(destinationURL, password);
+        const szk::Result done = szk::RenameEntries(*_archive, renames, options,
+                                                    SZKMakeProgressHandler(progress), coreOutcome);
+        WipePassword(options.password);
+        return done;
+    });
     return FinishRewrite(result, coreOutcome, outcome, error);
 }
 
@@ -316,17 +387,22 @@ static BOOL FinishRewrite(const szk::Result &result, const szk::CreateOutcome &c
                 outcome:(SZKOutcome *__autoreleasing *)outcome
                   error:(NSError **)error
 {
-    std::vector<std::string> inputs;
-    inputs.reserve(sourceURLs.count);
-    for (NSURL *source in sourceURLs) {
-        inputs.push_back(PathFromURL(source));
-    }
     szk::CreateOutcome coreOutcome;
-    const szk::Result result = szk::AddFiles(*_archive, inputs, folderPath.UTF8String ?: "",
-                                             onlyIfNewer ? szk::AddPolicy::onlyIfNewer
-                                                         : szk::AddPolicy::replace,
-                                             ModifyOptionsFor(destinationURL, password),
-                                             SZKMakeProgressHandler(progress), coreOutcome);
+    const szk::Result result = SZKGuarded([&] {
+        std::vector<std::string> inputs;
+        inputs.reserve(sourceURLs.count);
+        for (NSURL *source in sourceURLs) {
+            inputs.push_back(PathFromURL(source));
+        }
+        szk::ModifyOptions options = ModifyOptionsFor(destinationURL, password);
+        const szk::Result done = szk::AddFiles(*_archive, inputs, SZKUTF8(folderPath),
+                                               onlyIfNewer ? szk::AddPolicy::onlyIfNewer
+                                                           : szk::AddPolicy::replace,
+                                               options, SZKMakeProgressHandler(progress),
+                                               coreOutcome);
+        WipePassword(options.password);
+        return done;
+    });
     return FinishRewrite(result, coreOutcome, outcome, error);
 }
 
@@ -339,36 +415,39 @@ static BOOL FinishRewrite(const szk::Result &result, const szk::CreateOutcome &c
                    outcome:(SZKOutcome *__autoreleasing *)outcome
                      error:(NSError **)error
 {
-    szk::CreateOptions coreOptions;
-    coreOptions.archivePath = PathFromURL(url);
-    if (options.formatName) {
-        coreOptions.formatName = options.formatName.UTF8String;
-    }
-    coreOptions.level = static_cast<szk::CompressionLevel>(options.level);
-    if (options.password) {
-        coreOptions.password = options.password.UTF8String;
-    }
-    coreOptions.encryptHeader = options.encryptsHeader;
-    coreOptions.volumeSize = options.volumeSize;
-    for (NSString *name in options.excludedNamePatterns) {
-        coreOptions.excludedNames.emplace_back(name.UTF8String);
-    }
-    coreOptions.storesSymbolicLinks = options.storesSymbolicLinks;
-    coreOptions.storesHardLinks = options.storesHardLinks;
-    for (NSString *key in options.methodProperties) {
-        coreOptions.methodProperties.emplace_back(key.UTF8String,
-                                                  options.methodProperties[key].UTF8String);
-    }
-
-    std::vector<std::string> inputs;
-    inputs.reserve(sourceURLs.count);
-    for (NSURL *source in sourceURLs) {
-        inputs.push_back(PathFromURL(source));
-    }
-
     szk::CreateOutcome coreOutcome;
-    const szk::Result result = szk::Create(inputs, coreOptions,
-                                           SZKMakeProgressHandler(progress), coreOutcome);
+    const szk::Result result = SZKGuarded([&] {
+        szk::CreateOptions coreOptions;
+        coreOptions.archivePath = PathFromURL(url);
+        if (options.formatName) {
+            coreOptions.formatName = SZKUTF8(options.formatName);
+        }
+        coreOptions.level = static_cast<szk::CompressionLevel>(options.level);
+        if (options.password) {
+            coreOptions.password = SZKUTF8(options.password);
+        }
+        coreOptions.encryptHeader = options.encryptsHeader;
+        coreOptions.volumeSize = options.volumeSize;
+        for (NSString *name in options.excludedNamePatterns) {
+            coreOptions.excludedNames.emplace_back(SZKUTF8(name));
+        }
+        coreOptions.storesSymbolicLinks = options.storesSymbolicLinks;
+        coreOptions.storesHardLinks = options.storesHardLinks;
+        for (NSString *key in options.methodProperties) {
+            coreOptions.methodProperties.emplace_back(SZKUTF8(key),
+                                                      SZKUTF8(options.methodProperties[key]));
+        }
+
+        std::vector<std::string> inputs;
+        inputs.reserve(sourceURLs.count);
+        for (NSURL *source in sourceURLs) {
+            inputs.push_back(PathFromURL(source));
+        }
+        const szk::Result done = szk::Create(inputs, coreOptions,
+                                             SZKMakeProgressHandler(progress), coreOutcome);
+        WipePassword(coreOptions.password);
+        return done;
+    });
 
     if (outcome) {
         *outcome = [[SZKOutcome alloc] initWithFileCount:coreOutcome.files

@@ -26,6 +26,7 @@
     copy.paths = _paths;
     copy.overwrite = _overwrite;
     copy.relativeToCommonParent = _relativeToCommonParent;
+    copy.memoryLimit = _memoryLimit;
     return copy;
 }
 

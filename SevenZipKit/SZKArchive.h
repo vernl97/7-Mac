@@ -27,8 +27,12 @@ NS_ASSUME_NONNULL_BEGIN
 ///
 /// Returns `nil` with `SZKErrorPasswordRequired` if the archive's entry list
 /// is encrypted and `passwordProvider` is `nil` or declines.
+///
+/// `isCancelled` is polled while the headers are read; answering `YES` stops
+/// the open with `SZKErrorCancelled`.
 + (nullable instancetype)archiveAtURL:(NSURL *)url
                      passwordProvider:(nullable SZKPasswordProvider)passwordProvider
+                          isCancelled:(nullable SZKCancellationCheck)isCancelled
                                 error:(NSError **)error;
 
 /// The file this archive was opened from.
@@ -66,6 +70,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// its thread restriction: use them from one thread at a time, together.
 - (nullable SZKArchive *)openEntryAtIndex:(NSUInteger)index
                          passwordProvider:(nullable SZKPasswordProvider)passwordProvider
+                              isCancelled:(nullable SZKCancellationCheck)isCancelled
                                     error:(NSError **)error;
 
 /// Extracts `indexes`, or everything when `indexes` is `nil`.

@@ -60,6 +60,12 @@ typedef NS_ENUM(NSInteger, SZKOverwriteDecision) {
 /// "extract these". Ignored for a full extraction and with `Flatten`.
 @property (nonatomic) BOOL relativeToCommonParent;
 
+/// Most memory, in bytes, one decoder may use. A crafted LZMA2, xz or zstd
+/// archive can ask for far more than the machine has; entries that need more
+/// fail instead of taking the app down. 0 (the default) is half of physical
+/// memory.
+@property (nonatomic) uint64_t memoryLimit;
+
 - (instancetype)initWithDestinationDirectory:(NSURL *)destinationDirectory;
 - (instancetype)init NS_UNAVAILABLE;
 @end
@@ -141,6 +147,9 @@ typedef NS_ENUM(NSInteger, SZKCompressionLevel) {
 typedef NSString *_Nullable (^SZKPasswordProvider)(void);
 /// Return `NO` to cancel.
 typedef BOOL (^SZKProgressHandler)(SZKProgress *progress);
+/// Polled while an archive opens, where there is no progress to report.
+/// Return `YES` to cancel.
+typedef BOOL (^SZKCancellationCheck)(void);
 typedef SZKOverwriteDecision (^SZKOverwriteHandler)(SZKOverwriteRequest *request);
 
 NS_ASSUME_NONNULL_END

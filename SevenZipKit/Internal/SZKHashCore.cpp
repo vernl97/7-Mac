@@ -6,6 +6,8 @@
 //  so a figure here is the figure 7-Zip prints.
 //
 
+#include <chrono>
+
 #include "SZKHashInternal.hpp"
 
 #include "Common/StringConvert.h"
@@ -135,6 +137,26 @@ private:
         return S_OK;
     }
 
+
+    /// Cancellation while scanning. The engine calls ScanProgress per item
+    /// walked, but nothing sets `Cancelled` until Report() runs, which is
+    /// only after the scan: so ask the handler here, at most every 50 ms --
+    /// it makes an Objective-C object per call.
+    HRESULT PollCancel()
+    {
+        if (Cancelled) {
+            return E_ABORT;
+        }
+        const auto now = std::chrono::steady_clock::now();
+        if (now - lastPoll_ < std::chrono::milliseconds(50)) {
+            return S_OK;
+        }
+        lastPoll_ = now;
+        return Report();
+    }
+
+    std::chrono::steady_clock::time_point lastPoll_ {};
+
     void Fail(const FString &path, DWORD systemError, const char *what)
     {
         EntryFailure failure;
@@ -150,7 +172,7 @@ private:
 };
 
 HRESULT CHashFilesCallback::ScanProgress(const CDirItemsStat &, const FString &, bool)
-    { return Cancelled ? E_ABORT : S_OK; }
+    { return PollCancel(); }
 HRESULT CHashFilesCallback::ScanError(const FString &path, DWORD systemError)
 {
     Fail(path, systemError, "could not scan");
@@ -171,7 +193,7 @@ HRESULT CHashFilesCallback::SetCompleted(const UInt64 *completeValue)
     }
     return Report();
 }
-HRESULT CHashFilesCallback::CheckBreak() { return Cancelled ? E_ABORT : S_OK; }
+HRESULT CHashFilesCallback::CheckBreak() { return PollCancel(); }
 HRESULT CHashFilesCallback::BeforeFirstFile(const CHashBundle &) { return S_OK; }
 HRESULT CHashFilesCallback::GetStream(const wchar_t *name, bool isFolder)
 {

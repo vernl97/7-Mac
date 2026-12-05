@@ -7,6 +7,7 @@
 
 #include "SZKUpdateCore.hpp"
 
+#include <chrono>
 #include <cstdio>
 #include <map>
 
@@ -70,6 +71,25 @@ private:
 
     void RecordFailure(const FString &path, DWORD systemError, const char *what);
 
+    /// Cancellation while scanning. The engine calls ScanProgress per item
+    /// walked, but nothing sets `Cancelled` until Report() runs, which is
+    /// only after the scan: so ask the handler here, at most every 50 ms --
+    /// it makes an Objective-C object per call.
+    HRESULT PollCancel()
+    {
+        if (Cancelled) {
+            return E_ABORT;
+        }
+        const auto now = std::chrono::steady_clock::now();
+        if (now - lastPoll_ < std::chrono::milliseconds(50)) {
+            return S_OK;
+        }
+        lastPoll_ = now;
+        return Report();
+    }
+
+    std::chrono::steady_clock::time_point lastPoll_ {};
+
     const ProgressHandler &progress_;
     const std::string &password_;
     CreateOutcome &outcome_;
@@ -103,7 +123,7 @@ HRESULT CUpdateCallback::SetCompleted(const UInt64 *completeValue)
     return Report();
 }
 
-HRESULT CUpdateCallback::CheckBreak() { return Cancelled ? E_ABORT : S_OK; }
+HRESULT CUpdateCallback::CheckBreak() { return PollCancel(); }
 
 HRESULT CUpdateCallback::GetStream(const wchar_t *name, bool isDir, bool /* isAnti */,
                                    UInt32 /* mode */)
@@ -125,7 +145,10 @@ HRESULT CUpdateCallback::CryptoGetTextPassword2(Int32 *passwordIsDefined, BSTR *
         return StringToBstr(UString(), password);
     }
     *passwordIsDefined = BoolToInt(true);
-    return StringToBstr(GetUnicodeString(password_.c_str(), CP_UTF8), password);
+    UString wide = GetUnicodeString(password_.c_str(), CP_UTF8);
+    const HRESULT hr = StringToBstr(wide, password);
+    Wipe(wide);
+    return hr;
 }
 
 HRESULT CUpdateCallback::CryptoGetTextPassword(BSTR *password)
@@ -136,7 +159,10 @@ HRESULT CUpdateCallback::CryptoGetTextPassword(BSTR *password)
         PasswordUnavailable = true;
         return E_ABORT;
     }
-    return StringToBstr(GetUnicodeString(password_.c_str(), CP_UTF8), password);
+    UString wide = GetUnicodeString(password_.c_str(), CP_UTF8);
+    const HRESULT hr = StringToBstr(wide, password);
+    Wipe(wide);
+    return hr;
 }
 
 HRESULT CUpdateCallback::OpenFileError(const FString &path, DWORD systemError)

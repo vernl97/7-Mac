@@ -176,14 +176,20 @@ nonisolated public final class Archive: @unchecked Sendable {
     ///
     /// Throws `SZKError.passwordRequired` when the entry list is encrypted and
     /// `password` is absent or declines.
+    ///
+    /// Cancelling the surrounding `Task` stops reading the headers and throws
+    /// `CancellationError`.
     public static func open(_ url: URL, password: PasswordProvider? = nil) async throws -> Archive {
-        try await withCheckedThrowingContinuation { continuation in
-            Self.openQueue.async {
-                do {
-                    let opened = try SZKArchive(at: url, passwordProvider: password.map(bridge))
-                    continuation.resume(returning: Archive(opened))
-                } catch {
-                    continuation.resume(throwing: error)
+        try await withTaskCancellationState { flag in
+            try await withCheckedThrowingContinuation { continuation in
+                Self.openQueue.async {
+                    do {
+                        let opened = try SZKArchive(at: url, passwordProvider: password.map(bridge),
+                                                    isCancelled: { flag.isCancelled })
+                        continuation.resume(returning: Archive(opened))
+                    } catch {
+                        continuation.resume(throwing: error)
+                    }
                 }
             }
         }
@@ -199,15 +205,18 @@ nonisolated public final class Archive: @unchecked Sendable {
     /// cpio, ar. Formats that compress their entries throw
     /// `SZKError.unsupported`; extract the entry and open the file instead.
     public func openEntry(_ index: Int, password: PasswordProvider? = nil) async throws -> Archive {
-        try await withCheckedThrowingContinuation { continuation in
-            nonisolated(unsafe) let archive = self.archive
-            queue.async {
-                do {
-                    let nested = try archive.openEntry(at: UInt(index),
-                                                       passwordProvider: password.map(bridge))
-                    continuation.resume(returning: Archive(nested, parent: self))
-                } catch {
-                    continuation.resume(throwing: error)
+        try await withTaskCancellationState { flag in
+            try await withCheckedThrowingContinuation { continuation in
+                nonisolated(unsafe) let archive = self.archive
+                queue.async {
+                    do {
+                        let nested = try archive.openEntry(at: UInt(index),
+                                                           passwordProvider: password.map(bridge),
+                                                           isCancelled: { flag.isCancelled })
+                        continuation.resume(returning: Archive(nested, parent: self))
+                    } catch {
+                        continuation.resume(throwing: error)
+                    }
                 }
             }
         }
@@ -450,9 +459,18 @@ private nonisolated func withTaskCancellationState<T: Sendable>(
     _ body: (CancellationFlag) async throws -> T) async throws -> T {
     let flag = CancellationFlag()
     return try await withTaskCancellationHandler {
-        let result = try await body(flag)
-        try Task.checkCancellation()
-        return result
+        do {
+            let result = try await body(flag)
+            try Task.checkCancellation()
+            return result
+        } catch {
+            // The engine reports our own cancel request as SZKError.cancelled;
+            // to a caller that cancelled its Task it is a CancellationError.
+            if flag.isCancelled, error.sevenZipCode == .cancelled {
+                throw CancellationError()
+            }
+            throw error
+        }
     } onCancel: {
         flag.cancel()
     }

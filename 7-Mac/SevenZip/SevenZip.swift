@@ -19,11 +19,6 @@ import SevenZipKit
 /// and an archive facade has no business being pinned to it — the work happens
 /// on a background queue and the callbacks arrive from there.
 public nonisolated enum SevenZip {
-    /// Upstream 7-Zip version, e.g. `26.06`.
-    public static var engineVersion: String { SZKEngine.upstreamVersion }
-    /// Upstream release date, e.g. `2026-11-06`.
-    public static var engineDate: String { SZKEngine.upstreamDate }
-
     /// Every format the engine reads.
     public static var formats: [SZKFormat] { SZKEngine.formats }
     /// The seven it can also write. Read this instead of hardcoding a list.

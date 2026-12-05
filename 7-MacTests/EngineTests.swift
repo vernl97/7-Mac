@@ -10,8 +10,8 @@ import SevenZipKit
 final class EngineTests: XCTestCase {
 
     func testEngineReportsItsUpstreamVersion() {
-        XCTAssertEqual(SevenZip.engineVersion, "26.06")
-        XCTAssertEqual(SevenZip.engineDate, "2026-11-06")
+        XCTAssertEqual(SZKEngine.upstreamVersion, "26.06")
+        XCTAssertEqual(SZKEngine.upstreamDate, "2026-11-06")
     }
 
     /// The count is the canary for the `-force_load` flag: link the engine

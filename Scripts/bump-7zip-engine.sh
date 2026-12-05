@@ -213,15 +213,15 @@ def update_pbxproj(text):
 
 def update_engine_tests(text):
     text = sub_once(
-        rf'XCTAssertEqual\(SevenZip\.engineVersion, "{re.escape(old_ver)}"\)',
-        f'XCTAssertEqual(SevenZip.engineVersion, "{new_ver}")',
+        rf'XCTAssertEqual\(SZKEngine\.upstreamVersion, "{re.escape(old_ver)}"\)',
+        f'XCTAssertEqual(SZKEngine.upstreamVersion, "{new_ver}")',
         text,
         "EngineTests engineVersion",
     )
-    if "SevenZip.engineDate" in text:
+    if "SZKEngine.upstreamDate" in text:
         text = sub_once(
-            r'XCTAssertEqual\(SevenZip\.engineDate, "[^"]+"\)',
-            f'XCTAssertEqual(SevenZip.engineDate, "{new_date}")',
+            r'XCTAssertEqual\(SZKEngine\.upstreamDate, "[^"]+"\)',
+            f'XCTAssertEqual(SZKEngine.upstreamDate, "{new_date}")',
             text,
             "EngineTests engineDate",
         )

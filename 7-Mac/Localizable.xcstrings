@@ -234,53 +234,6 @@
         }
       }
     },
-    "·" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "·"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "·"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "·"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "·"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "·"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "·"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "·"
-          }
-        }
-      }
-    },
     "“%@” could not be opened: %@." : {
       "localizations" : {
         "de" : {
@@ -719,59 +672,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ · %2$@"
-          }
-        }
-      }
-    },
-    "%@ (%@)" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ (%2$@)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ (%2$@)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ (%2$@)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ (%2$@)"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ (%@)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ (%2$@)"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ (%2$@)"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ (%2$@)"
           }
         }
       }
@@ -3413,53 +3313,6 @@
         }
       }
     },
-    "7-Zip %@ engine, embedded" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7-Zip-Engine %@, integriert"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Motor de 7-Zip %@, integrado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moteur 7-Zip %@, intégré"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Motore 7-Zip %@, incorporato"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "7-Zip %@-engine, ingebouwd"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Silnik 7-Zip %@, wbudowany"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Motor 7-Zip %@, incorporado"
-          }
-        }
-      }
-    },
     "7-Zip © 1999–2026 Igor Pavlov. unRAR code © Alexander Roshal." : {
       "localizations" : {
         "de" : {
@@ -3828,100 +3681,6 @@
         }
       }
     },
-    "A link is followed, and what it points to is stored in its place." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Link wird verfolgt, und sein Ziel wird an seiner Stelle gespeichert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se sigue el enlace y se guarda en su lugar aquello a lo que apunta."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le lien est suivi, et ce vers quoi il pointe est stocké à sa place."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il link viene seguito e al suo posto si archivia ciò a cui punta."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De link wordt gevolgd en waarnaar deze verwijst, wordt in zijn plaats bewaard."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dowiązanie jest śledzone, a w jego miejscu zachowywane jest to, na co wskazuje."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A ligação é seguida e aquilo para que aponta é guardado no seu lugar."
-          }
-        }
-      }
-    },
-    "A link is stored as a link and comes back as one." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Link wird als Link gespeichert und kommt auch als Link zurück."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El enlace se guarda como enlace y se recupera como tal."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le lien est stocké comme lien et ressort comme tel."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il link viene archiviato come link e torna tale all’estrazione."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De link wordt als link bewaard en komt ook als link terug."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dowiązanie jest zachowywane jako dowiązanie i jako takie wraca."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A ligação é guardada como ligação e volta como tal."
-          }
-        }
-      }
-    },
     "a moment left" : {
       "localizations" : {
         "de" : {
@@ -4102,53 +3861,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uma app nativa para Mac para o 7-Zip, com o motor 7-Zip %@ incorporado."
-          }
-        }
-      }
-    },
-    "A password is only ever saved when you tick the box in the prompt. Turning this off also stops 7-Mac using the ones it saved before. Saved passwords are keyed to the archive's path, so moving the file forgets it." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Passwort wird nur gesichert, wenn du das Feld in der Abfrage markierst. Wenn du diese Option deaktivierst, verwendet 7-Mac auch die zuvor gesicherten Passwörter nicht mehr. Gesicherte Passwörter sind an den Pfad des Archivs gebunden: Wird die Datei bewegt, geht das Passwort verloren."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una contraseña solo se guarda si marcas la casilla en la solicitud. Si desactivas esta opción, 7-Mac también dejará de usar las que guardó antes. Las contraseñas guardadas están ligadas a la ruta del archivo comprimido, así que al moverlo se olvidan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un mot de passe n’est enregistré que si vous cochez la case dans la demande. Désactiver cette option empêche aussi 7-Mac d’utiliser ceux enregistrés auparavant. Les mots de passe enregistrés sont liés au chemin de l’archive : déplacer le fichier les fait oublier."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una password viene salvata solo se selezioni la casella nella richiesta. Disattivando questa opzione 7-Mac smette anche di usare quelle salvate in precedenza. Le password salvate sono legate al percorso dell’archivio: spostando il file vengono dimenticate."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een wachtwoord wordt alleen bewaard als je het vakje in de prompt aanvinkt. Als je dit uitschakelt, gebruikt 7-Mac ook de eerder bewaarde wachtwoorden niet meer. Bewaarde wachtwoorden zijn gekoppeld aan het pad van het archief: als je het bestand verplaatst, wordt het wachtwoord vergeten."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hasło jest zachowywane tylko wtedy, gdy zaznaczysz pole w oknie zapytania. Wyłączenie tej opcji sprawia też, że 7-Mac przestaje używać wcześniej zachowanych haseł. Zachowane hasła są powiązane ze ścieżką archiwum, więc po przeniesieniu pliku hasło zostaje zapomniane."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma palavra-passe só é guardada quando assinala a caixa no pedido. Desativar esta opção faz também com que o 7-Mac deixe de usar as que guardou antes. As palavras-passe guardadas estão associadas ao caminho do arquivo: se mover o ficheiro, a palavra-passe é esquecida."
           }
         }
       }
@@ -5833,100 +5545,6 @@
         }
       }
     },
-    "Archives are extracted, everything else is compressed." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archive werden entpackt, alles andere komprimiert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los archivos se extraen, todo lo demás se comprime."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les archives sont extraites, le reste est compressé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gli archivi vengono estratti, il resto compresso."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archieven worden uitgepakt, de rest wordt gecomprimeerd."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archiwa są rozpakowywane, reszta kompresowana."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os arquivos são extraídos, o resto é comprimido."
-          }
-        }
-      }
-    },
-    "Archives are gathered to extract, anything else to compress. Nothing starts until you say so." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archive werden zum Entpacken gesammelt, alles andere zum Komprimieren. Nichts beginnt, bevor du es sagst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los archivos comprimidos se reúnen para extraerlos; todo lo demás, para comprimirlo. Nada empieza hasta que lo digas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les archives sont rassemblées pour être extraites, tout le reste pour être compressé. Rien ne démarre sans votre accord."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gli archivi vengono raccolti da estrarre, tutto il resto da comprimere. Non parte nulla finché non lo dici tu."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archieven worden verzameld om uit te pakken, al het andere om te comprimeren. Er begint niets voordat jij het zegt."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archiwa trafiają do rozpakowania, wszystko inne do skompresowania. Nic się nie zacznie, dopóki nie zdecydujesz."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os arquivos são reunidos para extrair, tudo o resto para comprimir. Nada começa até o indicar."
-          }
-        }
-      }
-    },
     "archives split into volumes cannot be changed" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6660,53 +6278,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não é possível alterar este arquivo: %@"
-          }
-        }
-      }
-    },
-    "Change…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ändern …"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cambiar…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cambia…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wijzig…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zmień…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alterar…"
           }
         }
       }
@@ -8183,53 +7754,6 @@
         }
       }
     },
-    "Compress %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ komprimieren"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprimir %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compresser %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprimi %@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprimeer %@"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kompresuj %@"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprimir %@"
-          }
-        }
-      }
-    },
     "Compress…" : {
       "localizations" : {
         "de" : {
@@ -8318,53 +7842,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comprimido"
-          }
-        }
-      }
-    },
-    "Compressing" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wird komprimiert"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprimiendo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compression"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compressione"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprimeren"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kompresowanie"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A comprimir"
           }
         }
       }
@@ -9301,53 +8778,6 @@
         }
       }
     },
-    "Default app for archives" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standard-App für Archive"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App predeterminada para archivos comprimidos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App par défaut pour les archives"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App predefinita per gli archivi"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standaardapp voor archieven"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Domyślna aplikacja do archiwów"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App predefinida para arquivos"
-          }
-        }
-      }
-    },
     "Default Icon Size" : {
       "localizations" : {
         "de" : {
@@ -9580,100 +9010,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apagar predefinição"
-          }
-        }
-      }
-    },
-    "Destination" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Ziel"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Destino"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Destination"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Destinazione"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Bestemming"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Miejsce docelowe"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Destino"
-          }
-        }
-      }
-    },
-    "Dictionary" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wörterbuch"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diccionario"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dictionnaire"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dizionario"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Woordenboek"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Słownik"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dicionário"
           }
         }
       }
@@ -9996,53 +9332,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Largue ficheiros aqui"
-          }
-        }
-      }
-    },
-    "Dropping an archive on the 7-Mac window always extracts it. File › Open… always shows its contents." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Archiv, das auf das 7-Mac-Fenster gezogen wird, wird immer entpackt. „Ablage“ › „Öffnen …“ zeigt immer seinen Inhalt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Soltar un archivo comprimido en la ventana de 7-Mac siempre lo extrae. Archivo › Abrir… siempre muestra su contenido."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déposer une archive sur la fenêtre de 7-Mac l’extrait toujours. Fichier › Ouvrir… affiche toujours son contenu."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trascinare un archivio sulla finestra di 7-Mac lo estrae sempre. File › Apri… ne mostra sempre il contenuto."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een archief dat je op het 7-Mac-venster sleept, wordt altijd uitgepakt. Archief › Open… toont altijd de inhoud."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archiwum upuszczone na okno 7-Mac jest zawsze rozpakowywane. Plik › Otwórz… zawsze pokazuje jego zawartość."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Largar um arquivo na janela do 7-Mac extrai-o sempre. Ficheiro › Abrir… mostra sempre o seu conteúdo."
           }
         }
       }
@@ -11353,53 +10642,6 @@
         }
       }
     },
-    "Find…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suchen …"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buscar…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechercher…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cerca…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoek…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Znajdź…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Procurar…"
-          }
-        }
-      }
-    },
     "Finder" : {
       "localizations" : {
         "de" : {
@@ -12320,53 +11562,6 @@
         }
       }
     },
-    "If a file is already there" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn eine Datei bereits existiert"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si ya hay un archivo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si un fichier existe déjà"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se un file esiste già"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als er al een bestand staat"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeśli plik już istnieje"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se já existir um ficheiro"
-          }
-        }
-      }
-    },
     "If file exists" : {
       "localizations" : {
         "de" : {
@@ -12967,100 +12162,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Última atividade: %@."
-          }
-        }
-      }
-    },
-    "Leave out macOS system files" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS-Systemdateien auslassen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Excluir los archivos de sistema de macOS"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exclure les fichiers système de macOS"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escludi i file di sistema di macOS"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laat macOS-systeembestanden weg"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pomiń pliki systemowe macOS"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Excluir ficheiros de sistema do macOS"
-          }
-        }
-      }
-    },
-    "Level" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stufe"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nivel"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niveau"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Livello"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niveau"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Poziom"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nível"
           }
         }
       }
@@ -13991,53 +13092,6 @@
         }
       }
     },
-    "Model size" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modellgröße"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamaño del modelo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Taille du modèle"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dimensione del modello"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modelgrootte"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rozmiar modelu"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tamanho do modelo"
-          }
-        }
-      }
-    },
     "Model size:" : {
       "localizations" : {
         "de" : {
@@ -14080,53 +13134,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Tamanho do modelo:"
-          }
-        }
-      }
-    },
-    "modified" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "geändert"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "modificado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "modifié"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "modificato"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "gewijzigd"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "zmieniono"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "modificado"
           }
         }
       }
@@ -15327,53 +14334,6 @@
         }
       }
     },
-    "Offer to remember passwords in the keychain" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anbieten, Passwörter im Schlüsselbund zu sichern"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ofrecer guardar las contraseñas en el llavero"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proposer d’enregistrer les mots de passe dans le trousseau"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proponi di ricordare le password nel portachiavi"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bied aan wachtwoorden in de sleutelhanger te bewaren"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proponuj zachowanie haseł w pęku kluczy"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Propor guardar as palavras-passe no porta-chaves"
-          }
-        }
-      }
-    },
     "Offer to save in Keychain" : {
       "localizations" : {
         "de" : {
@@ -16014,53 +14974,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A abrir “%@”…"
-          }
-        }
-      }
-    },
-    "Opening an archive from the Finder" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beim Öffnen eines Archivs im Finder"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al abrir un archivo comprimido desde el Finder"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À l’ouverture d’une archive depuis le Finder"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando apri un archivio dal Finder"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een archief openen vanuit de Finder"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otwieranie archiwum z Findera"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ao abrir um arquivo a partir do Finder"
           }
         }
       }
@@ -17813,53 +16726,6 @@
         }
       }
     },
-    "Right-click files in the Finder to extract, open, test or compress them with 7-Mac. The switch is in System Settings, under Login Items & Extensions." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klicke im Finder mit der rechten Maustaste auf Dateien, um sie mit 7-Mac zu entpacken, zu öffnen, zu testen oder zu komprimieren. Der Schalter befindet sich in den Systemeinstellungen unter „Anmeldeobjekte & Erweiterungen“."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haz clic derecho en archivos del Finder para extraerlos, abrirlos, verificarlos o comprimirlos con 7-Mac. El interruptor está en Ajustes del Sistema, en Ítems de inicio y extensiones."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cliquez avec le bouton droit sur des fichiers dans le Finder pour les extraire, les ouvrir, les vérifier ou les compresser avec 7-Mac. Le réglage se trouve dans Réglages Système, sous Ouverture et extensions."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fai clic destro sui file nel Finder per estrarli, aprirli, verificarli o comprimerli con 7-Mac. L’interruttore è in Impostazioni di Sistema, in Elementi login ed estensioni."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klik met de rechtermuisknop op bestanden in de Finder om ze met 7-Mac uit te pakken, te openen, te testen of te comprimeren. De schakelaar staat in Systeeminstellingen, onder ‘Inlogonderdelen en extensies’."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kliknij pliki prawym przyciskiem w Finderze, aby je rozpakować, otworzyć, przetestować lub skompresować za pomocą 7-Mac. Przełącznik znajduje się w Ustawieniach systemowych, w sekcji Rzeczy otwierane podczas logowania i rozszerzenia."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clique com o botão direito em ficheiros no Finder para os extrair, abrir, testar ou comprimir com o 7-Mac. O interruptor está em Definições do Sistema, em Itens de início de sessão e extensões."
-          }
-        }
-      }
-    },
     "Same as the system" : {
       "localizations" : {
         "de" : {
@@ -17948,53 +16814,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar"
-          }
-        }
-      }
-    },
-    "Save as" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sichern als"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardar como"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer sous"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Salva come"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bewaar als"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zachowaj jako"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardar como"
           }
         }
       }
@@ -18271,53 +17090,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pesquisar"
-          }
-        }
-      }
-    },
-    "Search names" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Namen durchsuchen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buscar en los nombres"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rechercher dans les noms"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cerca nei nomi"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zoek in namen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Szukaj w nazwach"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pesquisar nomes"
           }
         }
       }
@@ -18966,53 +17738,6 @@
         }
       }
     },
-    "Show the result in the Finder" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ergebnis im Finder anzeigen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar el resultado en el Finder"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Afficher le résultat dans le Finder"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostra il risultato nel Finder"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toon het resultaat in de Finder"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pokaż wynik w Finderze"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar o resultado no Finder"
-          }
-        }
-      }
-    },
     "Signatures" : {
       "localizations" : {
         "de" : {
@@ -19295,53 +18020,6 @@
         }
       }
     },
-    "Solid blocks" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solid-Blöcke"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloques sólidos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blocs solides"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blocchi solid"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solide blokken"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bloki ciągłe"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Blocos sólidos"
-          }
-        }
-      }
-    },
     "Solid blocks:" : {
       "localizations" : {
         "de" : {
@@ -19480,53 +18158,6 @@
         }
       }
     },
-    "Split into volumes" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Volumes aufteilen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dividir en volúmenes"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Découper en volumes"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dividi in volumi"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Splits in volumes"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Podziel na woluminy"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dividir em volumes"
-          }
-        }
-      }
-    },
     "Start Extraction" : {
       "localizations" : {
         "de" : {
@@ -19661,100 +18292,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Armazenar — sem compressão"
-          }
-        }
-      }
-    },
-    "Store hard links as links" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Harte Links als Links speichern"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardar los enlaces físicos como enlaces"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stocker les liens physiques comme liens"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archivia gli hard link come link"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bewaar harde links als links"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zachowuj dowiązania twarde jako dowiązania"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardar ligações físicas como ligações"
-          }
-        }
-      }
-    },
-    "Store symbolic links as links" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Symbolische Links als Links speichern"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardar los enlaces simbólicos como enlaces"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stocker les liens symboliques comme liens"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archivia i link simbolici come link"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bewaar symbolische links als links"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zachowuj dowiązania symboliczne jako dowiązania"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardar ligações simbólicas como ligações"
           }
         }
       }
@@ -19945,53 +18482,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Testar arquivo…"
-          }
-        }
-      }
-    },
-    "Test the archive or work out checksums" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archiv testen oder Prüfsummen berechnen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprobar el archivo o calcular sumas de verificación"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tester l’archive ou calculer des sommes de contrôle"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verifica l’archivio o calcola i checksum"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Het archief testen of controlesommen berekenen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przetestuj archiwum lub oblicz sumy kontrolne"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Testar o arquivo ou calcular somas de verificação"
           }
         }
       }
@@ -20508,53 +18998,6 @@
         }
       }
     },
-    "The archive will not even open without the password." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ohne Passwort lässt sich das Archiv nicht einmal öffnen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin la contraseña, el archivo comprimido ni siquiera se abrirá."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sans le mot de passe, l’archive ne s’ouvrira même pas."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Senza password l’archivio non si aprirà nemmeno."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zonder wachtwoord gaat het archief niet eens open."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bez hasła archiwum nawet się nie otworzy."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sem a palavra-passe, o arquivo nem sequer abre."
-          }
-        }
-      }
-    },
     "The container the menu and the app share cannot be written. The menu will do nothing; reinstalling 7-Mac should fix it." : {
       "localizations" : {
         "de" : {
@@ -20920,53 +19363,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O descodificador RAR tem uma restrição adicional: não pode ser usado para recriar o algoritmo de compressão RAR. O 7-Mac lê arquivos RAR e nunca os escreve."
-          }
-        }
-      }
-    },
-    "The sandbox grants access to the files you drop, not to the folders around them. Folders you have allowed 7-Mac to write into are remembered." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Sandbox gewährt Zugriff auf die Dateien, die du ablegst, nicht auf die Ordner um sie herum. Ordner, in die 7-Mac schreiben darf, werden gemerkt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El sandbox da acceso a los archivos que sueltas, no a las carpetas que los contienen. Las carpetas en las que has permitido escribir a 7-Mac se recuerdan."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le bac à sable donne accès aux fichiers que vous déposez, pas aux dossiers qui les contiennent. Les dossiers dans lesquels vous avez autorisé 7-Mac à écrire sont mémorisés."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La sandbox concede l’accesso ai file che trascini, non alle cartelle che li contengono. Le cartelle in cui hai permesso a 7-Mac di scrivere vengono ricordate."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De sandbox geeft toegang tot de bestanden die je sleept, niet tot de mappen eromheen. Mappen waarin je 7-Mac hebt laten schrijven, worden onthouden."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sandbox daje dostęp do upuszczonych plików, a nie do katalogów, w których się znajdują. Katalogi, w których zezwolono 7-Mac na zapis, są zapamiętywane."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A sandbox dá acesso aos ficheiros que larga, não às pastas onde estão. As pastas em que autorizou o 7-Mac a escrever são memorizadas."
           }
         }
       }
@@ -21383,53 +19779,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este texto está em falta na app. Não devia: por favor, comunique-o."
-          }
-        }
-      }
-    },
-    "Threads" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hilos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Thread"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wątki"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Threads"
           }
         }
       }
@@ -22592,53 +20941,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À espera da palavra-passe"
-          }
-        }
-      }
-    },
-    "Where should the archive go?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wo soll das Archiv gespeichert werden?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Dónde guardar el archivo comprimido?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Où enregistrer l’archive ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dove salvare l’archivio?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waar moet het archief komen?"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gdzie umieścić archiwum?"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Onde colocar o arquivo?"
           }
         }
       }

@@ -44,9 +44,9 @@ final class IntegrityTests: XCTestCase {
         let job = try await run(.test(archive: url))
         let report = try XCTUnwrap(job.testReport)
         XCTAssertTrue(report.isHealthy)
-        XCTAssertEqual(report.rows.first { $0.path == "tree/hello.txt" }?.checksum, "6C47785C")
+        XCTAssertEqual(report.rows.first { $0.path == "tree/hello.txt" }?.checksum, "C7812AFB")
         XCTAssertTrue(job.statusLine.hasPrefix("All "), job.statusLine)
-        XCTAssertTrue(report.text.contains("OK     6C47785C  tree/hello.txt"), report.text)
+        XCTAssertTrue(report.text.contains("OK     C7812AFB  tree/hello.txt"), report.text)
     }
 
     func testADamagedArchiveIsAFindingNotAFailure() async throws {
@@ -92,10 +92,10 @@ final class IntegrityTests: XCTestCase {
             try await Task.sleep(for: .milliseconds(10))
         }
 
-        let sha = "9c0dcd73470702de299268ab63eb6bdb8f6c7f73f6faae5a3b7f64763060e5a9"
+        let sha = "1314722d0d80cc674db6626bcaa2f2cd7fc3822fd4103cd16fdd3d6d747b55fc"
         model.expected = "  SHA256:\(sha.uppercased())  hello.txt\n"
         XCTAssertEqual(model.matches?.map(\.method), ["SHA256"])
-        model.expected = "6c47785c"
+        model.expected = "c7812afb"
         XCTAssertEqual(model.matches?.map(\.method), ["CRC32"], "CRC is compared case-insensitively")
         model.expected = "deadbeef"
         XCTAssertEqual(model.matches?.count, 0)

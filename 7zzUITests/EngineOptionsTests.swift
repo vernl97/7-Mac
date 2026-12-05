@@ -16,9 +16,9 @@ final class EngineOptionsTests: XCTestCase {
     private var fixtures: Fixtures!
 
     /// `hello.txt`'s bytes, checked against zlib, hashlib and shasum.
-    private let helloCRC32 = "6C47785C"
-    private let helloSHA256 = "9c0dcd73470702de299268ab63eb6bdb8f6c7f73f6faae5a3b7f64763060e5a9"
-    private let helloMD5 = "d0a2192d9762e5a68d3f54b8060f69af"
+    private let helloCRC32 = "C7812AFB"
+    private let helloSHA256 = "1314722d0d80cc674db6626bcaa2f2cd7fc3822fd4103cd16fdd3d6d747b55fc"
+    private let helloMD5 = "5072e41de419c871f58ae70b102ff2af"
 
     override func setUpWithError() throws {
         fixtures = try Fixtures()

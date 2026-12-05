@@ -3129,6 +3129,9 @@
         }
       }
     },
+    "7-Mac will ask again the next time it needs to write to them." : {
+
+    },
     "7-Mac will ask for permission to write here." : {
       "localizations" : {
         "de" : {
@@ -6191,6 +6194,7 @@
       }
     },
     "Check Again" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10872,6 +10876,9 @@
         }
       }
     },
+    "Forget all allowed folders?" : {
+
+    },
     "Forget All Folders" : {
       "localizations" : {
         "de" : {
@@ -13551,6 +13558,9 @@
           }
         }
       }
+    },
+    "No folders allowed yet" : {
+
     },
     "No longer usable: the folder was moved or deleted, or the permission was withdrawn." : {
       "localizations" : {

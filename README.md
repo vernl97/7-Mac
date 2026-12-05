@@ -68,7 +68,7 @@ Signed and notarized builds will be published on the
 from source as shown below.
 
 To show the Finder menu, enable it once in **System Settings → General → Login Items &
-Extensions → Finder**. Go to 7-Mac **Settings → Finder** to see whether it's enabled.
+Extensions → Finder**. Go to 7-Mac **Settings → General** to see whether it's enabled.
 
 ## Build from source
 

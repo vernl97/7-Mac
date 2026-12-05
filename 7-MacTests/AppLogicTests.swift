@@ -486,6 +486,23 @@ final class ExtractionWindowRoutingTests: XCTestCase {
         XCTAssertEqual(terminateCount, 0)
     }
 
+    func testDismissingFailedExtractionTerminatesWhenNoOtherWindowsAreOpen() async throws {
+        model.preferences.openAction = .extract
+        var terminateCount = 0
+        model.onRequestTerminate = { terminateCount += 1 }
+
+        model.open([fixtures.path("missing.7z")])
+        while model.queue.isBusy {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+
+        XCTAssertEqual(model.queue.jobs.first?.state, .failed)
+        XCTAssertEqual(terminateCount, 0)
+
+        model.dismissProgressJob(try XCTUnwrap(model.queue.jobs.first))
+        XCTAssertEqual(terminateCount, 1)
+    }
+
     func testOpeningMainWindowCancelsAutoTermination() {
         model.preferences.openAction = .extract
         model.open([URL(filePath: "/nowhere/sample.7z")])

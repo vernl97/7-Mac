@@ -145,7 +145,7 @@ struct WelcomeView: View {
                 step = .finderMenu
             } else {
                 let names = refused.map { $0.preferredFilenameExtension.map { ".\($0)" } ?? $0.identifier }
-                refusal = String(localized: "macOS did not let 7-Mac open these: \(names.formatted(.list(type: .and))). Try again from Settings › Opening.")
+                refusal = String(localized: "macOS did not let 7-Mac open these: \(names.formatted(.list(type: .and))). Try again from Settings › General.")
             }
         }
     }

@@ -184,6 +184,7 @@ final class Job: Identifiable {
         bytesPerSecond = nil
         secondsRemaining = nil
         completedBytes = 0
+        archiveBytesRead = 0
     }
 
     func finish(_ outcome: ArchiveOutcome, at url: URL) {

@@ -2754,9 +2754,7 @@
         }
       }
     },
-    "7-Mac" : {
-
-    },
+    "7-Mac" : {},
     "7-Mac asks the first time it needs a folder, and remembers it. Allowing your home folder covers everything in it." : {
       "localizations" : {
         "de" : {
@@ -4701,100 +4699,6 @@
         }
       }
     },
-    "Add as many as you like, then create the archive." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Füge beliebig viele hinzu und erstelle dann das Archiv."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade todos los que quieras y luego crea el archivo comprimido."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoutez-en autant que vous voulez, puis créez l’archive."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiungine quanti vuoi, poi crea l’archivio."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voeg er zoveel toe als je wilt en maak dan het archief aan."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodaj ich, ile chcesz, a potem utwórz archiwum."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adicione quantos quiser e depois crie o arquivo."
-          }
-        }
-      }
-    },
-    "Add as many as you like, then start the extraction." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Füge beliebig viele hinzu und starte dann das Entpacken."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade tantos como quieras y luego inicia la extracción."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoutez-en autant que vous voulez, puis lancez l’extraction."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiungine quanti vuoi, poi avvia l’estrazione."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voeg er zoveel toe als je wilt en start dan het uitpakken."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodaj ich, ile chcesz, a potem rozpocznij rozpakowywanie."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adicione quantos quiser e depois inicie a extração."
-          }
-        }
-      }
-    },
     "Add files to %@" : {
       "localizations" : {
         "de" : {
@@ -4981,53 +4885,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adicionar a %1$@ em “%2$@”:"
-          }
-        }
-      }
-    },
-    "Add…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hinzufügen …"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajouter…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aggiungi…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voeg toe…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodaj…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adicionar…"
           }
         }
       }
@@ -5356,53 +5213,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Outra app"
-          }
-        }
-      }
-    },
-    "Anything else gets compressed." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alles andere wird komprimiert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo lo demás se comprime."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout le reste est compressé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutto il resto viene compresso."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al het andere wordt gecomprimeerd."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wszystko inne jest kompresowane."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tudo o resto é comprimido."
           }
         }
       }
@@ -7846,53 +7656,6 @@
         }
       }
     },
-    "Close" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Schließen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Cerrar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Fermer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Chiudi"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Sluit"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Zamknij"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Fechar"
-          }
-        }
-      }
-    },
     "Compress" : {
       "localizations" : {
         "de" : {
@@ -9331,288 +9094,6 @@
         }
       }
     },
-    "Drop archives here to extract them, or click to choose them" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archive hierher ziehen, um sie zu entpacken, oder klicken, um sie auszuwählen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suelta aquí archivos comprimidos para extraerlos, o haz clic para elegirlos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déposez ici des archives pour les extraire, ou cliquez pour les choisir"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trascina qui gli archivi per estrarli, o fai clic per sceglierli"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sleep archieven hierheen om ze uit te pakken, of klik om ze te kiezen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Upuść tutaj archiwa, aby je rozpakować, lub kliknij, aby je wybrać"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Largue aqui os arquivos para os extrair, ou clique para os escolher"
-          }
-        }
-      }
-    },
-    "Drop archives here to extract them, or other files to compress them" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archive hierher ziehen, um sie zu entpacken, oder andere Dateien, um sie zu komprimieren"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suelta aquí archivos comprimidos para extraerlos, u otros archivos para comprimirlos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déposez ici des archives pour les extraire, ou d’autres fichiers pour les compresser"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trascina qui gli archivi per estrarli, o altri file per comprimerli"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sleep archieven hierheen om ze uit te pakken, of andere bestanden om ze te comprimeren"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Upuść tutaj archiwa, aby je rozpakować, lub inne pliki, aby je skompresować"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Largue aqui os arquivos para os extrair, ou outros ficheiros para os comprimir"
-          }
-        }
-      }
-    },
-    "Drop archives to extract" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archive zum Entpacken hierher ziehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suelta aquí archivos comprimidos para extraerlos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déposez des archives pour les extraire"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trascina qui gli archivi da estrarre"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sleep archieven hierheen om uit te pakken"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Upuść archiwa do rozpakowania"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Largue os arquivos a extrair"
-          }
-        }
-      }
-    },
-    "Drop area height" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Höhe des Ablagebereichs"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Altura del área de soltar"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hauteur de la zone de dépôt"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Altezza dell’area di rilascio"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoogte van het sleepgebied"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wysokość obszaru upuszczania"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Altura da área de largar"
-          }
-        }
-      }
-    },
-    "Drop files and folders here to gather them into a new archive" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateien und Ordner hierher ziehen, um sie in einem neuen Archiv zusammenzufassen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suelta aquí archivos y carpetas para reunirlos en un nuevo archivo comprimido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déposez ici des fichiers et dossiers pour les réunir dans une nouvelle archive"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trascina qui file e cartelle per raccoglierli in un nuovo archivio"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sleep bestanden en mappen hierheen om ze in een nieuw archief te bundelen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Upuść tutaj pliki i katalogi, aby zebrać je w nowym archiwum"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Largue aqui ficheiros e pastas para os juntar num novo arquivo"
-          }
-        }
-      }
-    },
-    "Drop files and folders to archive" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateien und Ordner zum Archivieren hierher ziehen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suelta aquí archivos y carpetas para comprimirlos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déposez des fichiers et dossiers à archiver"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trascina qui file e cartelle da archiviare"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sleep bestanden en mappen hierheen om te archiveren"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Upuść pliki i katalogi do zarchiwizowania"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Largue ficheiros e pastas a arquivar"
-          }
-        }
-      }
-    },
     "Drop files here" : {
       "localizations" : {
         "de" : {
@@ -11011,53 +10492,6 @@
         }
       }
     },
-    "Finished jobs stay here until you clear them." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abgeschlossene Vorgänge bleiben hier, bis du sie entfernst."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las tareas terminadas permanecen aquí hasta que las borres."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les tâches terminées restent ici jusqu’à ce que vous les effaciez."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le operazioni completate restano qui finché non le rimuovi."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voltooide taken blijven hier staan tot je ze wist."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakończone zadania pozostają tutaj, dopóki ich nie usuniesz."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As tarefas concluídas ficam aqui até as limpar."
-          }
-        }
-      }
-    },
     "Folder" : {
       "localizations" : {
         "de" : {
@@ -11702,6 +11136,52 @@
         }
       }
     },
+    "Items dropped on the window are gathered to extract or compress. File › Open… always shows contents." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf das Fenster gezogene Objekte werden zum Entpacken oder Komprimieren gesammelt. „Ablage“ › „Öffnen …“ zeigt immer den Inhalt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los elementos que sueltas en la ventana se reúnen para extraerlos o comprimirlos. Archivo › Abrir… siempre muestra el contenido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les éléments déposés sur la fenêtre sont rassemblés pour être extraits ou compressés. Fichier › Ouvrir… affiche toujours le contenu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli elementi trascinati sulla finestra vengono raccolti per estrarli o comprimerli. File › Apri… mostra sempre il contenuto."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onderdelen die je op het venster zet, worden verzameld om uit te pakken of te comprimeren. Archief › Open… toont altijd de inhoud."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elementy przeciągnięte na okno są zbierane do rozpakowania lub spakowania. Plik › Otwórz… zawsze pokazuje zawartość."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os itens largados na janela são reunidos para extrair ou comprimir. Ficheiro › Abrir… mostra sempre o conteúdo."
+          }
+        }
+      }
+    },
     "Keep both" : {
       "localizations" : {
         "de" : {
@@ -12300,48 +11780,48 @@
         }
       }
     },
-    "macOS did not let 7-Mac open these: %@. Try again from Settings › Opening." : {
+    "macOS did not let 7-Mac open these: %@. Try again from Settings › General." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS hat 7-Mac nicht erlaubt, diese zu öffnen: %@. Versuche es erneut unter „Einstellungen“ › „Öffnen“."
+            "value" : "macOS hat 7-Mac nicht erlaubt, diese zu öffnen: %@. Versuche es erneut unter „Einstellungen“ › „Allgemein“."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS no ha dejado que 7-Mac abra estos: %@. Vuelve a intentarlo desde Ajustes › Abriendo."
+            "value" : "macOS no ha dejado que 7-Mac abra estos: %@. Vuelve a intentarlo desde Ajustes › General."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS n’a pas laissé 7-Mac ouvrir ceux-ci : %@. Réessayez depuis Réglages › Ouverture."
+            "value" : "macOS n’a pas laissé 7-Mac ouvrir ceux-ci : %@. Réessayez depuis Réglages › Général."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS non ha permesso a 7-Mac di aprire questi: %@. Riprova da Impostazioni › Apertura."
+            "value" : "macOS non ha permesso a 7-Mac di aprire questi: %@. Riprova da Impostazioni › Generali."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS liet 7-Mac deze niet openen: %@. Probeer het opnieuw via Instellingen › Openen."
+            "value" : "macOS liet 7-Mac deze niet openen: %@. Probeer het opnieuw via Instellingen › Algemeen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS nie pozwolił 7-Mac otworzyć tych elementów: %@. Spróbuj ponownie w Ustawieniach › Otwieranie."
+            "value" : "macOS nie pozwolił 7-Mac otworzyć tych elementów: %@. Spróbuj ponownie w Ustawieniach › Ogólne."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O macOS não deixou o 7-Mac abrir estes: %@. Tente novamente em Definições › Abertura."
+            "value" : "O macOS não deixou o 7-Mac abrir estes: %@. Tente novamente em Definições › Geral."
           }
         }
       }
@@ -13778,53 +13258,6 @@
         }
       }
     },
-    "Nothing queued" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Vorgänge in der Warteschlange"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay tareas en cola"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune tâche en attente"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nessuna operazione in coda"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niets in de wachtrij"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kolejka jest pusta"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nada em fila de espera"
-          }
-        }
-      }
-    },
     "Off" : {
       "localizations" : {
         "de" : {
@@ -14561,53 +13994,6 @@
         }
       }
     },
-    "Or click to choose them." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oder klicke, um sie auszuwählen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O haz clic para elegirlos."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ou cliquez pour les choisir."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Oppure fai clic per sceglierli."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Of klik om ze te kiezen."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lub kliknij, aby je wybrać."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ou clique para os escolher."
-          }
-        }
-      }
-    },
     "Packed" : {
       "localizations" : {
         "de" : {
@@ -14834,52 +14220,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir a partir do Finder"
-          }
-        }
-      }
-    },
-    "Archives dropped on the window are always extracted. File › Open… always shows contents." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf das Fenster gezogene Archive werden immer entpackt. „Ablage“ › „Öffnen …“ zeigt immer den Inhalt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los archivos que sueltas en la ventana siempre se extraen. Archivo › Abrir… siempre muestra el contenido."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une archive déposée sur la fenêtre est toujours extraite. Fichier › Ouvrir… affiche toujours le contenu."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un archivio trascinato sulla finestra viene sempre estratto. File › Apri… mostra sempre il contenuto."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een archief dat je op het venster zet, wordt altijd uitgepakt. Archief › Open… toont altijd de inhoud."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Archiwum przeciągnięte na okno jest zawsze rozpakowywane. Plik › Otwórz… zawsze pokazuje zawartość."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um arquivo largado na janela é sempre extraído. Ficheiro › Abrir… mostra sempre o conteúdo."
           }
         }
       }
@@ -16536,100 +15876,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remover"
-          }
-        }
-      }
-    },
-    "Remove from the archive" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus dem Archiv entfernen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quitar del archivo comprimido"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retirer de l’archive"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Togli dall’archivio"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verwijder uit het archief"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usuń z archiwum"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remover do arquivo"
-          }
-        }
-      }
-    },
-    "Remove from the list" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aus der Liste entfernen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quitar de la lista"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Retirer de la liste"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Togli dalla lista"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verwijder uit de lijst"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usuń z listy"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Remover da lista"
           }
         }
       }

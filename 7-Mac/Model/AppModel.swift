@@ -224,11 +224,14 @@ final class AppModel: JobInteraction {
         if !isProgressWindowOpen && hasProgressProblems {
             show(.progress)
         }
+        terminateAfterProgressIfReady()
+    }
+
+    private func terminateAfterProgressIfReady() {
         guard shouldTerminateAfterProgress else { return }
+        guard !queue.isBusy, !hasActiveProgressJobs, !hasProgressProblems else { return }
         shouldTerminateAfterProgress = false
-        guard !queue.isBusy, !hasActiveProgressJobs, !hasProgressProblems, !hasOtherVisibleWindows else {
-            return
-        }
+        guard !hasOtherVisibleWindows else { return }
         onRequestTerminate()
     }
 
@@ -243,6 +246,7 @@ final class AppModel: JobInteraction {
         isProgressWindowOpen = open
         if !open && !hasActiveProgressJobs {
             progressJobIDs = []
+            terminateAfterProgressIfReady()
         }
     }
 
@@ -266,6 +270,7 @@ final class AppModel: JobInteraction {
     /// Finder extraction).
     func dismissProgressJob(_ job: Job) {
         progressJobIDs.removeAll { $0 == job.id }
+        terminateAfterProgressIfReady()
     }
 
     var hasActiveProgressJobs: Bool {

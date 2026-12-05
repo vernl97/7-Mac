@@ -78,7 +78,7 @@ struct SettingsView: View {
             } header: {
                 Text("Opening")
             } footer: {
-                Text("Archives dropped on the window are always extracted. File › Open… always shows contents.")
+                Text("Items dropped on the window are gathered to extract or compress. File › Open… always shows contents.")
             }
 
             Section {

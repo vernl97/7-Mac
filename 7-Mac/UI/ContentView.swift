@@ -276,6 +276,24 @@ private enum MainRow: Identifiable {
     }
 }
 
+private struct StagedFileMetadata {
+    let size: String
+    let kind: String
+    let icon: NSImage
+
+    init(url: URL) {
+        let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .fileSizeKey, .localizedTypeDescriptionKey])
+        // The Finder shows no size for a folder until asked to work it out.
+        if values?.isDirectory != true, let bytes = values?.fileSize {
+            size = Display.bytes(UInt64(bytes))
+        } else {
+            size = "--"
+        }
+        kind = values?.localizedTypeDescription ?? ""
+        icon = NSWorkspace.shared.icon(forFile: url.path(percentEncoded: false))
+    }
+}
+
 /// What is gathered and what is running, as sections of one Finder-style
 /// list: Name, Size and Kind, small icons, no buttons on the rows. Space
 /// previews, a double-click opens, Delete removes — as in the Finder.
@@ -283,13 +301,16 @@ private struct MainList: View {
     @Environment(AppModel.self) private var model
     @State private var selection: Set<MainRow.ID> = []
     @State private var previewURL: URL?
+    @State private var metadataCache: [URL: StagedFileMetadata] = [:]
 
     var body: some View {
         Table(of: MainRow.self, selection: $selection) {
             TableColumn("Name") { row in
                 switch row {
-                case .archive(let url), .item(let url): FileNameCell(url: url)
-                case .job(let job):                     JobRow(job: job)
+                case .archive(let url), .item(let url):
+                    FileNameCell(url: url, icon: metadata(for: url).icon)
+                case .job(let job):
+                    JobRow(job: job)
                 }
             }
             .width(min: 200, ideal: 340)
@@ -348,11 +369,31 @@ private struct MainList: View {
         }
         .quickLookPreview($previewURL, in: selectedFiles)
         .onDeleteCommand { remove(selection) }
+        .onAppear { syncMetadataCache() }
+        .onChange(of: stagedURLs) { _, _ in
+            syncMetadataCache()
+        }
         .onChange(of: validIDs) { _, ids in
             selection.formIntersection(ids)
         }
         .edgeBar(.bottom) {
             ActionBar()
+        }
+    }
+
+    private var stagedURLs: [URL] {
+        model.stagedArchives + model.stagedItems
+    }
+
+    private func metadata(for url: URL) -> StagedFileMetadata {
+        metadataCache[url] ?? StagedFileMetadata(url: url)
+    }
+
+    private func syncMetadataCache() {
+        let active = Set(stagedURLs)
+        metadataCache = metadataCache.filter { active.contains($0.key) }
+        for url in active where metadataCache[url] == nil {
+            metadataCache[url] = StagedFileMetadata(url: url)
         }
     }
 
@@ -377,10 +418,7 @@ private struct MainList: View {
     private func size(of row: MainRow) -> String {
         switch row {
         case .archive(let url), .item(let url):
-            let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .fileSizeKey])
-            // The Finder shows no size for a folder until asked to work it out.
-            guard values?.isDirectory != true, let bytes = values?.fileSize else { return "--" }
-            return Display.bytes(UInt64(bytes))
+            return metadata(for: url).size
         case .job(let job):
             // As the Finder does mid-copy: the Kind column has the progress.
             guard let outcome = job.outcome else { return "--" }
@@ -392,8 +430,7 @@ private struct MainList: View {
     private func kind(of row: MainRow) -> String {
         switch row {
         case .archive(let url), .item(let url):
-            let values = try? url.resourceValues(forKeys: [.localizedTypeDescriptionKey])
-            return values?.localizedTypeDescription ?? ""
+            return metadata(for: url).kind
         case .job(let job):
             return job.statusLine
         }
@@ -521,10 +558,11 @@ private struct ActionBar: View {
 
 private struct FileNameCell: View {
     let url: URL
+    let icon: NSImage
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(nsImage: NSWorkspace.shared.icon(forFile: url.path(percentEncoded: false)))
+            Image(nsImage: icon)
                 .resizable()
                 .frame(width: 16, height: 16)
             Text(url.lastPathComponent)

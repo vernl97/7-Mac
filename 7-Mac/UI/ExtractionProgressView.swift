@@ -217,7 +217,7 @@ private struct ExtractionProgressRow: View {
                 Text(problemReason)
                     .lineLimit(4)
                     .fixedSize(horizontal: false, vertical: true)
-                    .help(job.skippedDetail ?? "")
+                    .help(problemReason)
 
                 HStack {
                     Spacer()

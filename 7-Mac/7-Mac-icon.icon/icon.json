@@ -1,8 +1,8 @@
 {
   "fill" : {
     "linear-gradient" : [
-      "display-p3:0.00000,0.00000,0.00000,1.00000",
-      "display-p3:0.11681,0.11681,0.11681,1.00000"
+      "display-p3:0.14050,0.14451,0.13648,1.00000",
+      "display-p3:0.01227,0.01227,0.01227,1.00000"
     ]
   },
   "groups" : [
@@ -12,11 +12,12 @@
           "blend-mode" : "hard-light",
           "image-name" : "04-emblem-7-classic-rounded.svg",
           "name" : "04-emblem-7-classic-rounded",
+          "opacity" : 0.9,
           "position" : {
-            "scale" : 1.78,
+            "scale" : 2.07,
             "translation-in-points" : [
               0,
-              -184
+              -261
             ]
           }
         },

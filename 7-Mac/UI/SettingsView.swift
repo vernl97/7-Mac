@@ -10,11 +10,10 @@ import SevenZipKit
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
-    /// Asked again whenever the app comes back to the front: the switch
-    /// lives in System Settings, and that is where the person just was.
-    @State private var finderMenuEnabled = FIFinderSyncController.isExtensionEnabled
-    @State private var showsPermissions = false
     @State private var isDefaultApp = DefaultArchiveApp.isDefault
+    @State private var finderChecks: [PermissionCheck] = []
+    @State private var folderChecks: [PermissionCheck] = []
+    @State private var confirmsForgetAll = false
 
     var body: some View {
         @Bindable var preferences = model.preferences
@@ -31,15 +30,16 @@ struct SettingsView: View {
                 .tabItem { Label("Compress", systemImage: "doc.zipper") }
             passwords(preferences: $preferences)
                 .tabItem { Label("Passwords", systemImage: "key") }
+            permissions()
+                .tabItem { Label("Permissions", systemImage: "hand.raised") }
         }
         .frame(width: 500)
-        .sheet(isPresented: $showsPermissions) {
-            PermissionsView()
-                .environment(model)
-        }
+        .onAppear(perform: refreshPermissions)
+        // Asked again whenever the app comes back to the front: these switches
+        // live in System Settings, and that is where the person just was.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            finderMenuEnabled = FIFinderSyncController.isExtensionEnabled
             isDefaultApp = DefaultArchiveApp.isDefault
+            refreshPermissions()
         }
     }
 
@@ -79,30 +79,6 @@ struct SettingsView: View {
                 Text("Opening")
             } footer: {
                 Text("Items dropped on the window are gathered to extract or compress. File › Open… always shows contents.")
-            }
-
-            Section {
-                LabeledContent("Finder menu") {
-                    HStack {
-                        Text(finderMenuEnabled ? "On" : "Off")
-                            .foregroundStyle(.secondary)
-                        Button(finderMenuEnabled ? "Manage…" : "Turn On…") {
-                            FIFinderSyncController.showExtensionManagementInterface()
-                        }
-                    }
-                }
-            } header: {
-                Text("Finder")
-            } footer: {
-                Text("Adds 7-Mac to the right-click menu in the Finder. Turn it on in System Settings › Login Items & Extensions.")
-            }
-
-            Section {
-                Button("Check Permissions…") { showsPermissions = true }
-            } header: {
-                Text("Permissions")
-            } footer: {
-                Text("7-Mac can only write to folders you have allowed.")
             }
         }
         .formStyle(.grouped)
@@ -205,6 +181,124 @@ struct SettingsView: View {
         // Sized to its content, so a scroll bar can only be a few points
         // of rounding.
         .scrollDisabled(true)
+    }
+
+    private func permissions() -> some View {
+        Form {
+            Section("Finder") {
+                ForEach(finderChecks) { permissionRow($0) }
+            }
+            Section {
+                if folderChecks.isEmpty {
+                    Text("No folders allowed yet")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(folderChecks) { permissionRow($0) }
+                HStack {
+                    Button("Allow a Folder…") { allowFolder() }
+                    Spacer()
+                    Button("Forget All Folders", role: .destructive) {
+                        confirmsForgetAll = true
+                    }
+                    .disabled(FolderAccess.shared.grantedFolders.isEmpty)
+                }
+            } header: {
+                Text("Folders")
+            } footer: {
+                Text("Folders protected by macOS itself, such as the Photos library, stay closed to every app whatever you allow here. 7-Mac skips them and says so.")
+            }
+        }
+        .formStyle(.grouped)
+        // Not sized to its content like the other tabs: the folder list grows
+        // with every grant, and the window must not follow it.
+        .frame(height: 440)
+        .confirmationDialog("Forget all allowed folders?", isPresented: $confirmsForgetAll) {
+            Button("Forget All Folders", role: .destructive) {
+                FolderAccess.shared.forgetEverything()
+                refreshPermissions()
+            }
+        } message: {
+            Text("7-Mac will ask again the next time it needs to write to them.")
+        }
+    }
+
+    private func permissionRow(_ check: PermissionCheck) -> some View {
+        LabeledContent {
+            switch check.action {
+            case .manageFinderExtension:
+                Button(check.status == .ok ? "Manage…" : "Turn On…") {
+                    FIFinderSyncController.showExtensionManagementInterface()
+                }
+                .controlSize(.small)
+            case .forget(let folder):
+                Button("Remove", role: .destructive) {
+                    FolderAccess.shared.forget(folder)
+                    refreshPermissions()
+                }
+                .controlSize(.small)
+            case nil:
+                EmptyView()
+            }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                // Healthy rows stay quiet; only problems get an icon. The fixed
+                // slot keeps titles aligned either way.
+                Image(systemName: symbol(check.status))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(tint(check.status))
+                    .opacity(check.status == .ok ? 0 : 1)
+                    .frame(width: 20)
+                    .accessibilityLabel(statusLabel(check.status))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(check.title)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Text(check.detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func refreshPermissions() {
+        finderChecks = PermissionReport.finderChecks()
+        folderChecks = PermissionReport.folderChecks()
+    }
+
+    private func allowFolder() {
+        Task {
+            _ = await model.askWritableFolder(
+                message: String(localized: "Choose a folder 7-Mac may use without asking. Everything inside it is included: your home folder covers almost everything."),
+                suggesting: PermissionReport.realHome)
+            refreshPermissions()
+        }
+    }
+
+    private func symbol(_ status: PermissionCheck.Status) -> String {
+        switch status {
+        case .ok:      "checkmark.circle"
+        case .warning: "exclamationmark.triangle.fill"
+        case .problem: "xmark.octagon.fill"
+        }
+    }
+
+    private func tint(_ status: PermissionCheck.Status) -> Color {
+        switch status {
+        case .ok:      .green
+        case .warning: .orange
+        case .problem: .red
+        }
+    }
+
+    private func statusLabel(_ status: PermissionCheck.Status) -> String {
+        switch status {
+        case .ok:      String(localized: "OK")
+        case .warning: String(localized: "Needs attention")
+        case .problem: String(localized: "Not working")
+        }
     }
 
     /// `a, b ,, c` → `["a", "b", "c"]`. `Icon\r`, the Finder's custom icon

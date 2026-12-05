@@ -3,7 +3,7 @@
 //  7-Mac
 //
 //  Everything the sandbox and the Finder decide for us, asked and listed in
-//  one place: Settings › Permissions › Check Permissions….
+//  one place: Settings › Permissions.
 //
 //  Each answer comes from the system at the moment of asking, never from what
 //  7-Mac remembers having been told, so the list is also how to tell a grant

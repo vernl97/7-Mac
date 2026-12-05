@@ -20,24 +20,30 @@ struct CompressPanelPresenter: NSViewRepresentable {
     let draft: CompressionDraft?
     let model: AppModel
 
-    func makeNSView(context: Context) -> NSView { NSView() }
+    func makeNSView(context: Context) -> NSView {
+        let view = HostView()
+        view.onWindow = { [weak coordinator = context.coordinator] view in
+            coordinator?.present(in: view)
+        }
+        return view
+    }
 
     func updateNSView(_ view: NSView, context: Context) {
-        guard let draft, context.coordinator.presented?.draft !== draft else { return }
-        // On the first pass after the main window opens, the view may not be
-        // in it yet.
-        DispatchQueue.main.async {
-            guard model.compressionDraft === draft,
-                  context.coordinator.presented?.draft !== draft,
-                  let window = view.window
-            else { return }
-            let panel = CompressPanel(draft: draft, model: model)
-            context.coordinator.presented = panel
-            panel.begin(on: window) {
-                if context.coordinator.presented === panel {
-                    context.coordinator.presented = nil
-                }
-            }
+        let coordinator = context.coordinator
+        coordinator.draft = draft
+        coordinator.model = model
+        // On a cold launch from the Finder the view is not in a window yet;
+        // HostView calls back once it is.
+        coordinator.present(in: view)
+    }
+
+    /// Reports when the view lands in a window, which `updateNSView` can run
+    /// ahead of.
+    private final class HostView: NSView {
+        var onWindow: ((NSView) -> Void)?
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            if window != nil { onWindow?(self) }
         }
     }
 
@@ -45,6 +51,20 @@ struct CompressPanelPresenter: NSViewRepresentable {
 
     final class Coordinator {
         var presented: CompressPanel?
+        var draft: CompressionDraft?
+        var model: AppModel?
+
+        func present(in view: NSView) {
+            guard let draft, let model, model.compressionDraft === draft,
+                  presented?.draft !== draft,
+                  let window = view.window
+            else { return }
+            let panel = CompressPanel(draft: draft, model: model)
+            presented = panel
+            panel.begin(on: window) { [weak self] in
+                if self?.presented === panel { self?.presented = nil }
+            }
+        }
     }
 }
 

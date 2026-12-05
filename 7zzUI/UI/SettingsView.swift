@@ -7,9 +7,12 @@ import AppKit
 import FinderSync
 import SwiftUI
 import SevenZipKit
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
+    @State private var isApplying = false
+    @State private var refusal: String?
     @State private var handlers = SettingsView.currentHandlers()
     @State private var picked = Set(SettingsView.currentHandlers().filter { $0.value.isOurs }.keys)
     @State private var finderChecks: [PermissionCheck] = []
@@ -128,12 +131,17 @@ struct SettingsView: View {
             // reach children), which also froze this table's own list.
             .scrollDisabled(false)
             .frame(height: 320)
+            if let refusal {
+                Label(refusal, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+            }
             HStack {
                 Button("Select All") { picked = Set(DefaultArchiveApp.allFormats.map(\.id)) }
                 Button("Deselect All") { picked = [] }
                 Spacer()
                 Button("Apply") { applyPicked() }
-                    .disabled(picked == alreadyOurs)
+                    .disabled(picked == alreadyOurs || isApplying)
             }
         }
     }
@@ -142,11 +150,20 @@ struct SettingsView: View {
         let formats = DefaultArchiveApp.allFormats
         let take = formats.filter { picked.contains($0.id) && !alreadyOurs.contains($0.id) }
         let give = formats.filter { !picked.contains($0.id) && alreadyOurs.contains($0.id) }
+        isApplying = true
         Task {
-            for format in take { await DefaultArchiveApp.makeDefault(format) }
-            for format in give { await DefaultArchiveApp.release(format) }
+            var refused: [UTType] = []
+            for format in take { refused += await DefaultArchiveApp.makeDefault(format) }
+            for format in give { refused += await DefaultArchiveApp.release(format) }
             handlers = Self.currentHandlers()
             picked = alreadyOurs
+            isApplying = false
+            if !refused.isEmpty {
+                let names = refused.map { $0.preferredFilenameExtension.map { ".\($0)" } ?? $0.identifier }
+                refusal = String(localized: "macOS did not let 7zzUI change these: \(names.formatted(.list(type: .and))).")
+            } else {
+                refusal = nil
+            }
         }
     }
 

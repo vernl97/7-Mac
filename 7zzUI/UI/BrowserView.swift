@@ -188,6 +188,9 @@ private struct BrowserContent: View {
         }
         .onChange(of: undoManager) { browser.undoManager = undoManager }
         .onChange(of: browser.current?.id) { _, _ in
+            // Node ids are sequential per tree, so a new level (nested
+            // archive, reload after an edit) reuses them for other folders.
+            expandedRoots = []
             autoExpandSingleRootIfNeeded()
         }
     }

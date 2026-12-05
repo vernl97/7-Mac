@@ -55,7 +55,10 @@ struct NameCell: View {
     private var accessibilityLabel: String {
         var label = node.isDirectory ? String(localized: "Folder \(node.name)") : node.name
         if node.isEncrypted { label += String(localized: ", encrypted") }
-        if showsPath { label += String(localized: ", in \((node.path as NSString).deletingLastPathComponent)") }
+        if node.isSymbolicLink { label += String(localized: ", symbolic link") }
+        if showsPath, node.path != node.name {
+            label += String(localized: ", in \((node.path as NSString).deletingLastPathComponent)")
+        }
         return label
     }
 }

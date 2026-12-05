@@ -305,9 +305,9 @@ struct MainList: View {
             }
             if let file = files.first {
                 if files.count == 1 {
-                    Button("Quick Look “\(file.lastPathComponent)”") { previewURL = file }
+                    Button("Quick Look “\(file.lastPathComponent)”") { quickLook(file, of: ids) }
                 } else {
-                    Button("Quick Look \(files.count) Items") { previewURL = file }
+                    Button("Quick Look \(files.count) Items") { quickLook(file, of: ids) }
                 }
             }
             if !revealableURLs(in: ids).isEmpty {
@@ -399,6 +399,13 @@ struct MainList: View {
     private func files(in ids: Set<MainRow.ID>) -> [URL] {
         model.stagedArchives.filter { ids.contains(.archive($0)) }
             + model.stagedItems.filter { ids.contains(.item($0)) }
+    }
+
+    /// The preview can only page through the selection, so a right-clicked
+    /// row outside it becomes the selection first.
+    private func quickLook(_ file: URL, of ids: Set<MainRow.ID>) {
+        if selection != ids { selection = ids }
+        previewURL = file
     }
 
     private func jobs(in ids: Set<MainRow.ID>) -> [Job] {

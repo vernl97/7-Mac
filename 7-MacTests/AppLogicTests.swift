@@ -89,6 +89,23 @@ final class ArchiveNamingTests: XCTestCase {
         XCTAssertEqual(ArchiveNaming.unique(taken).lastPathComponent, "taken 3.7z")
     }
 
+    /// Split output only ever writes `name.7z.001` and on, so a second split
+    /// under the same name must see the first one's volumes as taken — and
+    /// the whole job must then go through rather than fail in the engine.
+    func testSplitOutputStepsAsideForAnEarlierSplit() async throws {
+        let first = fixtures.path("split.7z")
+        try await Archive.create(at: first, from: [fixtures.tree], format: "7z", level: .store,
+                                 volumeSize: 100 * 1024)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: first.path))
+        XCTAssertEqual(ArchiveNaming.unique(first), first, "without volumes only the name itself counts")
+
+        let second = ArchiveNaming.unique(first, splitIntoVolumes: true)
+        XCTAssertEqual(second.lastPathComponent, "split 2.7z")
+        try await Archive.create(at: second, from: [fixtures.tree], format: "7z", level: .store,
+                                 volumeSize: 100 * 1024)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: second.appendingPathExtension("001").path))
+    }
+
     // MARK: - Where an extraction lands
 
     /// One top-level folder unpacks in place: wrapping `tree/` in a folder

@@ -471,7 +471,7 @@ final class AppModel: JobInteraction {
 
     // MARK: - JobInteraction
 
-    func askPassword(for archive: URL, incorrect: Bool) async -> PasswordAnswer? {
+    func askPassword(for archive: URL, incorrect: Bool, offersKeychain: Bool) async -> PasswordAnswer? {
         let useProgressWindow = isProgressWindowOpen || (queue.runningJob.map { progressJobIDs.contains($0.id) } ?? false)
         if useProgressWindow {
             if !isProgressWindowOpen { show(.progress) }
@@ -488,7 +488,7 @@ final class AppModel: JobInteraction {
             await withCheckedContinuation { continuation in
                 let prompt = PasswordPrompt(archiveName: archive.lastPathComponent,
                                             incorrect: incorrect,
-                                            offersKeychain: preferences.offersKeychain) { [weak self] answer in
+                                            offersKeychain: offersKeychain && preferences.offersKeychain) { [weak self] answer in
                     if useProgressWindow {
                         self?.progressPasswordPrompt = nil
                     } else {

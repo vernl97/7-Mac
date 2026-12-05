@@ -255,7 +255,7 @@ private final class StubInteraction: JobInteraction {
     private(set) var passwordAsks = 0
     private(set) var folderAsks = 0
 
-    func askPassword(for archive: URL, incorrect: Bool) async -> PasswordAnswer? {
+    func askPassword(for archive: URL, incorrect: Bool, offersKeychain: Bool) async -> PasswordAnswer? {
         passwordAsks += 1
         guard !passwords.isEmpty else { return nil }
         return PasswordAnswer(password: passwords.removeFirst(), remember: false)

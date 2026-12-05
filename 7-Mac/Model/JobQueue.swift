@@ -24,7 +24,8 @@ nonisolated struct PasswordAnswer: Sendable {
 /// owns the windows the questions appear in.
 @MainActor
 protocol JobInteraction: AnyObject {
-    func askPassword(for archive: URL, incorrect: Bool) async -> PasswordAnswer?
+    /// `offersKeychain` false hides "remember": there is no file to key it to.
+    func askPassword(for archive: URL, incorrect: Bool, offersKeychain: Bool) async -> PasswordAnswer?
     /// Presents an open panel and records the grant. `nil` means the user
     /// backed out.
     func askWritableFolder(message: String, suggesting: URL?) async -> URL?
@@ -224,13 +225,16 @@ final class JobQueue {
                         ? .overwrite : preferences.overwritePolicy,
                     password: provider(password),
                     onProgress: progressSink(job))
-                if remember, let password {
-                    PasswordStore.save(password, for: URL(filePath: selection.archiveName))
+                // Keyed to the archive's real path: the name alone resolved
+                // against nothing, so a saved password was never found again.
+                if remember, let password, let keychainURL = selection.keychainURL {
+                    PasswordStore.save(password, for: keychainURL)
                 }
                 return (outcome, destination)
             } catch where error.isPasswordProblem {
-                guard let answer = await askPassword(for: URL(filePath: selection.archiveName), job: job,
-                                                     incorrect: password != nil)
+                guard let answer = await askPassword(for: selection.keychainURL ?? URL(filePath: selection.archiveName),
+                                                     job: job, incorrect: password != nil,
+                                                     offersKeychain: selection.keychainURL != nil)
                 else { throw CancellationError() }
                 password = answer.password
                 remember = answer.remember
@@ -332,7 +336,7 @@ final class JobQueue {
             output = output.deletingLastPathComponent()
                 .appending(component: ".7-Mac-\(UUID().uuidString)-\(output.lastPathComponent)")
         } else {
-            output = ArchiveNaming.unique(output)
+            output = ArchiveNaming.unique(output, splitIntoVolumes: request.volumeSize > 0)
         }
         var built = false
         defer {
@@ -438,11 +442,13 @@ final class JobQueue {
         return chosen
     }
 
-    private func askPassword(for archive: URL, job: Job, incorrect: Bool) async -> PasswordAnswer? {
+    private func askPassword(for archive: URL, job: Job, incorrect: Bool,
+                             offersKeychain: Bool = true) async -> PasswordAnswer? {
         guard let interaction else { return nil }
         job.note = incorrect ? String(localized: "That password did not work") : String(localized: "Waiting for a password")
         defer { job.note = nil }
-        return await interaction.askPassword(for: archive, incorrect: incorrect)
+        return await interaction.askPassword(for: archive, incorrect: incorrect,
+                                             offersKeychain: offersKeychain)
     }
 
     // MARK: - Progress

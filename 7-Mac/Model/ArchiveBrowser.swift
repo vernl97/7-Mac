@@ -103,7 +103,13 @@ final class ArchiveBrowser {
     var shownTestReport: TestReport?
     /// Non-nil while a checksum sheet is up.
     var checksums: ChecksumModel?
-    private(set) var activity: BrowserActivity?
+    /// Every slow operation running right now, oldest first. A preview or a
+    /// test is not serialized with edits, so a single slot let a preview
+    /// during an edit take the edit's progress and Stop button with it, and
+    /// clear them again when it finished while the edit still ran.
+    private var activities: [BrowserActivity] = []
+    /// The one the window shows: the most recently started.
+    var activity: BrowserActivity? { activities.last }
 
     let preferences: Preferences
     private let queue: JobQueue
@@ -169,8 +175,15 @@ final class ArchiveBrowser {
             do {
                 let archive = try await Archive.open(url, password: provider(password))
                 if remember, let password { PasswordStore.save(password, for: url) }
+                // Kept for encrypted entries too, not just an encrypted
+                // header: otherwise a remembered zip password was read and
+                // dropped, and every extract or preview asked again. Not
+                // kept when nothing is encrypted, or an add would encrypt
+                // new entries with a stale one.
+                let needsPassword = archive.hasEncryptedHeader
+                    || archive.entries.contains(where: \.isEncrypted)
                 let level = await makeLevel(archive, title: url.lastPathComponent,
-                                            password: archive.hasEncryptedHeader ? password : nil,
+                                            password: needsPassword ? password : nil,
                                             isInPlace: false)
                 withoutHistory { levels = [level] }
                 phase = .ready
@@ -573,7 +586,8 @@ final class ArchiveBrowser {
                                                       indexes: indexes,
                                                       destination: folder,
                                                       password: password,
-                                                      title: title))])
+                                                      title: title,
+                                                      keychainURL: levels.count == 1 ? url : nil))])
     }
 
     /// The folder the root archive sits in: the natural default for both the
@@ -675,9 +689,9 @@ final class ArchiveBrowser {
         guard !indexes.isEmpty else { return }
         let title = ids.count == 1 ? String(localized: "Delete “\(tree.node(ids.first!)?.name ?? "")”")
                                    : String(localized: "Delete \(ids.count) Items")
-        await edit(title) { archive, destination, password in
+        await edit(title) { archive, destination, password, activity in
             try await archive.writeDeleting(indexes, to: destination, password: password,
-                                            onProgress: self.progressSink(self.activity))
+                                            onProgress: self.progressSink(activity))
         }
     }
 
@@ -708,9 +722,9 @@ final class ArchiveBrowser {
             renames[index] = newPath + member.path.dropFirst(node.path.count)
         }
         guard !renames.isEmpty else { return }
-        await edit(String(localized: "Rename “\(node.name)”")) { archive, destination, password in
+        await edit(String(localized: "Rename “\(node.name)”")) { archive, destination, password, activity in
             try await archive.writeRenaming(renames, to: destination, password: password,
-                                            onProgress: self.progressSink(self.activity))
+                                            onProgress: self.progressSink(activity))
         }
     }
 
@@ -732,12 +746,12 @@ final class ArchiveBrowser {
             password = answer.password
         }
 
-        await edit(title, password: password) { archive, destination, password in
+        await edit(title, password: password) { archive, destination, password, activity in
             let scoped = sources.filter { $0.startAccessingSecurityScopedResource() }
             defer { scoped.forEach { $0.stopAccessingSecurityScopedResource() } }
             return try await archive.writeAdding(sources, inFolder: folderPath, onlyIfNewer: onlyIfNewer,
                                                  to: destination, password: password,
-                                                 onProgress: self.progressSink(self.activity))
+                                                 onProgress: self.progressSink(activity))
         }
     }
 
@@ -752,7 +766,9 @@ final class ArchiveBrowser {
     /// Runs one edit: ask for what it needs, write, swap, reopen, remember
     /// how to undo it.
     private func edit(_ title: String, password initial: String? = nil,
-                      write: @escaping @MainActor (Archive, URL, String?) async throws -> ArchiveOutcome) async {
+                      // `write` gets its own activity: by the time it reports progress a
+                      // preview may have started, and `self.activity` would be that one.
+                      write: @escaping @MainActor (Archive, URL, String?, BrowserActivity) async throws -> ArchiveOutcome) async {
         await serialized {
             guard self.editBlockedReason == nil, let editor = self.editor,
                   let level = self.levels.first
@@ -764,7 +780,7 @@ final class ArchiveBrowser {
                 let attempt = password
                 let result: Result<ArchiveOutcome, any Error> = await self.perform(activity) {
                     try await editor.apply(title) { destination in
-                        try await write(level.archive, destination, attempt)
+                        try await write(level.archive, destination, attempt, activity)
                     }
                 }
                 switch result {
@@ -879,7 +895,7 @@ final class ArchiveBrowser {
     /// Stops whatever is running and deletes the scratch folder — with it
     /// the undo history, which nothing could reach once the window is gone.
     func close() {
-        activity?.cancel()
+        activities.forEach { $0.cancel() }
         passwordPrompt?.cancel()
         previewURL = nil
         undoManager?.removeAllActions(withTarget: self)
@@ -919,13 +935,13 @@ final class ArchiveBrowser {
         levels[position].password = password
     }
 
-    /// Runs `work` as the browser's one activity, so the window can show it
-    /// and the person can stop it.
+    /// Runs `work` as one of the browser's activities, so the window can show
+    /// it and the person can stop it. It removes only itself when done.
     private func perform<T: Sendable>(_ activity: BrowserActivity,
                                       _ work: @escaping @MainActor () async throws -> T)
         async -> Result<T, any Error> {
-        self.activity = activity
-        defer { self.activity = nil }
+        activities.append(activity)
+        defer { activities.removeAll { $0 === activity } }
         let task = Task { @MainActor in
             do { return Result<T, any Error>.success(try await work()) }
             catch { return .failure(error) }

@@ -55,9 +55,19 @@ nonisolated enum ArchiveNaming {
     }
 
     /// `url`, or `url 2`, `url 3`… — the first name nothing occupies.
-    static func unique(_ url: URL) -> URL {
+    ///
+    /// With `splitIntoVolumes` the name is also taken when `url.001` exists:
+    /// split output never writes `url` itself, so checking only that let a
+    /// second split run land on the first one's volumes, which the engine
+    /// then refused as an update of a multivolume archive.
+    static func unique(_ url: URL, splitIntoVolumes: Bool = false) -> URL {
         let fileManager = FileManager.default
-        guard fileManager.fileExists(atPath: url.path(percentEncoded: false)) else { return url }
+        func isTaken(_ candidate: URL) -> Bool {
+            fileManager.fileExists(atPath: candidate.path(percentEncoded: false))
+                || splitIntoVolumes && fileManager.fileExists(
+                    atPath: candidate.appendingPathExtension("001").path(percentEncoded: false))
+        }
+        guard isTaken(url) else { return url }
 
         let directory = url.deletingLastPathComponent()
         let ext = url.pathExtension
@@ -65,7 +75,7 @@ nonisolated enum ArchiveNaming {
         for suffix in 2...999 {
             let name = ext.isEmpty ? "\(base) \(suffix)" : "\(base) \(suffix).\(ext)"
             let candidate = directory.appending(component: name)
-            if !fileManager.fileExists(atPath: candidate.path(percentEncoded: false)) {
+            if !isTaken(candidate) {
                 return candidate
             }
         }

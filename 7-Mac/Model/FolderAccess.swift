@@ -124,8 +124,11 @@ final class FolderAccess {
                                  relativeTo: nil,
                                  bookmarkDataIsStale: &stale)
         else {
-            bookmarks[path] = nil
-            UserDefaults.standard.set(bookmarks, forKey: defaultsKey)
+            // Keep the bookmark. A folder on an unmounted external or network
+            // volume fails to resolve too, and deleting it here (reachable
+            // from merely opening the Permissions list) cost people their
+            // grant until they re-picked the folder. Only forget(_:) removes.
+            log.error("could not resolve bookmark for \(path, privacy: .public)")
             return nil
         }
         if stale, let refreshed = try? url.bookmarkData(options: .withSecurityScope,

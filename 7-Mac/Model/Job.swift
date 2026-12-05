@@ -41,6 +41,10 @@ nonisolated struct EntrySelection: Sendable {
     var password: String?
     /// What the queue row says.
     var title: String
+    /// The file a remembered password is keyed to: the browser's own
+    /// archive. `nil` for one inside another, which has no path of its own
+    /// worth keying a password to.
+    var keychainURL: URL? = nil
 }
 
 nonisolated enum JobRequest: Sendable {

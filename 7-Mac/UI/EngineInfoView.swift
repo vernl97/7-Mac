@@ -53,46 +53,45 @@ struct EngineInfoView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            Divider()
-            Table(visibleRows) {
-                TableColumn("Format") { Text($0.name).font(.body.monospaced()) }
-                TableColumn("Extensions") { row in
-                    Text(row.extensions).foregroundStyle(.secondary)
-                }
-                TableColumn("Mode") { row in
-                    (row.writable ? Text("read / write") : Text("read"))
-                        .foregroundStyle(row.writable ? .primary : .secondary)
-                }
-                .width(90)
-                TableColumn("Signatures") { row in
-                    Text(row.signatureCount == 0 ? "—" : "\(row.signatureCount)")
-                        .foregroundStyle(.secondary)
-                }
-                .width(80)
+        // The table is the window's content plane, edge to edge. What used
+        // to be a header above it repeated the window title in a banner of
+        // its own; the counts now sit in the subtitle and the filter in the
+        // toolbar, beside search, where the window's other commands are.
+        Table(visibleRows) {
+            TableColumn("Format") { Text($0.name).font(.body.monospaced()) }
+            TableColumn("Extensions") { row in
+                Text(row.extensions).foregroundStyle(.secondary)
             }
+            TableColumn("Mode") { row in
+                (row.writable ? Text("read / write") : Text("read"))
+                    .foregroundStyle(row.writable ? .primary : .secondary)
+            }
+            .width(90)
+            TableColumn("Signatures") { row in
+                Text(row.signatureCount == 0 ? "—" : "\(row.signatureCount)")
+                    .foregroundStyle(.secondary)
+            }
+            .width(80)
         }
         .frame(minWidth: 560, minHeight: 420)
+        .navigationSubtitle(subtitle)
         .searchable(text: $query, prompt: "Filter formats")
+        .toolbar {
+            ToolbarItem {
+                Toggle(isOn: $writableOnly) {
+                    Label("Writable only", systemImage: "square.and.pencil")
+                }
+                .help("Writable only")
+            }
+        }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("7-Zip \(SZKEngine.upstreamVersion) engine, embedded")
-                .font(.headline)
-            HStack(spacing: 12) {
-                Text("\(rows.count) formats readable")
-                Text("·")
-                Text("\(writableCount) writable")
-                Spacer()
-                Toggle("Writable only", isOn: $writableOnly)
-                    .toggleStyle(.checkbox)
-            }
-            .font(.callout)
-            .foregroundStyle(.secondary)
-        }
-        .padding(12)
+    /// The engine's version and what it reads and writes, under the title.
+    private var subtitle: String {
+        [SZKEngine.upstreamVersion,
+         String(localized: "\(rows.count) formats readable"),
+         String(localized: "\(writableCount) writable")]
+            .joined(separator: " · ")
     }
 }
 

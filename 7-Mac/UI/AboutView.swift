@@ -76,17 +76,23 @@ struct AboutView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                ScrollView {
-                    Text(shown.text ?? String(localized: "This text is missing from the app. It should not be: please report it."))
-                        .font(.system(.caption, design: .monospaced))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(10)
-                }
-                .background(.background.secondary, in: RoundedRectangle(cornerRadius: 6))
-                .accessibilityLabel(Text("Licence text"))
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
+            Divider()
+            // The licence is the document this window shows, so it runs to
+            // the window's edges on a text background, as a document does,
+            // rather than sitting in a rounded card inside the pane.
+            ScrollView {
+                Text(shown.text ?? String(localized: "This text is missing from the app. It should not be: please report it."))
+                    .font(.system(.caption, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 14)
+            }
+            .background(.background)
+            .accessibilityLabel(Text("Licence text"))
         }
         .frame(width: 600, height: 620)
     }

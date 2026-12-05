@@ -2,91 +2,47 @@
 //  JobRow.swift
 //  7-Mac
 //
-//  One line of the queue: what is happening, how fast, and how to stop it.
+//  A job in the main window's list, as the Name cell: what it is, a small
+//  bar while it runs and a way to stop it. The Size and Kind columns say
+//  how much and what is happening, so the row stays one line, like a
+//  file being copied in a Finder list.
 //
 
 import AppKit
 import SwiftUI
 
 struct JobRow: View {
-    @Environment(AppModel.self) private var model
     let job: Job
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            // Combined on its own, without the controls: folding the buttons
-            // into one element left VoiceOver no way to reach Cancel.
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: icon)
-                    .font(.title3)
-                    .foregroundStyle(tint)
-                    .frame(width: 22)
-                    .padding(.top, 2)
+        HStack(spacing: 6) {
+            Image(systemName: icon)
+                .foregroundStyle(tint)
+                .frame(width: 16)
+                .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(job.title)
-                        .font(.body.weight(.medium))
-                        .lineLimit(1)
-                        .truncationMode(.middle)
+            Text(job.title)
+                .lineLimit(1)
+                .truncationMode(.middle)
 
-                    if job.state == .running {
-                        ProgressView(value: job.fractionCompleted)
-                            .progressViewStyle(.linear)
-                            .accessibilityLabel(job.title)
-                    }
+            Spacer(minLength: 6)
 
-                    Text(job.statusLine)
-                        .font(.caption)
-                        .foregroundStyle(job.state == .failed ? Color.red : .secondary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .help(job.skippedDetail ?? "")
-
-                    if job.state == .running, !job.currentPath.isEmpty {
-                        Text(job.currentPath)
-                            .font(.caption2)
-                            .foregroundStyle(.tertiary)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                    }
-                }
+            if job.state == .running {
+                ProgressView(value: job.fractionCompleted)
+                    .progressViewStyle(.linear)
+                    .controlSize(.small)
+                    .frame(width: 80)
+                    .accessibilityLabel(job.title)
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("\(job.title), \(job.statusLine)")
 
-            Spacer(minLength: 8)
-            controls
+            if !job.isFinished {
+                Button("Cancel", systemImage: "xmark.circle.fill") { job.cancel() }
+                    .buttonStyle(.borderless)
+                    .labelStyle(.iconOnly)
+                    .foregroundStyle(.secondary)
+            }
         }
-        .padding(.vertical, 6)
-    }
-
-    @ViewBuilder
-    private var controls: some View {
-        switch job.state {
-        case .waiting, .running:
-            Button("Cancel", systemImage: "xmark.circle.fill") { job.cancel() }
-                .buttonStyle(.borderless)
-                .labelStyle(.iconOnly)
-                .foregroundStyle(.secondary)
-        case .finished where job.testReport != nil:
-            Button("Show Report", systemImage: "list.bullet.rectangle") {
-                model.shownTestReport = job.testReport
-            }
-            .buttonStyle(.borderless)
-            .labelStyle(.iconOnly)
-            .foregroundStyle(.secondary)
-        case .finished:
-            if job.resultURL != nil {
-                Button("Show in Finder", systemImage: "magnifyingglass.circle.fill") {
-                    job.revealResult()
-                }
-                .buttonStyle(.borderless)
-                .labelStyle(.iconOnly)
-                .foregroundStyle(.secondary)
-            }
-        case .failed, .cancelled:
-            EmptyView()
-        }
+        .help(job.skippedDetail ?? (job.currentPath.isEmpty ? job.statusLine : job.currentPath))
     }
 
     private var icon: String {

@@ -3,15 +3,16 @@
 //  7-Mac
 //
 //  The one window. Empty, it is a single place to drop things on. Once
-//  something is gathered it becomes one list: archives to extract, items to
-//  compress, and the queue — each section with its own actions. Nothing
-//  starts until its button is pressed.
+//  something is gathered it becomes one Finder-style list: archives to
+//  extract, items to compress, and the queue, with the buttons that start
+//  things in a bar along the bottom. Nothing starts until one is pressed.
 //
 //  While a drag is over the window it splits in two, so the person picks
 //  extract or compress by where they let go instead of by which of two
 //  permanent panes they aimed at.
 //
 
+import QuickLook
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -49,6 +50,7 @@ struct ContentView: View {
         // nested targets that appear mid-drag hand `isTargeted` back and
         // forth and flicker.
         .onDrop(of: [.fileURL], delegate: WindowDropDelegate(width: width, side: $dropSide, model: model))
+        .navigationSubtitle(subtitle)
         .toolbar {
             ToolbarItemGroup {
                 Button("Open…", systemImage: "folder") {
@@ -63,7 +65,7 @@ struct ContentView: View {
                     model.chooseItemsToCompress()
                 }
                 .help("Compress")
-                Menu("More", systemImage: "ellipsis.circle") {
+                Menu("More", systemImage: "ellipsis") {
                     Button("Test Archive…") { model.chooseArchivesToTest() }
                     Button("Checksums…") { model.chooseItemsForChecksums() }
                 }
@@ -83,6 +85,19 @@ struct ContentView: View {
         .onDisappear {
             model.setMainWindowOpen(false)
         }
+    }
+
+    /// What is gathered, under the title, the way the Finder puts a
+    /// folder's item count there.
+    private var subtitle: String {
+        var parts: [String] = []
+        if !model.stagedArchives.isEmpty {
+            parts.append(String(AttributedString(localized: "^[\(model.stagedArchives.count) archive](inflect: true)").characters))
+        }
+        if !model.stagedItems.isEmpty {
+            parts.append(String(AttributedString(localized: "^[\(model.stagedItems.count) item](inflect: true)").characters))
+        }
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -194,103 +209,188 @@ private struct EmptyState: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "archivebox")
-                .font(.system(size: 48, weight: .ultraLight))
-                .foregroundStyle(.secondary)
-            VStack(spacing: 6) {
-                Text("Drop files here")
-                    .font(.title2.weight(.semibold))
-                Text("Archives are gathered to extract, anything else to compress. Nothing starts until you say so.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: 340)
-            }
-            .multilineTextAlignment(.center)
-            HStack(spacing: 10) {
-                Button("Choose Archives…") { model.chooseArchivesToStage() }
-                    .help("Click to choose archives to extract")
-                Button("Choose Files…") { model.chooseItemsToStage() }
-                    .help("Click to choose files and folders to archive")
-            }
-            .stagingButtonStyle()
-            .controlSize(.large)
-            .padding(.top, 4)
+        ContentUnavailableView {
+            Label("Drop files here", systemImage: "archivebox")
+        } description: {
+            Text("Archives are gathered to extract, anything else to compress. Nothing starts until you say so.")
+        } actions: {
+            Button("Choose Archives…") { model.chooseArchivesToStage() }
+                .help("Click to choose archives to extract")
+            Button("Choose Files…") { model.chooseItemsToStage() }
+                .help("Click to choose files and folders to archive")
         }
-        .padding(32)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
 // MARK: - List
 
-/// What is gathered and what is running, as sections of one list.
+/// One row of the main window's table: something gathered, or a job.
+private enum MainRow: Identifiable {
+    case archive(URL)
+    case item(URL)
+    case job(Job)
+
+    enum ID: Hashable {
+        case archive(URL)
+        case item(URL)
+        case job(UUID)
+    }
+
+    var id: ID {
+        switch self {
+        case .archive(let url): .archive(url)
+        case .item(let url):    .item(url)
+        case .job(let job):     .job(job.id)
+        }
+    }
+}
+
+/// What is gathered and what is running, as sections of one Finder-style
+/// list: Name, Size and Kind, small icons, no buttons on the rows. Space
+/// previews, a double-click opens, Delete removes — as in the Finder.
 private struct MainList: View {
     @Environment(AppModel.self) private var model
-    @State private var selection: Set<URL> = []
+    @State private var selection: Set<MainRow.ID> = []
+    @State private var previewURL: URL?
 
     var body: some View {
-        List(selection: $selection) {
+        Table(of: MainRow.self, selection: $selection) {
+            TableColumn("Name") { row in
+                switch row {
+                case .archive(let url), .item(let url): FileNameCell(url: url)
+                case .job(let job):                     JobRow(job: job)
+                }
+            }
+            .width(min: 200, ideal: 340)
+
+            TableColumn("Size") { row in
+                Text(size(of: row))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+            .width(min: 60, ideal: 80)
+            .alignment(.trailing)
+
+            TableColumn("Kind") { row in
+                Text(kind(of: row))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+            }
+            .width(min: 100, ideal: 200)
+        } rows: {
             if !model.stagedArchives.isEmpty {
                 Section {
-                    ForEach(model.stagedArchives, id: \.self) { url in
-                        StagedItemRow(url: url) { model.unstageArchive(url) }
-                    }
+                    ForEach(model.stagedArchives, id: \.self) { TableRow(MainRow.archive($0)) }
                 } header: {
-                    SectionHeader("To Extract", symbol: "arrow.down.document") {
-                        Text("^[\(model.stagedArchives.count) archive](inflect: true)")
-                    } actions: {
-                        Button("Clear") { model.clearStagedArchives() }
-                        Button("Start Extraction") { model.extractStaged() }
-                            .stagingButtonStyle(prominent: true)
-                    }
+                    Text("To Extract")
                 }
             }
-
             if !model.stagedItems.isEmpty {
                 Section {
-                    ForEach(model.stagedItems, id: \.self) { url in
-                        StagedItemRow(url: url) { model.unstage(url) }
-                    }
+                    ForEach(model.stagedItems, id: \.self) { TableRow(MainRow.item($0)) }
                 } header: {
-                    SectionHeader("To Compress", symbol: "archivebox") {
-                        Text("^[\(model.stagedItems.count) item](inflect: true)")
-                    } actions: {
-                        Button("Clear") { model.clearStaged() }
-                        Button("Create Archive…") { model.compressStaged() }
-                            .stagingButtonStyle(prominent: true)
-                            .keyboardShortcut(.defaultAction)
-                    }
+                    Text("To Compress")
                 }
             }
-
             if !model.queue.jobs.isEmpty {
                 Section {
-                    // Rows tagged by job id, not URL: the queue is not
-                    // selectable, only what is gathered is.
-                    ForEach(model.queue.jobs) { job in
-                        JobRow(job: job)
-                            .contextMenu { jobMenu(job) }
-                    }
+                    ForEach(model.queue.jobs) { TableRow(MainRow.job($0)) }
                 } header: {
-                    SectionHeader("Activity", symbol: "clock") {
-                        EmptyView()
-                    } actions: {
-                        Button("Clear Finished") { model.queue.clearFinished() }
-                            .disabled(!model.queue.hasFinishedJobs)
-                    }
+                    Text("Activity")
                 }
             }
         }
-        .listStyle(.inset)
+        .contextMenu(forSelectionType: MainRow.ID.self) { ids in
+            menu(for: ids)
+        } primaryAction: { ids in
+            open(ids)
+        }
+        .onKeyPress(.space) {
+            if previewURL != nil {
+                previewURL = nil
+                return .handled
+            }
+            guard let url = selectedFiles.first else { return .ignored }
+            previewURL = url
+            return .handled
+        }
+        .quickLookPreview($previewURL, in: selectedFiles)
         .onDeleteCommand { remove(selection) }
-        .onChange(of: model.stagedArchives + model.stagedItems) { _, urls in
-            selection.formIntersection(urls)
+        .onChange(of: validIDs) { _, ids in
+            selection.formIntersection(ids)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ActionBar()
+        }
+    }
+
+    private var validIDs: Set<MainRow.ID> {
+        Set(model.stagedArchives.map { .archive($0) }
+            + model.stagedItems.map { .item($0) }
+            + model.queue.jobs.map { .job($0.id) })
+    }
+
+    /// Selected files and folders, in list order, for Quick Look.
+    private var selectedFiles: [URL] {
+        (model.stagedArchives.filter { selection.contains(.archive($0)) })
+            + (model.stagedItems.filter { selection.contains(.item($0)) })
+    }
+
+    private func job(_ id: UUID) -> Job? {
+        model.queue.jobs.first { $0.id == id }
+    }
+
+    // MARK: Columns
+
+    private func size(of row: MainRow) -> String {
+        switch row {
+        case .archive(let url), .item(let url):
+            let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .fileSizeKey])
+            // The Finder shows no size for a folder until asked to work it out.
+            guard values?.isDirectory != true, let bytes = values?.fileSize else { return "--" }
+            return Display.bytes(UInt64(bytes))
+        case .job(let job):
+            // As the Finder does mid-copy: the Kind column has the progress.
+            guard let outcome = job.outcome else { return "--" }
+            return Display.bytes(job.isExtraction ? outcome.bytes : outcome.archiveSize)
+        }
+    }
+
+    /// The Finder's Kind for a file; for a job, what it is doing or did.
+    private func kind(of row: MainRow) -> String {
+        switch row {
+        case .archive(let url), .item(let url):
+            let values = try? url.resourceValues(forKeys: [.localizedTypeDescriptionKey])
+            return values?.localizedTypeDescription ?? ""
+        case .job(let job):
+            return job.statusLine
+        }
+    }
+
+    // MARK: Actions
+
+    @ViewBuilder
+    private func menu(for ids: Set<MainRow.ID>) -> some View {
+        let files = files(in: ids)
+        if !files.isEmpty {
+            if files.contains(where: ArchiveNaming.looksLikeArchive) {
+                Button("Show Contents") { model.browse(files.filter(ArchiveNaming.looksLikeArchive)) }
+            }
+            Button("Quick Look") { previewURL = files.first }
+            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting(files) }
+            Divider()
+            Button("Remove") { remove(ids) }
+        } else if ids.count == 1, case .job(let id) = ids.first, let job = job(id) {
+            jobMenu(job)
         }
     }
 
     @ViewBuilder
     private func jobMenu(_ job: Job) -> some View {
+        if !job.isFinished {
+            Button("Cancel") { job.cancel() }
+        }
         if let report = job.testReport {
             Button("Show Report") { model.shownTestReport = report }
         }
@@ -305,87 +405,105 @@ private struct MainList: View {
         }
     }
 
-    private func remove(_ urls: Set<URL>) {
-        for url in urls {
-            if model.stagedArchives.contains(url) { model.unstageArchive(url) }
-            if model.stagedItems.contains(url) { model.unstage(url) }
+    /// Double-click or Return. Archives open in a browser and anything else
+    /// is shown in the Finder; a finished job shows what it made.
+    private func open(_ ids: Set<MainRow.ID>) {
+        let files = files(in: ids)
+        let archives = files.filter(ArchiveNaming.looksLikeArchive)
+        let others = files.filter { !ArchiveNaming.looksLikeArchive($0) }
+        if !archives.isEmpty { model.browse(archives) }
+        if !others.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(others) }
+
+        for case .job(let id) in ids {
+            guard let job = job(id) else { continue }
+            if let report = job.testReport {
+                model.shownTestReport = report
+            } else if job.resultURL != nil {
+                job.revealResult()
+            } else if let archive = job.browsableArchive {
+                model.browse([archive])
+            }
         }
-        selection.subtract(urls)
+    }
+
+    /// Delete: gathered items leave the list; jobs still to finish stop.
+    private func remove(_ ids: Set<MainRow.ID>) {
+        for id in ids {
+            switch id {
+            case .archive(let url): model.unstageArchive(url)
+            case .item(let url):    model.unstage(url)
+            case .job(let id):      job(id)?.cancel()
+            }
+        }
+        selection.subtract(ids.filter {
+            if case .job = $0 { return false }
+            return true
+        })
+    }
+
+    private func files(in ids: Set<MainRow.ID>) -> [URL] {
+        ids.compactMap {
+            switch $0 {
+            case .archive(let url), .item(let url): url
+            case .job: nil
+            }
+        }
     }
 }
 
-private struct SectionHeader<Detail: View, Actions: View>: View {
-    let title: LocalizedStringKey
-    let symbol: String
-    @ViewBuilder let detail: Detail
-    @ViewBuilder let actions: Actions
-
-    init(_ title: LocalizedStringKey, symbol: String,
-         @ViewBuilder detail: () -> Detail, @ViewBuilder actions: () -> Actions) {
-        self.title = title
-        self.symbol = symbol
-        self.detail = detail()
-        self.actions = actions()
-    }
+/// The bottom bar: clearing on the left, starting on the right, one
+/// default button — where a Mac window keeps the button that commits.
+private struct ActionBar: View {
+    @Environment(AppModel.self) private var model
 
     var body: some View {
-        HStack(spacing: 8) {
-            Label(title, systemImage: symbol)
-                .font(.headline)
-                .foregroundStyle(.primary)
-            detail
-                .font(.callout)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-            Spacer(minLength: 8)
-            actions
-                .buttonStyle(.borderless)
-                .controlSize(.small)
-                .fixedSize()
+        let hasArchives = !model.stagedArchives.isEmpty
+        let hasItems = !model.stagedItems.isEmpty
+
+        VStack(spacing: 0) {
+            Divider()
+            HStack(spacing: 8) {
+                if hasArchives || hasItems {
+                    Button("Clear") {
+                        model.clearStagedArchives()
+                        model.clearStaged()
+                    }
+                }
+                if model.queue.hasFinishedJobs {
+                    Button("Clear Finished") { model.queue.clearFinished() }
+                }
+                Spacer(minLength: 8)
+                if hasArchives {
+                    Button("Start Extraction") { model.extractStaged() }
+                        // Return starts whichever is alone; with both
+                        // gathered, it is the archive, which asks first.
+                        .keyboardShortcut(hasItems ? nil : .defaultAction)
+                }
+                if hasItems {
+                    Button("Create Archive…") { model.compressStaged() }
+                        .keyboardShortcut(.defaultAction)
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
         }
-        .padding(.vertical, 4)
+        .background(.bar)
     }
 }
 
-private struct StagedItemRow: View {
+private struct FileNameCell: View {
     let url: URL
-    let remove: () -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
             Image(nsImage: NSWorkspace.shared.icon(forFile: url.path(percentEncoded: false)))
                 .resizable()
-                .frame(width: 20, height: 20)
+                .frame(width: 16, height: 16)
             Text(url.lastPathComponent)
                 .lineLimit(1)
                 .truncationMode(.middle)
-            Spacer(minLength: 8)
-            Button("Remove", systemImage: "xmark.circle.fill", action: remove)
-                .buttonStyle(.borderless)
-                .labelStyle(.iconOnly)
-                .foregroundStyle(.tertiary)
         }
-        .padding(.vertical, 2)
         .help(url.path(percentEncoded: false))
-        .contextMenu {
-            Button("Show in Finder") {
-                NSWorkspace.shared.activateFileViewerSelecting([url])
-            }
-            Button("Remove", action: remove)
-        }
-    }
-}
-
-private extension View {
-    /// Liquid Glass where there is any; before macOS 26, the bordered style
-    /// the same bar would have had there.
-    @ViewBuilder
-    func stagingButtonStyle(prominent: Bool = false) -> some View {
-        if #available(macOS 26, *) {
-            if prominent { buttonStyle(.glassProminent) } else { buttonStyle(.glass) }
-        } else {
-            if prominent { buttonStyle(.borderedProminent) } else { buttonStyle(.bordered) }
-        }
     }
 }
 
@@ -405,6 +523,14 @@ private extension View {
     let model = AppModel(preferences: prefs)
     model.stageArchives([URL(filePath: "/tmp/Photos 2026.zip"), URL(filePath: "/tmp/Backup.7z")])
     model.stage([URL(filePath: "/System/Library/CoreServices/Finder.app"), URL(filePath: "/etc/hosts")])
+    let running = Job(.extract(archive: URL(filePath: "/tmp/ProjectBackup.7z")))
+    running.begin()
+    running.totalBytes = 120_000_000
+    running.completedBytes = 48_000_000
+    let done = Job(.extract(archive: URL(filePath: "/tmp/Assets.zip")))
+    done.begin()
+    done.finish(ArchiveOutcome(files: 42, folders: 5, bytes: 18_400_000), at: URL(filePath: "/tmp/Assets"))
+    model.queue.seedForPreview([done, running])
     return ContentView()
         .environment(model)
         .frame(width: 720, height: 520)

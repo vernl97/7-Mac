@@ -77,4 +77,15 @@ nonisolated enum PasswordStore {
             log.error("delete failed: \(status, privacy: .public)")
         }
     }
+
+    // Async entry points for UI-side callers: Security's main-thread checker
+    // flags SecItem* calls on the main thread, and a locked or slow keychain
+    // can genuinely stall the UI there. The sync versions stay for tests.
+    static func load(for archive: URL) async -> String? {
+        await Task.detached { password(for: archive) }.value
+    }
+
+    static func store(_ password: String, for archive: URL) async {
+        await Task.detached { save(password, for: archive) }.value
+    }
 }

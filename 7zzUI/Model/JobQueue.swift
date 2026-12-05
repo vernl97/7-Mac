@@ -121,7 +121,7 @@ final class JobQueue {
         let scoped = archiveURL.startAccessingSecurityScopedResource()
         defer { if scoped { archiveURL.stopAccessingSecurityScopedResource() } }
 
-        var password = preferences.offersKeychain ? PasswordStore.password(for: archiveURL) : nil
+        var password = preferences.offersKeychain ? await PasswordStore.load(for: archiveURL) : nil
         var remember = false
 
         // Opening is itself a password step: a 7z with an encrypted header
@@ -169,7 +169,7 @@ final class JobQueue {
                     overwrite: retrying ? .overwrite : preferences.overwritePolicy,
                     password: provider(password),
                     onProgress: progressSink(job))
-                if remember, let password { PasswordStore.save(password, for: archiveURL) }
+                if remember, let password { await PasswordStore.store(password, for: archiveURL) }
                 return (outcome, destination)
             } catch where error.isPasswordProblem {
                 guard let answer = await askPassword(for: archiveURL, job: job, incorrect: true)
@@ -228,7 +228,7 @@ final class JobQueue {
                 // Keyed to the archive's real path: the name alone resolved
                 // against nothing, so a saved password was never found again.
                 if remember, let password, let keychainURL = selection.keychainURL {
-                    PasswordStore.save(password, for: keychainURL)
+                    await PasswordStore.store(password, for: keychainURL)
                 }
                 return (outcome, destination)
             } catch where error.isPasswordProblem {
@@ -252,7 +252,7 @@ final class JobQueue {
         let scoped = archiveURL.startAccessingSecurityScopedResource()
         defer { if scoped { archiveURL.stopAccessingSecurityScopedResource() } }
 
-        var password = preferences.offersKeychain ? PasswordStore.password(for: archiveURL) : nil
+        var password = preferences.offersKeychain ? await PasswordStore.load(for: archiveURL) : nil
         var remember = false
         var archive: Archive
         while true {
@@ -287,7 +287,7 @@ final class JobQueue {
                     throw NSError(domain: SZKErrorDomain, code: SZKError.Code.passwordWrong.rawValue)
                 }
                 job.testReport = testReport
-                if remember, let password { PasswordStore.save(password, for: archiveURL) }
+                if remember, let password { await PasswordStore.store(password, for: archiveURL) }
                 return (ArchiveOutcome(files: report.files, bytes: report.bytes), archiveURL)
             } catch where error.isPasswordProblem {
                 guard let answer = await askPassword(for: archiveURL, job: job, incorrect: true)

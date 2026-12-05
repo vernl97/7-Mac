@@ -168,13 +168,13 @@ final class ArchiveBrowser {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
-        var password = preferences.offersKeychain ? PasswordStore.password(for: url) : nil
+        var password = preferences.offersKeychain ? await PasswordStore.load(for: url) : nil
         var incorrect = password != nil
         var remember = false
         while true {
             do {
                 let archive = try await Archive.open(url, password: provider(password))
-                if remember, let password { PasswordStore.save(password, for: url) }
+                if remember, let password { await PasswordStore.store(password, for: url) }
                 // Kept for encrypted entries too, not just an encrypted
                 // header: otherwise a remembered zip password was read and
                 // dropped, and every extract or preview asked again. Not

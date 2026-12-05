@@ -31,6 +31,22 @@ nonisolated enum Display {
         }
     }
 
+    /// The Finder's copy window's estimate: "About 5 minutes", capitalised
+    /// to follow its "18,26 GB - ", with no "left". Seconds come in steps of
+    /// five, as the Finder's do, so the line does not tick every update.
+    static func approximately(_ seconds: TimeInterval) -> String {
+        if seconds < 57.5 {
+            let rounded = max(5, Int((seconds / 5).rounded()) * 5)
+            return String(localized: "About \(rounded) seconds")
+        }
+        let minutes = Int((seconds / 60).rounded())
+        if minutes < 2 { return String(localized: "About a minute") }
+        if minutes < 60 { return String(localized: "About \(minutes) minutes") }
+        let hours = Int((seconds / 3600).rounded())
+        if hours < 2 { return String(localized: "About an hour") }
+        return String(localized: "About \(hours) hours")
+    }
+
     /// Something `count` can count.
     enum Noun { case file, folder, item, match, problem, thread }
 

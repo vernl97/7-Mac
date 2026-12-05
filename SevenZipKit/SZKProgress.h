@@ -18,6 +18,13 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) uint64_t totalBytes;
 @property (nonatomic, readonly) uint64_t completedBytes;
 
+/// How far the engine has read through the archive file, and its size;
+/// `archiveBytesRead` is set only while `totalBytes` is 0: gzip learns how
+/// big it unpacks to only by decoding to the end, so this is then the only
+/// measure of progress.
+@property (nonatomic, readonly) uint64_t archiveBytesRead;
+@property (nonatomic, readonly) uint64_t archiveSize;
+
 /// 0...1, or `nil` while the total is still unknown.
 @property (nonatomic, readonly, nullable) NSNumber *fractionCompleted;
 

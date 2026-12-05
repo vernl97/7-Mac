@@ -265,6 +265,29 @@ final class ArchiveTests: XCTestCase {
         }
     }
 
+    // MARK: - Progress
+
+    /// gzip only learns its sizes by decoding to the end, so it never
+    /// reports a total; how far through the file it has read is what the
+    /// progress window's bar and time left fall back on.
+    func testGzipExtractionReportsHowMuchOfTheArchiveWasRead() async throws {
+        let tar = fixtures.path("progress.tar")
+        try await Archive.create(at: tar, from: [fixtures.tree], format: "tar")
+        let url = fixtures.path("progress.tar.gz")
+        try await Archive.create(at: url, from: [tar], format: "gzip")
+        let size = try XCTUnwrap(try url.resourceValues(forKeys: [.fileSizeKey]).fileSize)
+
+        let reports = Reports()
+        _ = try await Archive.open(url).extract(to: fixtures.path("out-progress"),
+                                                 onProgress: { reports.append($0) })
+
+        let all = reports.all
+        XCTAssertFalse(all.isEmpty)
+        XCTAssertTrue(all.allSatisfy { $0.archiveSize == UInt64(size) })
+        XCTAssertGreaterThan(all.map(\.archiveBytesRead).max() ?? 0, 0)
+        XCTAssertTrue(all.allSatisfy { $0.archiveBytesRead <= $0.archiveSize })
+    }
+
     // MARK: - Cancellation
 
     func testCancellingAnExtractionStopsIt() async throws {
@@ -306,4 +329,16 @@ final class ArchiveTests: XCTestCase {
             XCTAssertEqual(error.sevenZipCode, expected, "got \(error)", file: file, line: line)
         }
     }
+}
+
+/// Progress arrives on the archive's queue; collect it behind a lock.
+nonisolated private final class Reports: @unchecked Sendable {
+    private let lock = NSLock()
+    private var items: [ArchiveProgress] = []
+
+    func append(_ progress: ArchiveProgress) {
+        lock.withLock { items.append(progress) }
+    }
+
+    var all: [ArchiveProgress] { lock.withLock { items } }
 }

@@ -7,6 +7,8 @@
 
 #include "SZKArchiveCore.hpp"
 
+#include <algorithm>
+
 #include "Common/MyWindows.h"
 
 #include "Common/MyCom.h"
@@ -504,9 +506,13 @@ public:
                      const PasswordProvider &password,
                      const OverwriteHandler &overwrite,
                      const std::map<Text, std::uint64_t> &sizeByPath,
-                     ExtractOutcome &outcome)
+                     ExtractOutcome &outcome,
+                     std::uint64_t archiveSize)
         : progress_(progress), password_(password), overwrite_(overwrite),
-          sizeByPath_(sizeByPath), outcome_(outcome) {}
+          sizeByPath_(sizeByPath), outcome_(outcome)
+    {
+        state_.archiveSize = archiveSize;
+    }
 
     bool Cancelled = false;
     bool PasswordWasAsked = false;
@@ -521,6 +527,15 @@ private:
     {
         if (Cancelled) {
             return E_ABORT;
+        }
+        // A handler that can't total its output -- gzip learns its sizes
+        // only by decoding to the end -- never calls SetTotal, and counts
+        // progress in bytes read from the archive instead (CLocalProgress
+        // with inSizeIsMain). The archive's file size is then the total.
+        // Reading the file position instead would need our own stream in
+        // place of the link's, and that breaks opening split volumes.
+        if (state_.totalBytes == 0) {
+            state_.archiveBytesRead = std::min(state_.completedBytes, state_.archiveSize);
         }
         if (progress_ && !progress_(state_)) {
             Cancelled = true;
@@ -708,7 +723,11 @@ Result Archive::Extract(const std::vector<std::uint32_t> &indices,
     }
 
     CMyComPtr2_Create<IArchiveExtractCallback, CArchiveExtractCallback> extractor;
-    auto *callbackSpec = new CExtractCallback(progress, password, overwrite, sizeByPath, outcome);
+    // Only a single archive: with a sub-archive in the link (a tar opened
+    // inside gzip) progress counts the inner one, not this file.
+    const std::uint64_t archiveSize = impl_->link.Arcs.Size() == 1 ? arc->FileSize : 0;
+    auto *callbackSpec = new CExtractCallback(progress, password, overwrite, sizeByPath, outcome,
+                                              archiveSize);
     CMyComPtr<IFolderArchiveExtractCallback> callback (callbackSpec);
 
     const CExtractNtOptions ntOptions;  // defaults already enable symlinks and hard links

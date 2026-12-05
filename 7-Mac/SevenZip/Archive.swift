@@ -20,6 +20,11 @@ public typealias ProgressObserver = @Sendable (ArchiveProgress) -> Void
 nonisolated public struct ArchiveProgress: Sendable {
     public let totalBytes: UInt64
     public let completedBytes: UInt64
+    /// How far the engine has read through the archive file, and its size;
+    /// `archiveBytesRead` is set only while `totalBytes` is 0: gzip learns
+    /// how big it unpacks to only by decoding to the end.
+    public let archiveBytesRead: UInt64
+    public let archiveSize: UInt64
     public let currentPath: String
     public let currentIsDirectory: Bool
 
@@ -31,6 +36,8 @@ nonisolated public struct ArchiveProgress: Sendable {
     init(_ progress: SZKProgress) {
         totalBytes = progress.totalBytes
         completedBytes = progress.completedBytes
+        archiveBytesRead = progress.archiveBytesRead
+        archiveSize = progress.archiveSize
         currentPath = progress.currentPath
         currentIsDirectory = progress.currentIsDirectory
     }

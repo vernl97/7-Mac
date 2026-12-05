@@ -146,6 +146,13 @@ struct Progress {
     /// Total bytes the engine expects to process; 0 until it knows.
     std::uint64_t totalBytes = 0;
     std::uint64_t completedBytes = 0;
+    /// How far the engine has read through the archive file itself, and
+    /// its size. gzip only learns how big it unpacks to by decoding to the
+    /// end, so totalBytes stays 0 for it and these are the only measure of
+    /// how far along an extraction is. archiveBytesRead is 0 whenever
+    /// totalBytes is known.
+    std::uint64_t archiveBytesRead = 0;
+    std::uint64_t archiveSize = 0;
     /// Entry being worked on right now; empty between entries.
     Text currentPath;
     bool currentIsDirectory = false;

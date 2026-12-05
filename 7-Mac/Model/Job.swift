@@ -66,6 +66,11 @@ final class Job: Identifiable {
     private(set) var state: State = .waiting
     var totalBytes: UInt64 = 0
     var completedBytes: UInt64 = 0
+    /// How far through the archive file the engine has read, and its size.
+    /// gzip never says how big it unpacks to, so for a `.tar.gz` these drive
+    /// the bar and the time left instead.
+    var archiveBytesRead: UInt64 = 0
+    var archiveSize: UInt64 = 0
     var currentPath = ""
     private(set) var bytesPerSecond: Double?
     private(set) var secondsRemaining: TimeInterval?
@@ -81,6 +86,7 @@ final class Job: Identifiable {
     var note: String?
 
     private var rate = RateEstimate()
+    private var archiveRate = RateEstimate()
     fileprivate var task: Task<Void, Never>?
 
     init(_ request: JobRequest) {
@@ -139,8 +145,13 @@ final class Job: Identifiable {
 
     /// 0…1, or `nil` while the engine has not said how much work there is.
     var fractionCompleted: Double? {
-        guard totalBytes > 0 else { return nil }
-        return min(1, Double(completedBytes) / Double(totalBytes))
+        if totalBytes > 0 {
+            return min(1, Double(completedBytes) / Double(totalBytes))
+        }
+        if archiveSize > 0, archiveBytesRead > 0 {
+            return min(1, Double(archiveBytesRead) / Double(archiveSize))
+        }
+        return nil
     }
 
     // MARK: - Transitions, all driven by JobQueue
@@ -149,20 +160,27 @@ final class Job: Identifiable {
         state = .running
         note = nil
         rate = RateEstimate()
+        archiveRate = RateEstimate()
     }
 
     func record(_ progress: ArchiveProgress) {
         totalBytes = progress.totalBytes
         completedBytes = progress.completedBytes
         currentPath = progress.currentPath
+        archiveBytesRead = progress.archiveBytesRead
+        archiveSize = progress.archiveSize
         rate.record(progress.completedBytes)
+        archiveRate.record(progress.archiveBytesRead)
         bytesPerSecond = rate.bytesPerSecond
-        secondsRemaining = rate.secondsRemaining(completed: completedBytes, total: totalBytes)
+        secondsRemaining = totalBytes > 0
+            ? rate.secondsRemaining(completed: completedBytes, total: totalBytes)
+            : archiveRate.secondsRemaining(completed: archiveBytesRead, total: archiveSize)
     }
 
     /// A retry — after a wrong password, say — starts the measurement over.
     func restartMeasurement() {
         rate = RateEstimate()
+        archiveRate = RateEstimate()
         bytesPerSecond = nil
         secondsRemaining = nil
         completedBytes = 0
@@ -281,3 +299,12 @@ nonisolated extension Error {
         return reason.prefix(1).localizedUppercase + reason.dropFirst()
     }
 }
+
+#if DEBUG
+extension Job {
+    /// Previews have no transfer to measure a rate from.
+    func seedSecondsRemainingForPreview(_ seconds: TimeInterval) {
+        secondsRemaining = seconds
+    }
+}
+#endif

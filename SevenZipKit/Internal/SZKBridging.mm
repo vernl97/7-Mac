@@ -156,6 +156,8 @@ szk::OverwriteHandler SZKMakeOverwriteHandler(SZKOverwriteHandler handler)
     if (self) {
         _totalBytes = state.totalBytes;
         _completedBytes = state.completedBytes;
+        _archiveBytesRead = state.archiveBytesRead;
+        _archiveSize = state.archiveSize;
         _currentPath = SZKStringFromText(state.currentPath);
         _currentIsDirectory = state.currentIsDirectory;
     }

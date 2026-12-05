@@ -11,10 +11,11 @@ import AppKit
 import QuickLook
 import SwiftUI
 
-/// One row of the main window's table: something gathered, or a job.
+/// One row of the main window's table: something gathered, or a job. The
+/// gathered ones carry their metadata so the sortable columns can read it.
 private enum MainRow: Identifiable {
-    case archive(URL)
-    case item(URL)
+    case archive(URL, StagedFileMetadata)
+    case item(URL, StagedFileMetadata)
     case job(Job)
 
     enum ID: Hashable {
@@ -25,85 +26,165 @@ private enum MainRow: Identifiable {
 
     var id: ID {
         switch self {
-        case .archive(let url): .archive(url)
-        case .item(let url):    .item(url)
-        case .job(let job):     .job(job.id)
+        case .archive(let url, _): .archive(url)
+        case .item(let url, _):    .item(url)
+        case .job(let job):        .job(job.id)
+        }
+    }
+
+    // Keys for the column comparators.
+    var sortName: String {
+        switch self {
+        case .archive(let url, _), .item(let url, _): url.lastPathComponent
+        case .job(let job): job.title
+        }
+    }
+
+    /// Real bytes, so 9 KB sorts before 10 MB. A folder has none to show,
+    /// and -1 puts folders first when ascending, last when descending.
+    var sortSize: Int64 {
+        switch self {
+        case .archive(_, let metadata), .item(_, let metadata): metadata.bytes ?? -1
+        case .job(let job):
+            job.outcome.map { Int64(clamping: job.isExtraction ? $0.bytes : $0.archiveSize) } ?? -1
+        }
+    }
+
+    var sortKind: String {
+        switch self {
+        case .archive(_, let metadata), .item(_, let metadata): metadata.kind
+        case .job(let job): job.statusLine
         }
     }
 }
 
 private struct StagedFileMetadata {
-    let size: String
+    /// Nil for a folder: the Finder shows no size until asked to work it out.
+    let bytes: Int64?
     let kind: String
     let icon: NSImage
 
+    var size: String { bytes.map { Display.bytes(UInt64($0)) } ?? "--" }
+
     init(url: URL) {
         let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .fileSizeKey, .localizedTypeDescriptionKey])
-        // The Finder shows no size for a folder until asked to work it out.
         if values?.isDirectory != true, let bytes = values?.fileSize {
-            size = Display.bytes(UInt64(bytes))
+            self.bytes = Int64(bytes)
         } else {
-            size = "--"
+            bytes = nil
         }
         kind = values?.localizedTypeDescription ?? ""
         icon = NSWorkspace.shared.icon(forFile: url.path(percentEncoded: false))
     }
 }
 
+/// Metadata read once per gathered URL. A class so that `body` can fill it:
+/// a @State dictionary can't be written during a render, and reading the
+/// disk on every render made scrolling and sorting visibly slower.
+private final class MetadataCache {
+    private var entries: [URL: StagedFileMetadata] = [:]
+
+    func metadata(for url: URL) -> StagedFileMetadata {
+        if let known = entries[url] { return known }
+        let made = StagedFileMetadata(url: url)
+        entries[url] = made
+        return made
+    }
+
+    func prune(keeping urls: Set<URL>) {
+        entries = entries.filter { urls.contains($0.key) }
+    }
+}
+
+/// What the Go and Edit menus can do to the main window's list.
+struct MainListActions {
+    let canOpen: Bool
+    let canClear: Bool
+    let open: () -> Void
+    let clear: () -> Void
+}
+
+private struct MainListActionsKey: FocusedValueKey {
+    typealias Value = MainListActions
+}
+
+extension FocusedValues {
+    var mainListActions: MainListActions? {
+        get { self[MainListActionsKey.self] }
+        set { self[MainListActionsKey.self] = newValue }
+    }
+}
+
 /// What is gathered and what is running, as sections of one Finder-style
-/// list: Name, Size and Kind, small icons, no buttons on the rows. Space
-/// previews, a double-click opens, Delete removes — as in the Finder.
+/// list: Name, Size and Kind, small icons. Only a running job has a button
+/// on its row, a stop control like the Finder's on a file being copied.
+/// Space previews, a double-click or ⌘↓ opens, Delete removes — as in the
+/// Finder.
 struct MainList: View {
     @Environment(AppModel.self) private var model
     @State private var selection: Set<MainRow.ID> = []
+    @State private var sortOrder: [KeyPathComparator<MainRow>] = []
+    @SceneStorage("MainColumns.v1") private var columns = TableColumnCustomization<MainRow>()
     @State private var previewURL: URL?
-    @State private var metadataCache: [URL: StagedFileMetadata] = [:]
+    @State private var metadataCache = MetadataCache()
 
     var body: some View {
-        Table(of: MainRow.self, selection: $selection) {
-            TableColumn("Name") { row in
+        Table(of: MainRow.self, selection: $selection,
+              sortOrder: $sortOrder, columnCustomization: $columns) {
+            TableColumn("Name", value: \.sortName, comparator: .localizedStandard) { row in
                 switch row {
-                case .archive(let url), .item(let url):
-                    FileNameCell(url: url, icon: metadata(for: url).icon)
+                case .archive(let url, let metadata), .item(let url, let metadata):
+                    FileNameCell(url: url, icon: metadata.icon)
                 case .job(let job):
                     JobRow(job: job)
                 }
             }
             .width(min: 200, ideal: 340)
+            .customizationID("name")
+            .disabledCustomizationBehavior(.visibility)
 
-            TableColumn("Size") { row in
+            TableColumn("Size", value: \.sortSize) { row in
                 Text(size(of: row))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
             .width(min: 60, ideal: 80)
             .alignment(.trailing)
+            .customizationID("size")
 
-            TableColumn("Kind") { row in
+            TableColumn("Kind", value: \.sortKind, comparator: .localizedStandard) { row in
                 Text(kind(of: row))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
             .width(min: 100, ideal: 200)
+            .customizationID("kind")
         } rows: {
             if !model.stagedArchives.isEmpty {
                 Section {
-                    ForEach(model.stagedArchives, id: \.self) { TableRow(MainRow.archive($0)) }
+                    ForEach(stagedRows(model.stagedArchives, MainRow.archive)) { row in
+                        TableRow(row).itemProvider { dragProvider(for: row) }
+                    }
                 } header: {
                     Text("To Extract")
                 }
             }
             if !model.stagedItems.isEmpty {
                 Section {
-                    ForEach(model.stagedItems, id: \.self) { TableRow(MainRow.item($0)) }
+                    ForEach(stagedRows(model.stagedItems, MainRow.item)) { row in
+                        TableRow(row).itemProvider { dragProvider(for: row) }
+                    }
                 } header: {
                     Text("To Compress")
                 }
             }
+            // Activity stays in the order things were started.
             if !model.queue.jobs.isEmpty {
                 Section {
-                    ForEach(model.queue.jobs) { TableRow(MainRow.job($0)) }
+                    ForEach(model.queue.jobs) { job in
+                        TableRow(MainRow.job(job)).itemProvider { dragProvider(for: .job(job)) }
+                    }
                 } header: {
                     Text("Activity")
                 }
@@ -126,9 +207,17 @@ struct MainList: View {
         }
         .quickLookPreview($previewURL, in: selectedFiles)
         .onDeleteCommand { remove(selection) }
-        .onAppear { syncMetadataCache() }
-        .onChange(of: stagedURLs) { _, _ in
-            syncMetadataCache()
+        .focusedSceneValue(\.mainListActions, MainListActions(
+            canOpen: canOpen(selection),
+            canClear: !stagedURLs.isEmpty,
+            open: { open(selection) },
+            clear: {
+                model.clearStagedArchives()
+                model.clearStaged()
+            }
+        ))
+        .onChange(of: stagedURLs) { _, urls in
+            metadataCache.prune(keeping: Set(urls))
         }
         .onChange(of: validIDs) { _, ids in
             selection.formIntersection(ids)
@@ -138,20 +227,24 @@ struct MainList: View {
         }
     }
 
+    /// The gathered URLs as rows, in the order the headers ask for.
+    private func stagedRows(_ urls: [URL], _ make: (URL, StagedFileMetadata) -> MainRow) -> [MainRow] {
+        urls.map { make($0, metadataCache.metadata(for: $0)) }.sorted(using: sortOrder)
+    }
+
+    /// Dragged to another app, a gathered row is the file itself and a
+    /// finished job is what it made.
+    private func dragProvider(for row: MainRow) -> NSItemProvider? {
+        let url: URL?
+        switch row {
+        case .archive(let url0, _), .item(let url0, _): url = url0
+        case .job(let job): url = job.resultURL
+        }
+        return url.flatMap { NSItemProvider(contentsOf: $0) }
+    }
+
     private var stagedURLs: [URL] {
         model.stagedArchives + model.stagedItems
-    }
-
-    private func metadata(for url: URL) -> StagedFileMetadata {
-        metadataCache[url] ?? StagedFileMetadata(url: url)
-    }
-
-    private func syncMetadataCache() {
-        let active = Set(stagedURLs)
-        metadataCache = metadataCache.filter { active.contains($0.key) }
-        for url in active where metadataCache[url] == nil {
-            metadataCache[url] = StagedFileMetadata(url: url)
-        }
     }
 
     private var validIDs: Set<MainRow.ID> {
@@ -162,8 +255,7 @@ struct MainList: View {
 
     /// Selected files and folders, in list order, for Quick Look.
     private var selectedFiles: [URL] {
-        (model.stagedArchives.filter { selection.contains(.archive($0)) })
-            + (model.stagedItems.filter { selection.contains(.item($0)) })
+        files(in: selection)
     }
 
     private func job(_ id: UUID) -> Job? {
@@ -174,8 +266,8 @@ struct MainList: View {
 
     private func size(of row: MainRow) -> String {
         switch row {
-        case .archive(let url), .item(let url):
-            return metadata(for: url).size
+        case .archive(_, let metadata), .item(_, let metadata):
+            return metadata.size
         case .job(let job):
             // As the Finder does mid-copy: the Kind column has the progress.
             guard let outcome = job.outcome else { return "--" }
@@ -186,8 +278,8 @@ struct MainList: View {
     /// The Finder's Kind for a file; for a job, what it is doing or did.
     private func kind(of row: MainRow) -> String {
         switch row {
-        case .archive(let url), .item(let url):
-            return metadata(for: url).kind
+        case .archive(_, let metadata), .item(_, let metadata):
+            return metadata.kind
         case .job(let job):
             return job.statusLine
         }
@@ -197,25 +289,47 @@ struct MainList: View {
 
     @ViewBuilder
     private func menu(for ids: Set<MainRow.ID>) -> some View {
-        let files = files(in: ids)
-        if !files.isEmpty {
-            if files.contains(where: ArchiveNaming.looksLikeArchive) {
-                Button("Show Contents") { model.browse(files.filter(ArchiveNaming.looksLikeArchive)) }
+        if ids.isEmpty {
+            // Blank space in the list, as in the Finder's.
+            Button("Add Files…") { model.chooseItemsToStage() }
+        } else {
+            let files = files(in: ids)
+            let jobs = jobs(in: ids)
+            let hasCancellable = jobs.contains { !$0.isFinished }
+
+            if canOpen(ids) {
+                Button("Open") { open(ids) }
             }
-            Button("Quick Look") { previewURL = files.first }
-            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting(files) }
-            Divider()
-            Button("Remove") { remove(ids) }
-        } else if ids.count == 1, case .job(let id) = ids.first, let job = job(id) {
-            jobMenu(job)
+            if ids.count == 1, let job = jobs.first {
+                jobMenu(job)
+            }
+            if let file = files.first {
+                if files.count == 1 {
+                    Button("Quick Look “\(file.lastPathComponent)”") { previewURL = file }
+                } else {
+                    Button("Quick Look \(files.count) Items") { previewURL = file }
+                }
+            }
+            if !revealableURLs(in: ids).isEmpty {
+                Button("Show in Finder") { reveal(ids) }
+            }
+            if !files.isEmpty || hasCancellable {
+                Divider()
+            }
+            if hasCancellable {
+                Button("Cancel") { jobs.forEach { $0.cancel() } }
+            }
+            if !files.isEmpty {
+                // Only the gathered files: a job isn't removed, it is stopped.
+                Button("Remove from List") { remove(Set(ids.filter { !$0.isJob })) }
+            }
         }
     }
 
+    /// What a single job offers beyond the common items. Opening it shows
+    /// what it made, so browsing the archive it worked on is its own item.
     @ViewBuilder
     private func jobMenu(_ job: Job) -> some View {
-        if !job.isFinished {
-            Button("Cancel") { job.cancel() }
-        }
         if let report = job.testReport {
             Button("Show Report") { model.shownTestReport = report }
         }
@@ -225,13 +339,11 @@ struct MainList: View {
                 Button("Test") { model.test([archive]) }
             }
         }
-        if job.resultURL != nil {
-            Button("Show in Finder") { job.revealResult() }
-        }
     }
 
-    /// Double-click or Return. Archives open in a browser and anything else
-    /// is shown in the Finder; a finished job shows what it made.
+    /// Double-click or ⌘↓ (Go › Open). Return stays with the default button
+    /// in the bar. Archives open in a browser and anything else is shown in
+    /// the Finder; a finished job shows what it made.
     private func open(_ ids: Set<MainRow.ID>) {
         let files = files(in: ids)
         let archives = files.filter(ArchiveNaming.looksLikeArchive)
@@ -239,8 +351,7 @@ struct MainList: View {
         if !archives.isEmpty { model.browse(archives) }
         if !others.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(others) }
 
-        for case .job(let id) in ids {
-            guard let job = job(id) else { continue }
+        for job in jobs(in: ids) {
             if let report = job.testReport {
                 model.shownTestReport = report
             } else if job.resultURL != nil {
@@ -248,6 +359,27 @@ struct MainList: View {
             } else if let archive = job.browsableArchive {
                 model.browse([archive])
             }
+        }
+    }
+
+    /// Whether `open` would do anything: a running job has nothing yet.
+    private func canOpen(_ ids: Set<MainRow.ID>) -> Bool {
+        !files(in: ids).isEmpty
+            || jobs(in: ids).contains { $0.testReport != nil || $0.resultURL != nil || $0.browsableArchive != nil }
+    }
+
+    /// The files themselves and what finished jobs made.
+    private func revealableURLs(in ids: Set<MainRow.ID>) -> [URL] {
+        files(in: ids) + jobs(in: ids).compactMap(\.resultURL)
+    }
+
+    private func reveal(_ ids: Set<MainRow.ID>) {
+        let jobs = jobs(in: ids)
+        // A job knows best where its own result goes: see `revealResult`.
+        if files(in: ids).isEmpty, jobs.count == 1, let job = jobs.first {
+            job.revealResult()
+        } else {
+            NSWorkspace.shared.activateFileViewerSelecting(revealableURLs(in: ids))
         }
     }
 
@@ -260,23 +392,27 @@ struct MainList: View {
             case .job(let id):      job(id)?.cancel()
             }
         }
-        selection.subtract(ids.filter {
-            if case .job = $0 { return false }
-            return true
-        })
+        selection.subtract(ids.filter { !$0.isJob })
     }
 
+    /// The files and folders among `ids`, in list order.
     private func files(in ids: Set<MainRow.ID>) -> [URL] {
-        ids.compactMap {
-            switch $0 {
-            case .archive(let url), .item(let url): url
-            case .job: nil
-            }
-        }
+        model.stagedArchives.filter { ids.contains(.archive($0)) }
+            + model.stagedItems.filter { ids.contains(.item($0)) }
+    }
+
+    private func jobs(in ids: Set<MainRow.ID>) -> [Job] {
+        model.queue.jobs.filter { ids.contains(.job($0.id)) }
     }
 }
 
-/// The bottom bar: clearing on the left, starting on the right, one
+private extension MainRow.ID {
+    var isJob: Bool {
+        if case .job = self { true } else { false }
+    }
+}
+
+/// The bottom bar: finished jobs on the left, starting on the right, one
 /// default button — where a Mac window keeps the button that commits.
 /// The list scrolls under it: see `edgeBar`.
 private struct ActionBar: View {
@@ -287,12 +423,6 @@ private struct ActionBar: View {
         let hasItems = !model.stagedItems.isEmpty
 
         HStack(spacing: 8) {
-            if hasArchives || hasItems {
-                Button("Clear") {
-                    model.clearStagedArchives()
-                    model.clearStaged()
-                }
-            }
             if model.queue.hasFinishedJobs {
                 Button("Clear Finished") { model.queue.clearFinished() }
             }

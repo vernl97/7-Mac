@@ -86,6 +86,7 @@ struct SevenZzUICommands: Commands {
     private let updater = Updater.shared
     @Environment(\.openWindow) private var openWindow
     @FocusedValue(\.browserActions) private var browserActions
+    @FocusedValue(\.mainListActions) private var mainListActions
 
     var body: some Commands {
         let _ = model.install(openWindow)
@@ -131,6 +132,9 @@ struct SevenZzUICommands: Commands {
                 .disabled(browserActions?.canEdit != true || browserActions?.hasSelection != true)
             Button("Add Files…") { browserActions?.addFiles() }
                 .disabled(browserActions?.canEdit != true)
+            Divider()
+            Button("Clear List") { mainListActions?.clear() }
+                .disabled(mainListActions?.canClear != true)
         }
         CommandGroup(after: .toolbar) {
             Divider()
@@ -171,9 +175,13 @@ struct SevenZzUICommands: Commands {
                 .keyboardShortcut(.upArrow, modifiers: .command)
                 .disabled(browserActions?.canGoUp != true)
             Divider()
-            Button("Open") { browserActions?.openSelection() }
-                .keyboardShortcut(.downArrow, modifiers: .command)
-                .disabled(browserActions?.canOpenSelection != true)
+            // ⌘O is File › Open…, the panel, so ⌘↓ opens the selection in
+            // the browser and the main list alike, as in the Finder.
+            Button("Open") {
+                if let browserActions { browserActions.openSelection() } else { mainListActions?.open() }
+            }
+            .keyboardShortcut(.downArrow, modifiers: .command)
+            .disabled(!(browserActions?.canOpenSelection ?? mainListActions?.canOpen ?? false))
         }
         CommandGroup(replacing: .help) {
             Button("7-Zip Engine") { openWindow(id: WindowID.engine) }

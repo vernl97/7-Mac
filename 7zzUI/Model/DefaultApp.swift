@@ -18,6 +18,15 @@ struct ArchiveFormatChoice: Identifiable, Sendable {
 
     var id: String { name }
     var contentTypes: [UTType] { typeIdentifiers.compactMap(UTType.init) }
+
+    /// Filename extensions of every type in the row, e.g. "gz, tgz".
+    var extensions: String {
+        var seen = Set<String>()
+        return contentTypes
+            .flatMap { $0.tags[.filenameExtension] ?? [] }
+            .filter { seen.insert($0).inserted }
+            .joined(separator: ", ")
+    }
 }
 
 @MainActor
@@ -45,6 +54,26 @@ enum DefaultArchiveApp {
             let kept = identifiers.filter(declared.contains)
             return kept.isEmpty ? nil : ArchiveFormatChoice(name: name, typeIdentifiers: kept)
         }
+    }()
+
+    /// Every archive format Info.plist declares, for the picker in Settings.
+    /// The welcome step stays on the short list above because it applies
+    /// everything at once; here the person ticks what they want, so the
+    /// number of system dialogs is their choice. Split volumes (Audible
+    /// books among them) and disc images are left out: nobody means to
+    /// open those with an archive app, and disc images keep mounting.
+    static let allFormats: [ArchiveFormatChoice] = {
+        let documentTypes = Bundle.main.object(forInfoDictionaryKey: "CFBundleDocumentTypes")
+            as? [[String: Any]] ?? []
+        return documentTypes.compactMap { entry in
+            guard let name = entry["CFBundleTypeName"] as? String,
+                  let identifiers = entry["LSItemContentTypes"] as? [String] else { return nil }
+            let types = identifiers.compactMap(UTType.init)
+            guard !types.isEmpty, !types.contains(where: { $0.conforms(to: .diskImage) }),
+                  !identifiers.contains("com.lahloh.7zzUI.split-volume") else { return nil }
+            return ArchiveFormatChoice(name: name, typeIdentifiers: identifiers)
+        }
+        .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }()
 
     /// Every type in the curated list.
@@ -85,11 +114,44 @@ enum DefaultArchiveApp {
         await makeDefault(types: format.contentTypes)
     }
 
+    /// Gives the formats back to the app that opened them before 7zzUI took
+    /// over, or to the first other app that can open them. macOS has no
+    /// "unset", so a type can only be handed to someone else. Returns the
+    /// types nobody else could take.
+    @discardableResult
+    static func release(_ format: ArchiveFormatChoice) async -> [UTType] {
+        var refused: [UTType] = []
+        for type in format.contentTypes where opensWithUs(type) {
+            let previous = UserDefaults.standard.string(forKey: previousHandlerKey(type))
+                .map { URL(fileURLWithPath: $0) }
+            let ours = Bundle.main.bundleIdentifier
+            let others = NSWorkspace.shared.urlsForApplications(toOpen: type)
+                .filter { Bundle(url: $0)?.bundleIdentifier != ours }
+            let target = previous.flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
+                ?? others.first
+            guard let target else { refused.append(type); continue }
+            do {
+                try await NSWorkspace.shared.setDefaultApplication(at: target, toOpen: type)
+            } catch {
+                refused.append(type)
+            }
+        }
+        return refused
+    }
+
+    private static func previousHandlerKey(_ type: UTType) -> String {
+        "previousHandler.\(type.identifier)"
+    }
+
     /// Types we already open are skipped, so they never prompt.
     private static func makeDefault(types: [UTType]) async -> [UTType] {
         let app = Bundle.main.bundleURL
         var refused: [UTType] = []
         for type in types where !opensWithUs(type) {
+            // Remembered so unticking the format later can hand it back.
+            if let handler = NSWorkspace.shared.urlForApplication(toOpen: type) {
+                UserDefaults.standard.set(handler.path, forKey: previousHandlerKey(type))
+            }
             do {
                 try await NSWorkspace.shared.setDefaultApplication(at: app, toOpen: type)
             } catch {

@@ -49,27 +49,46 @@ final class FinderMenu: FIFinderSync {
         else { return nil }
         FinderMenuHeartbeat.beat()
 
-        let submenu = NSMenu(title: "7zzUI")
-        if items.allSatisfy(Self.looksLikeArchive) {
-            submenu.addItem(item(String(localized: "Extract"), #selector(extract)))
-            submenu.addItem(item(String(localized: "Open Without Extracting"), #selector(browse)))
-            submenu.addItem(item(String(localized: "Test Archive"), #selector(test)))
-            submenu.addItem(.separator())
+        let settings = FinderMenuSettings.load()
+        let actions = settings.actions(forArchives: items.allSatisfy(Self.looksLikeArchive))
+        guard !actions.isEmpty else { return nil }
+
+        // Archive commands first, then the ones that work on anything, with a
+        // line between the two groups when both are there.
+        let target = NSMenu(title: settings.usesSubmenu ? "7zzUI" : "")
+        for (index, action) in actions.enumerated() {
+            if index > 0, action.needsArchives != actions[index - 1].needsArchives {
+                target.addItem(.separator())
+            }
+            target.addItem(item(title(for: action, items: items), action))
         }
-        submenu.addItem(item(String(localized: "Compress…"), #selector(compress)))
-        submenu.addItem(item(String(localized: "Checksums…"), #selector(checksums)))
+        guard settings.usesSubmenu else { return target }
 
         let root = NSMenuItem(title: "7zzUI", action: nil, keyEquivalent: "")
         root.image = symbolImage("archivebox")
-        root.submenu = submenu
+        root.submenu = target
         let menu = NSMenu(title: "")
         menu.addItem(root)
         return menu
     }
 
-    private func item(_ title: String, _ action: Selector) -> NSMenuItem {
-        let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+    /// The one-click compressions say what they will make, as 7-Zip's do:
+    /// `Add to “Notes.7z”`.
+    private func title(for action: FinderAction, items: [URL]) -> String {
+        guard let format = action.quickFormat else { return action.title }
+        // The app keeps a plain file's own extension (`notes.txt.zip`) and only
+        // drops one that is itself an archive's, so the title says the same.
+        let stem = items.count == 1
+            ? (Self.looksLikeArchive(items[0]) ? items[0].deletingPathExtension().lastPathComponent
+                                               : items[0].lastPathComponent)
+            : String(localized: "Archive")
+        return String(localized: "Add to “\(stem).\(format)”")
+    }
+
+    private func item(_ title: String, _ action: FinderAction) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: #selector(choose(_:)), keyEquivalent: "")
         item.target = self
+        item.tag = FinderAction.allCases.firstIndex(of: action) ?? -1
         return item
     }
 
@@ -84,11 +103,12 @@ final class FinderMenu: FIFinderSync {
         return image.withSymbolConfiguration(config) ?? image
     }
 
-    @objc private func extract(_ sender: NSMenuItem) { send(.extract) }
-    @objc private func browse(_ sender: NSMenuItem) { send(.browse) }
-    @objc private func test(_ sender: NSMenuItem) { send(.test) }
-    @objc private func compress(_ sender: NSMenuItem) { send(.compress) }
-    @objc private func checksums(_ sender: NSMenuItem) { send(.checksums) }
+    /// Menu items cross to the Finder and back over XPC, which keeps the
+    /// title and tag but not `representedObject`, so the tag names the action.
+    @objc private func choose(_ sender: NSMenuItem) {
+        guard FinderAction.allCases.indices.contains(sender.tag) else { return }
+        send(FinderAction.allCases[sender.tag])
+    }
 
     // MARK: - Handing over
 

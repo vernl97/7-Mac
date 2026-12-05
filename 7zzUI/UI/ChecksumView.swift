@@ -20,13 +20,39 @@ struct ChecksumWindow: View {
     var body: some View {
         ChecksumView(model: model)
             .frame(minWidth: 640, minHeight: 320)
-            .navigationTitle(Text("Checksums — \(model.title)"))
+            // The file as the title and what the window shows under it, as
+            // Preview and Xcode do.
+            .navigationTitle(model.title)
+            .navigationSubtitle(Text("Checksums"))
+            .dropDestination(for: URL.self) { urls, _ in
+                let files = urls.filter(\.isFileURL)
+                model.replace(with: files)
+                return !files.isEmpty
+            }
+    }
+}
+
+/// What File ▸ Save Checksums… acts on.
+struct ChecksumActions {
+    let canSave: Bool
+    let save: () -> Void
+}
+
+private struct ChecksumActionsKey: FocusedValueKey {
+    typealias Value = ChecksumActions
+}
+
+extension FocusedValues {
+    var checksumActions: ChecksumActions? {
+        get { self[ChecksumActionsKey.self] }
+        set { self[ChecksumActionsKey.self] = newValue }
     }
 }
 
 struct ChecksumView: View {
     @Bindable var model: ChecksumModel
     var onClose: (() -> Void)?
+    @State private var selection: Set<HashReport.Item.ID> = []
 
     /// In a window of its own the choice of methods and the field to paste
     /// into are commands on what the window shows, so they go in its
@@ -49,8 +75,15 @@ struct ChecksumView: View {
                 ToolbarItem { expectedField.frame(width: 300) }
             }
         }
+        .focusedSceneValue(\.checksumActions, ChecksumActions(canSave: model.report != nil,
+                                                              save: { model.saveReport() }))
         .task { if model.report == nil { model.run() } }
         .onChange(of: model.methods) { model.run() }
+        .onChange(of: model.report?.items.count) { selection = [] }
+        // The match is found by selecting it rather than by colouring it.
+        .onChange(of: model.matches?.first?.item) { _, item in
+            if let item { selection = [item] }
+        }
         .onDisappear { model.cancel() }
     }
 
@@ -61,19 +94,21 @@ struct ChecksumView: View {
                                              set: { _ in model.toggle(method) }))
             }
         } label: {
-            // A toolbar draws a label icon-only; the methods chosen are the
-            // point of the menu, so their names stay in view.
-            Label(model.methods.joined(separator: ", "), systemImage: "number")
+            // A fixed label: one that listed the methods chosen would grow
+            // with every method added.
+            Label("Checksums", systemImage: "number")
                 .labelStyle(.titleAndIcon)
         }
         .fixedSize()
-        .help("Choose which checksums to compute")
+        .help(model.methods.joined(separator: ", "))
     }
 
     private var expectedField: some View {
+        // A toolbar draws its own field; only the sheet's bar needs a border.
         TextField("Paste a checksum to compare", text: $model.expected)
-            .textFieldStyle(.roundedBorder)
             .font(.body.monospaced())
+            .textFieldStyle(.automatic)
+            .modifier(BorderedUnlessInToolbar(isToolbar: hasToolbar))
     }
 
     @ViewBuilder
@@ -83,11 +118,9 @@ struct ChecksumView: View {
                 let name = report.items.first { $0.id == first.item }?.path ?? ""
                 Label("Matches \((name as NSString).lastPathComponent) (\(first.method))",
                       systemImage: "checkmark.seal.fill")
-                    .foregroundStyle(.green)
                     .lineLimit(1)
             } else {
                 Label("No match", systemImage: "xmark.seal.fill")
-                    .foregroundStyle(.red)
             }
         }
     }
@@ -96,7 +129,7 @@ struct ChecksumView: View {
     private var results: some View {
         if let report = model.report {
             let files = report.items.filter { !$0.isDirectory }
-            Table(files) {
+            Table(files, selection: $selection) {
                 TableColumn("Name") { item in
                     Text(item.path)
                         .lineLimit(1)
@@ -120,8 +153,27 @@ struct ChecksumView: View {
                 }
             }
             .finderTableStyle()
-            .contextMenu(forSelectionType: HashReport.Item.ID.self) { _ in
-                Button("Copy All") { model.copyReport() }
+            // ⌘C and the Edit menu copy the selected rows; ⌘A selects all.
+            .onCopyCommand {
+                let rows = files.filter { selection.contains($0.id) }
+                guard !rows.isEmpty else { return [] }
+                return [NSItemProvider(object: ChecksumModel.text(of: HashReport(
+                    methods: report.methods, items: rows, dataSums: [], files: UInt64(rows.count),
+                    bytes: rows.reduce(0) { $0 + $1.size }, failures: [])) as NSString)]
+            }
+            .contextMenu(forSelectionType: HashReport.Item.ID.self) { ids in
+                if !ids.isEmpty {
+                    ForEach(report.methods, id: \.self) { method in
+                        Button(report.methods.count == 1 ? "Copy Checksum" : "Copy \(method) Checksum") {
+                            model.copyDigest(of: ids, method: method)
+                        }
+                    }
+                    Button("Copy Name") { model.copyNames(of: ids) }
+                    if model.canReveal {
+                        Divider()
+                        Button("Show in Finder") { model.revealInFinder(ids) }
+                    }
+                }
             }
             .overlay {
                 if files.isEmpty {
@@ -158,39 +210,44 @@ struct ChecksumView: View {
         }
     }
 
+    /// A status bar as the Finder's: small secondary text. Saving and
+    /// copying are menu commands; a sheet has no menu of its own, so only
+    /// there do they keep a button.
     private var footer: some View {
         HStack(spacing: 10) {
-            // Next to the totals rather than by the field, which may be in
-            // the toolbar.
-            comparison
             if let report = model.report {
+                // Next to the totals rather than by the field, which may be
+                // in the toolbar.
                 Text("\(Display.count(report.files, .file)), \(Display.bytes(report.bytes))")
+                    .help(report.files > 1 && !report.dataSums.isEmpty
+                          ? String(localized: "Sum of data (\(report.methods.first ?? "")): \(report.dataSums[0])")
+                          : "")
                 if !report.failures.isEmpty {
                     Label("\(report.failures.count) could not be read", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.orange)
                         .help(report.failures.map(\.archiveDescription).joined(separator: "\n"))
                 }
-                if report.files > 1, let sum = report.dataSums.first {
-                    Text("Sum of data (\(report.methods.first ?? "")): \(sum)")
-                        .font(.caption.monospaced())
-                        .textSelection(.enabled)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                        .help("7-Zip's combined checksum of every file's contents")
-                }
             }
+            comparison
             Spacer(minLength: 0)
-            Button("Copy") { model.copyReport() }
-                .disabled(model.report == nil)
-            Button("Save…") { model.saveReport() }
-                .disabled(model.report == nil)
             if let onClose {
+                Button("Save…") { model.saveReport() }
+                    .disabled(model.report == nil)
                 Button("Done", action: onClose)
                     .keyboardShortcut(.defaultAction)
             }
         }
-        .font(.callout)
-        .padding(10)
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 10)
+        .padding(.vertical, onClose == nil ? 6 : 10)
+    }
+}
+
+private struct BorderedUnlessInToolbar: ViewModifier {
+    let isToolbar: Bool
+
+    func body(content: Content) -> some View {
+        if isToolbar { content } else { content.textFieldStyle(.roundedBorder) }
     }
 }
 
@@ -204,8 +261,6 @@ private struct DigestCell: View {
                 .font(.body.monospaced())
                 .lineLimit(1)
                 .truncationMode(.middle)
-                .foregroundStyle(isMatch ? Color.green : Color.primary)
-                .textSelection(.enabled)
             if isMatch {
                 Image(systemName: "checkmark.seal.fill")
                     .foregroundStyle(.green)
@@ -213,12 +268,6 @@ private struct DigestCell: View {
             }
         }
         .help(digest)
-        .contextMenu {
-            Button("Copy Checksum") {
-                NSPasteboard.general.clearContents()
-                NSPasteboard.general.setString(digest, forType: .string)
-            }
-        }
     }
 }
 
@@ -227,6 +276,7 @@ struct TestReportView: View {
     let report: TestReport
     let onClose: () -> Void
     @State private var showsOnlyProblems = false
+    @State private var selection: Set<TestReport.Row.ID> = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -243,8 +293,13 @@ struct TestReportView: View {
                 }
                 Spacer()
                 if !report.isHealthy {
-                    Toggle("Only problems", isOn: $showsOnlyProblems)
-                        .toggleStyle(.checkbox)
+                    Picker("Show", selection: $showsOnlyProblems) {
+                        Text("All").tag(false)
+                        Text("Problems").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .fixedSize()
                 }
             }
 
@@ -253,13 +308,15 @@ struct TestReportView: View {
                     .foregroundStyle(.orange)
             }
 
-            Table(showsOnlyProblems ? report.rows.filter { $0.problem != nil } : report.rows) {
-                TableColumn("") { row in
-                    Image(systemName: row.problem == nil ? "checkmark.circle.fill" : "xmark.octagon.fill")
+            Table(showsOnlyProblems ? report.rows.filter { $0.problem != nil } : report.rows,
+                  selection: $selection) {
+                TableColumn("Status") { row in
+                    Label(row.problem == nil ? "Intact" : "Damaged",
+                          systemImage: row.problem == nil ? "checkmark.circle.fill" : "xmark.octagon.fill")
                         .foregroundStyle(row.problem == nil ? Color.green : Color.red)
-                        .accessibilityLabel(row.problem == nil ? Text("Intact") : Text("Damaged"))
+                        .help(row.problem ?? "")
                 }
-                .width(20)
+                .width(min: 80, ideal: 100)
                 TableColumn("Name") { row in
                     Text(row.path).lineLimit(1).truncationMode(.head).help(row.path)
                 }
@@ -268,12 +325,12 @@ struct TestReportView: View {
                 }
                 .width(min: 60, ideal: 80)
                 .alignment(.trailing)
-                TableColumn("CRC32 / Problem") { row in
-                    if let problem = row.problem {
-                        Text(problem).foregroundStyle(.red)
-                    } else {
-                        Text(row.checksum).font(.body.monospaced()).foregroundStyle(.secondary)
-                    }
+                TableColumn("CRC32") { row in
+                    Text(row.checksum).font(.body.monospaced()).foregroundStyle(.secondary)
+                }
+                .width(min: 90, ideal: 110)
+                TableColumn("Problem") { row in
+                    Text(row.problem ?? "").foregroundStyle(.red).lineLimit(1).help(row.problem ?? "")
                 }
                 .width(min: 90, ideal: 160)
             }
@@ -291,7 +348,7 @@ struct TestReportView: View {
             }
         }
         .padding(20)
-        .frame(width: 640, height: 460)
+        .frame(minWidth: 520, idealWidth: 640, minHeight: 340, idealHeight: 460)
     }
 }
 

@@ -104,8 +104,8 @@ final class JobQueue {
 
     private func perform(_ job: Job) async throws -> (ArchiveOutcome, URL) {
         switch job.request {
-        case .extract(let archive):
-            try await extract(archive, for: job)
+        case .extract(let archive, let placement):
+            try await extract(archive, placement: placement, for: job)
         case .extractEntries(let selection):
             try await extract(selection, for: job)
         case .compress(let request):
@@ -117,7 +117,8 @@ final class JobQueue {
 
     // MARK: - Extraction
 
-    private func extract(_ archiveURL: URL, for job: Job) async throws -> (ArchiveOutcome, URL) {
+    private func extract(_ archiveURL: URL, placement: ExtractPlacement = .preference,
+                         for job: Job) async throws -> (ArchiveOutcome, URL) {
         let scoped = archiveURL.startAccessingSecurityScopedResource()
         defer { if scoped { archiveURL.stopAccessingSecurityScopedResource() } }
 
@@ -140,11 +141,15 @@ final class JobQueue {
             }
         }
 
-        let base = try await destinationFolder(for: archiveURL, job: job)
+        let base = try await destinationFolder(for: archiveURL, placement: placement, job: job)
         job.destinationFolder = base
-        let destination = ArchiveNaming.extractionDestination(entries: archive.entries,
-                                                              archive: archiveURL,
-                                                              in: base)
+        // "Extract to Folder" is the one placement that never shares the
+        // folder: even a lone top-level entry goes inside its own.
+        let destination = placement == .besideInFolder
+            ? ArchiveNaming.unique(base.appending(component: ArchiveNaming.stem(of: archiveURL)))
+            : ArchiveNaming.extractionDestination(entries: archive.entries,
+                                                  archive: archiveURL,
+                                                  in: base)
 
         // Ask before starting rather than partway through. Encrypted entries
         // usually sit behind unencrypted ones, and discovering the password
@@ -412,9 +417,15 @@ final class JobQueue {
 
     // MARK: - Asking
 
-    private func destinationFolder(for archiveURL: URL, job: Job) async throws -> URL {
+    private func destinationFolder(for archiveURL: URL, placement: ExtractPlacement,
+                                   job: Job) async throws -> URL {
         let suggestion: URL
-        switch preferences.destinationPolicy {
+        let policy: DestinationPolicy = switch placement {
+        case .preference:                preferences.destinationPolicy
+        case .beside, .besideInFolder:   .besideArchive
+        case .ask:                       .ask
+        }
+        switch policy {
         case .besideArchive:
             suggestion = archiveURL.deletingLastPathComponent()
         case .fixedFolder:

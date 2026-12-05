@@ -11,6 +11,7 @@ import SevenZipKit
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var handlers = SettingsView.currentHandlers()
+    @State private var picked = Set(SettingsView.currentHandlers().filter { $0.value.isOurs }.keys)
     @State private var finderChecks: [PermissionCheck] = []
     @State private var folderChecks: [PermissionCheck] = []
     @State private var confirmsForgetAll = false
@@ -30,6 +31,8 @@ struct SettingsView: View {
                 .tabItem { Label("Compress", systemImage: "doc.zipper") }
             passwords(preferences: $preferences)
                 .tabItem { Label("Passwords", systemImage: "key") }
+            finderMenu(preferences: $preferences)
+                .tabItem { Label("Finder Menu", systemImage: "contextualmenu.and.cursorarrow") }
             permissions()
                 .tabItem { Label("Permissions", systemImage: "hand.raised") }
         }
@@ -38,7 +41,11 @@ struct SettingsView: View {
         // Asked again whenever the app comes back to the front: these switches
         // live in System Settings, and that is where the person just was.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            // Another app may have taken a type back while we were away; a
+            // table the person has not touched follows, an edited one stays.
+            let untouched = picked == alreadyOurs
             handlers = Self.currentHandlers()
+            if untouched { picked = alreadyOurs }
             refreshPermissions()
         }
     }
@@ -56,19 +63,11 @@ struct SettingsView: View {
             }
 
             Section {
-                ForEach(DefaultArchiveApp.formats) { format in
-                    defaultAppRow(format)
-                }
-                if handlers.values.contains(where: { !$0.isOurs }) {
-                    HStack {
-                        Spacer()
-                        Button("Use 7zzUI for All") { makeDefault(DefaultArchiveApp.formats) }
-                    }
-                }
+                formatsTable
             } header: {
                 Text("Open archives with")
             } footer: {
-                Text("macOS asks you to confirm each archive type separately.")
+                Text("macOS asks you to confirm each archive type separately. Unticked formats go back to the app that opened them before.")
             }
 
             Section {
@@ -96,31 +95,55 @@ struct SettingsView: View {
     }
 
     private static func currentHandlers() -> [String: Handler] {
-        Dictionary(uniqueKeysWithValues: DefaultArchiveApp.formats.map {
+        Dictionary(uniqueKeysWithValues: DefaultArchiveApp.allFormats.map {
             ($0.id, Handler(isOurs: DefaultArchiveApp.isDefault($0), name: DefaultArchiveApp.handlerName(for: $0)))
         })
     }
 
-    private func defaultAppRow(_ format: ArchiveFormatChoice) -> some View {
-        let handler = handlers[format.id]
-        return LabeledContent(format.name) {
-            HStack {
-                Text(handler?.isOurs == true ? "7zzUI" : (handler?.name ?? String(localized: "None")))
-                    .foregroundStyle(.secondary)
-                if handler?.isOurs != true {
-                    Button("Use 7zzUI") { makeDefault([format]) }
-                        .controlSize(.small)
+    /// Formats 7zzUI opens now. The table starts from these and the person
+    /// ticks or unticks; nothing changes until Apply, because every change
+    /// costs a system confirmation.
+    private var alreadyOurs: Set<String> {
+        Set(handlers.filter { $0.value.isOurs }.keys)
+    }
+
+    private var formatsTable: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Table(DefaultArchiveApp.allFormats) {
+                TableColumn("") { format in
+                    Toggle(format.name, isOn: Binding(
+                        get: { picked.contains(format.id) },
+                        set: { on in
+                            if on { picked.insert(format.id) } else { picked.remove(format.id) }
+                        }
+                    ))
+                    .labelsHidden()
                 }
+                .width(24)
+                TableColumn("Format", value: \.name)
+                TableColumn("Extensions", value: \.extensions)
+            }
+            .tableStyle(.bordered(alternatesRowBackgrounds: true))
+            .frame(height: 320)
+            HStack {
+                Button("Select All") { picked = Set(DefaultArchiveApp.allFormats.map(\.id)) }
+                Button("Deselect All") { picked = [] }
+                Spacer()
+                Button("Apply") { applyPicked() }
+                    .disabled(picked == alreadyOurs)
             }
         }
     }
 
-    private func makeDefault(_ formats: [ArchiveFormatChoice]) {
+    private func applyPicked() {
+        let formats = DefaultArchiveApp.allFormats
+        let take = formats.filter { picked.contains($0.id) && !alreadyOurs.contains($0.id) }
+        let give = formats.filter { !picked.contains($0.id) && alreadyOurs.contains($0.id) }
         Task {
-            for format in formats {
-                await DefaultArchiveApp.makeDefault(format)
-                handlers = Self.currentHandlers()
-            }
+            for format in take { await DefaultArchiveApp.makeDefault(format) }
+            for format in give { await DefaultArchiveApp.release(format) }
+            handlers = Self.currentHandlers()
+            picked = alreadyOurs
         }
     }
 
@@ -210,6 +233,42 @@ struct SettingsView: View {
                        isOn: preferences.offersKeychain)
             } footer: {
                 Text("A password is saved only if you tick the box in the prompt. Turning this off also ignores saved passwords. They are tied to the archive's path, so moving the file forgets it.")
+            }
+        }
+        .formStyle(.grouped)
+        .fixedSize(horizontal: false, vertical: true)
+        // Sized to its content, so a scroll bar can only be a few points
+        // of rounding.
+        .scrollDisabled(true)
+    }
+
+    private func finderMenu(preferences: Bindable<Preferences>) -> some View {
+        let menu = preferences.finderMenu
+        func toggle(_ action: FinderAction) -> some View {
+            Toggle(action.title, isOn: Binding(
+                get: { menu.wrappedValue.enabled.contains(action) },
+                set: { isOn in
+                    if isOn { menu.wrappedValue.enabled.insert(action) }
+                    else { menu.wrappedValue.enabled.remove(action) }
+                }))
+        }
+        return Form {
+            Section {
+                ForEach(FinderAction.allCases.filter(\.needsArchives)) { toggle($0) }
+            } header: {
+                Text("For archives")
+            }
+            Section {
+                ForEach(FinderAction.allCases.filter { !$0.needsArchives }) { toggle($0) }
+            } header: {
+                Text("For any file or folder")
+            } footer: {
+                Text("Add to 7z Archive and Add to Zip Archive compress at once, with the profile you used last and no password.")
+            }
+            Section {
+                Toggle("Group the items under 7zzUI", isOn: menu.usesSubmenu)
+            } footer: {
+                Text("Changes show the next time you right-click in the Finder. Turn on 7zzUI's Finder extension in Permissions if the menu is missing.")
             }
         }
         .formStyle(.grouped)

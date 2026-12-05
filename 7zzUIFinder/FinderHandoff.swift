@@ -14,12 +14,105 @@
 
 import Foundation
 
-nonisolated enum FinderAction: String, Codable, Sendable {
+nonisolated enum FinderAction: String, Codable, CaseIterable, Identifiable, Sendable {
+    /// Extracts where the Settings say.
     case extract
+    /// Asks where to put the files.
+    case extractTo
+    /// Next to the archive, without a wrapper folder when the archive has one root.
+    case extractHere
+    /// Next to the archive, always in a folder named after it.
+    case extractToFolder
     case browse
     case test
     case compress
+    /// One click, no sheet: the default profile into `<name>.7z` / `<name>.zip`.
+    case compress7z
+    case compressZip
     case checksums
+
+    var id: String { rawValue }
+
+    /// Only offered when everything selected looks like an archive.
+    var needsArchives: Bool {
+        switch self {
+        case .extract, .extractTo, .extractHere, .extractToFolder, .browse, .test: true
+        case .compress, .compress7z, .compressZip, .checksums:                      false
+        }
+    }
+
+    /// What a new install shows: the items the menu had before it became
+    /// configurable, so nobody's menu changes under them.
+    var isOnByDefault: Bool {
+        switch self {
+        case .extract, .browse, .test, .compress, .checksums:                 true
+        case .extractTo, .extractHere, .extractToFolder, .compress7z, .compressZip: false
+        }
+    }
+
+    /// The format a one-click compression writes.
+    var quickFormat: String? {
+        switch self {
+        case .compress7z:  "7z"
+        case .compressZip: "zip"
+        default:           nil
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .extract:         String(localized: "Extract")
+        case .extractTo:       String(localized: "Extract To…")
+        case .extractHere:     String(localized: "Extract Here")
+        case .extractToFolder: String(localized: "Extract to Folder")
+        case .browse:          String(localized: "Open Without Extracting")
+        case .test:            String(localized: "Test Archive")
+        case .compress:        String(localized: "Compress…")
+        case .compress7z:      String(localized: "Add to 7z Archive")
+        case .compressZip:     String(localized: "Add to Zip Archive")
+        case .checksums:       String(localized: "Checksums…")
+        }
+    }
+}
+
+/// Which items the Finder menu shows. The person chooses in the app's
+/// Settings; the extension reads the choice each time it builds the menu.
+///
+/// A file in the shared app group rather than `UserDefaults(suiteName:)`: the
+/// handoff and the heartbeat already live there, and a file has no preference
+/// cache to go stale between two processes.
+nonisolated struct FinderMenuSettings: Codable, Equatable, Sendable {
+    var enabled: Set<FinderAction>
+    /// Everything under one "7zzUI" item, or each item in the Finder's menu
+    /// itself, as 7-Zip does on Windows.
+    var usesSubmenu: Bool
+
+    static let standard = FinderMenuSettings(
+        enabled: Set(FinderAction.allCases.filter(\.isOnByDefault)), usesSubmenu: true)
+
+    private static var file: URL? {
+        FinderHandoff.directory?.deletingLastPathComponent().appending(component: "Finder Menu Items.json")
+    }
+
+    /// What is saved, or the defaults when nothing is or it cannot be read.
+    static func load() -> FinderMenuSettings {
+        guard let file, let data = try? Data(contentsOf: file),
+              let settings = try? JSONDecoder().decode(FinderMenuSettings.self, from: data)
+        else { return .standard }
+        return settings
+    }
+
+    func save() {
+        guard let file = Self.file else { return }
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(),
+                                                 withIntermediateDirectories: true)
+        try? JSONEncoder().encode(self).write(to: file, options: .atomic)
+    }
+
+    /// The actions to show for a selection, in menu order.
+    func actions(forArchives allArchives: Bool) -> [FinderAction] {
+        FinderAction.allCases.filter { enabled.contains($0) && (allArchives || !$0.needsArchives) }
+    }
 }
 
 nonisolated struct FinderHandoff: Codable, Sendable {

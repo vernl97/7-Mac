@@ -87,6 +87,7 @@ struct SevenZzUICommands: Commands {
     @Environment(\.openWindow) private var openWindow
     @FocusedValue(\.browserActions) private var browserActions
     @FocusedValue(\.mainListActions) private var mainListActions
+    @FocusedValue(\.checksumActions) private var checksumActions
 
     var body: some Commands {
         let _ = model.install(openWindow)
@@ -114,6 +115,9 @@ struct SevenZzUICommands: Commands {
         }
         CommandGroup(after: .newItem) {
             Divider()
+            Button("Save Checksums…") { checksumActions?.save() }
+                .keyboardShortcut("s")
+                .disabled(checksumActions?.canSave != true)
             Button("Cancel All Jobs") { model.queue.cancelAll() }
                 .disabled(!model.queue.isBusy)
             Button("Clear Finished Jobs") { model.queue.clearFinished() }

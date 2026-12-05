@@ -26,8 +26,8 @@ nonisolated struct ChecksumTarget: Codable, Hashable, Sendable {
 
 @MainActor @Observable
 final class ChecksumModel {
-    let source: ChecksumSource
-    let title: String
+    private(set) var source: ChecksumSource
+    private(set) var title: String
 
     /// Which methods to compute. Remembered between windows.
     var methods: [String] {
@@ -45,16 +45,29 @@ final class ChecksumModel {
 
     init(source: ChecksumSource) {
         self.source = source
-        switch source {
-        case .files(let urls):
-            title = urls.count == 1 ? urls[0].lastPathComponent : Display.count(UInt64(urls.count), .item)
-        case .entries(_, _, let title, _):
-            self.title = title
-        }
+        title = Self.title(of: source)
         let available = Set(SevenZip.hashMethods)
         methods = (UserDefaults.standard.stringArray(forKey: Self.methodsKey) ?? ["CRC32", "SHA256"])
             .filter(available.contains)
         if methods.isEmpty { methods = ["SHA256"] }
+    }
+
+    private static func title(of source: ChecksumSource) -> String {
+        switch source {
+        case .files(let urls):
+            urls.count == 1 ? urls[0].lastPathComponent : Display.count(UInt64(urls.count), .item)
+        case .entries(_, _, let title, _):
+            title
+        }
+    }
+
+    /// Files dropped on the window replace what it shows.
+    func replace(with urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        source = .files(urls)
+        title = Self.title(of: source)
+        expected = ""
+        run()
     }
 
     private static let methodsKey = "ChecksumMethods"
@@ -172,8 +185,53 @@ final class ChecksumModel {
 
     func copyReport() {
         guard let report else { return }
+        copy(Self.text(of: report))
+    }
+
+    private func copy(_ text: String) {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(Self.text(of: report), forType: .string)
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    /// The selected rows as `copyReport` writes them, so ⌘C pastes into
+    /// `shasum -c` just as well as the whole report does.
+    func copyRows(_ ids: Set<HashReport.Item.ID>) {
+        guard let report else { return }
+        let rows = report.items.filter { ids.contains($0.id) && !$0.isDirectory }
+        guard !rows.isEmpty else { return }
+        copy(Self.text(of: HashReport(methods: report.methods, items: rows, dataSums: [],
+                                      files: UInt64(rows.count), bytes: rows.reduce(0) { $0 + $1.size },
+                                      failures: [])))
+    }
+
+    func copyDigest(of ids: Set<HashReport.Item.ID>, method: String) {
+        guard let report, let position = report.methods.firstIndex(of: method) else { return }
+        let digests = report.items.filter { ids.contains($0.id) && position < $0.digests.count }
+            .map { $0.digests[position] }
+        if !digests.isEmpty { copy(digests.joined(separator: "\n")) }
+    }
+
+    func copyNames(of ids: Set<HashReport.Item.ID>) {
+        guard let report else { return }
+        let names = report.items.filter { ids.contains($0.id) }.map { ($0.path as NSString).lastPathComponent }
+        if !names.isEmpty { copy(names.joined(separator: "\n")) }
+    }
+
+    /// Only for files on disk; an archive's entries have no place in the Finder.
+    func revealInFinder(_ ids: Set<HashReport.Item.ID>) {
+        guard let report, case .files(let urls) = source else { return }
+        let found = report.items.filter { ids.contains($0.id) }.compactMap { item in
+            urls.lazy.compactMap { url -> URL? in
+                [url.appending(path: item.path), url].first {
+                    $0.path.hasSuffix(item.path) && FileManager.default.fileExists(atPath: $0.path)
+                }
+            }.first
+        }
+        if !found.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(found) }
+    }
+
+    var canReveal: Bool {
+        if case .files = source { true } else { false }
     }
 
     func saveReport() {

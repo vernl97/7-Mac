@@ -133,6 +133,12 @@ final class AppModel: JobInteraction {
         switch request.action {
         case .extract:
             extract(urls, inProgressWindow: true, terminateWhenDone: true)
+        case .extractTo:
+            extract(urls, placement: .ask, inProgressWindow: true, terminateWhenDone: true)
+        case .extractHere:
+            extract(urls, placement: .beside, inProgressWindow: true, terminateWhenDone: true)
+        case .extractToFolder:
+            extract(urls, placement: .besideInFolder, inProgressWindow: true, terminateWhenDone: true)
         case .browse:
             browse(urls)
         case .test:
@@ -140,6 +146,9 @@ final class AppModel: JobInteraction {
             test(urls)
         case .compress:
             beginCompression(of: urls)
+        case .compress7z, .compressZip:
+            guard let format = request.action.quickFormat else { return }
+            compressWithoutAsking(urls, format: format)
         case .checksums:
             show(.checksums(ChecksumTarget(urls: urls)))
         }
@@ -305,12 +314,13 @@ final class AppModel: JobInteraction {
         }
     }
 
-    func extract(_ urls: [URL], inProgressWindow: Bool? = nil, terminateWhenDone: Bool = false) {
+    func extract(_ urls: [URL], placement: ExtractPlacement = .preference,
+                 inProgressWindow: Bool? = nil, terminateWhenDone: Bool = false) {
         guard !urls.isEmpty else { return }
         if terminateWhenDone && !hasOtherVisibleWindows {
             shouldTerminateAfterProgress = true
         }
-        let jobs = queue.enqueue(urls.map { .extract(archive: $0) })
+        let jobs = queue.enqueue(urls.map { .extract(archive: $0, placement: placement) })
         if inProgressWindow ?? !isMainWindowOpen {
             presentInProgressWindow(jobs)
         }
@@ -320,6 +330,23 @@ final class AppModel: JobInteraction {
         guard !urls.isEmpty else { return }
         show(.main)
         compressionDraft = CompressionDraft(sources: urls, preferences: preferences)
+    }
+
+    /// The Finder's "Add to 7z Archive": the profile last used, the name
+    /// the sheet would have suggested, and no sheet. No password, since
+    /// asking for one is what the sheet is for; "Compress…" is still there.
+    func compressWithoutAsking(_ urls: [URL], format: String) {
+        guard !urls.isEmpty else { return }
+        // Not offered for this selection or this engine: let the sheet explain.
+        guard CompressionDraft.formats(for: urls).contains(format) else {
+            beginCompression(of: urls)
+            return
+        }
+        show(.main)
+        let draft = CompressionDraft(sources: urls, preferences: preferences)
+        draft.formatName = format
+        draft.formatChanged()
+        queue.enqueue([.compress(draft.request)])
     }
 
     func startCompression(_ draft: CompressionDraft) {

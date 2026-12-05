@@ -1,0 +1,115 @@
+//
+//  FinderMenuItemsTests.swift
+//  7zzUITests
+//
+//  The Finder menu's configurable items: which ones a selection gets, how the
+//  choice is stored, and what each new item asks the app to do.
+//
+
+import XCTest
+@testable import _7zzUI
+
+final class FinderMenuSettingsTests: XCTestCase {
+    func testNewInstallsKeepTheMenuTheyAlwaysHad() {
+        let settings = FinderMenuSettings.standard
+
+        XCTAssertEqual(settings.enabled, [.extract, .browse, .test, .compress, .checksums])
+        XCTAssertTrue(settings.usesSubmenu)
+    }
+
+    func testArchiveCommandsAreLeftOutOfASelectionThatIsNotAllArchives() {
+        var settings = FinderMenuSettings.standard
+        settings.enabled.formUnion([.extractHere, .compressZip])
+
+        XCTAssertEqual(settings.actions(forArchives: false), [.compress, .compressZip, .checksums])
+        XCTAssertEqual(settings.actions(forArchives: true),
+                       [.extract, .extractHere, .browse, .test, .compress, .compressZip, .checksums])
+    }
+
+    func testNothingEnabledLeavesNothingToShow() {
+        let settings = FinderMenuSettings(enabled: [], usesSubmenu: false)
+
+        XCTAssertTrue(settings.actions(forArchives: true).isEmpty)
+    }
+
+    func testSettingsSurviveEncoding() throws {
+        let settings = FinderMenuSettings(enabled: [.extractToFolder, .compress7z], usesSubmenu: false)
+
+        let decoded = try JSONDecoder().decode(FinderMenuSettings.self,
+                                               from: JSONEncoder().encode(settings))
+
+        XCTAssertEqual(decoded, settings)
+    }
+
+    func testOnlyTheOneClickCompressionsNameAFormat() {
+        XCTAssertEqual(FinderAction.allCases.compactMap(\.quickFormat).sorted(), ["7z", "zip"])
+    }
+}
+
+@MainActor
+final class FinderMenuItemRoutingTests: XCTestCase {
+    private var suiteName: String!
+    private var model: AppModel!
+
+    override func setUp() {
+        suiteName = "FinderMenuItemRoutingTests-\(UUID().uuidString)"
+        let preferences = Preferences(defaults: UserDefaults(suiteName: suiteName)!)
+        preferences.revealWhenDone = false
+        model = AppModel(preferences: preferences)
+        model.hasOtherOpenWindows = { false }
+        model.onRequestTerminate = {}
+    }
+
+    override func tearDown() {
+        model?.queue.cancelAll()
+        model = nil
+        if let suiteName { UserDefaults.standard.removePersistentDomain(forName: suiteName) }
+    }
+
+    /// The temporary folder is writable, so no folder-grant panel can appear.
+    private func request(_ action: FinderAction, _ names: [String]) -> FinderHandoff {
+        FinderHandoff(action: action,
+                      urls: names.map { FileManager.default.temporaryDirectory.appending(component: $0) })
+    }
+
+    private func placement(of job: Job) -> ExtractPlacement? {
+        if case .extract(_, let placement) = job.request { placement } else { nil }
+    }
+
+    func testEachExtractItemQueuesAnExtractionWithItsOwnPlacement() async {
+        let expected: [(FinderAction, ExtractPlacement)] = [
+            (.extract, .preference), (.extractTo, .ask),
+            (.extractHere, .beside), (.extractToFolder, .besideInFolder),
+        ]
+        for (action, placement) in expected {
+            await model.perform(request(action, ["a.7z"]))
+            XCTAssertEqual(model.queue.jobs.last.flatMap(placement(of:)), placement, "\(action)")
+            XCTAssertTrue(model.shouldTerminateAfterProgress, "\(action) quits the app when done")
+        }
+    }
+
+    func testOneClickCompressionQueuesAJobInTheChosenFormatWithoutASheet() async throws {
+        await model.perform(request(.compressZip, ["notes.txt"]))
+
+        let job = try XCTUnwrap(model.queue.jobs.first)
+        guard case .compress(let compression) = job.request else {
+            return XCTFail("expected a compression, got \(job.request)")
+        }
+        XCTAssertEqual(compression.formatName, "zip")
+        XCTAssertEqual(compression.output.pathExtension, "zip")
+        XCTAssertEqual(compression.output.lastPathComponent, "notes.txt.zip")
+        XCTAssertNil(compression.password)
+        XCTAssertNil(model.compressionDraft)
+        XCTAssertEqual(model.pendingWindows, [.main])
+    }
+
+    func testOneClickCompressionLeavesTheSheetsDefaultsAlone() async {
+        let format = model.preferences.defaultFormat
+        let profile = model.preferences.profileID
+
+        await model.perform(request(.compressZip, ["notes.txt"]))
+
+        XCTAssertEqual(model.preferences.defaultFormat, format)
+        XCTAssertEqual(model.preferences.profileID, profile)
+    }
+}

@@ -161,6 +161,21 @@ final class Preferences {
         didSet { defaults.set(hasShownWelcome, forKey: "HasShownWelcome") }
     }
 
+    /// Which items the Finder's contextual menu shows. Kept in the shared app
+    /// group as well, because the menu extension reads it from there.
+    var finderMenu: FinderMenuSettings {
+        didSet {
+            defaults.set(try? JSONEncoder().encode(finderMenu), forKey: "FinderMenu")
+            mirrorFinderMenu()
+        }
+    }
+
+    /// Only the real preferences are mirrored: a test's own suite must not
+    /// rewrite what the person's Finder menu shows.
+    private func mirrorFinderMenu() {
+        if defaults === UserDefaults.standard { finderMenu.save() }
+    }
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
@@ -203,6 +218,11 @@ final class Preferences {
         onlyReplaceOlder = defaults.bool(forKey: "OnlyReplaceOlder")
         appearance = AppearanceChoice(rawValue: defaults.string(forKey: "Appearance") ?? "") ?? .system
         hasShownWelcome = defaults.bool(forKey: "HasShownWelcome")
+        finderMenu = defaults.data(forKey: "FinderMenu")
+            .flatMap { try? JSONDecoder().decode(FinderMenuSettings.self, from: $0) } ?? .standard
+        // Written at every launch: the file may be missing (a new install, a
+        // reset container) and the extension would then show the defaults.
+        mirrorFinderMenu()
     }
 }
 

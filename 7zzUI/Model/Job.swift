@@ -47,8 +47,21 @@ nonisolated struct EntrySelection: Sendable {
     var keychainURL: URL? = nil
 }
 
+/// Where an extraction lands, when the person chose that rather than leaving
+/// it to Settings. The Finder menu offers these as separate items.
+nonisolated enum ExtractPlacement: Sendable {
+    /// Whatever Settings say.
+    case preference
+    /// Beside the archive; a lone top-level folder is not wrapped in another.
+    case beside
+    /// Beside the archive, always in a folder named after it.
+    case besideInFolder
+    /// Ask for the folder.
+    case ask
+}
+
 nonisolated enum JobRequest: Sendable {
-    case extract(archive: URL)
+    case extract(archive: URL, placement: ExtractPlacement = .preference)
     case extractEntries(EntrySelection)
     case compress(CompressionRequest)
     /// Decode everything, write nothing, report what was found.
@@ -99,7 +112,7 @@ final class Job: Identifiable {
     init(_ request: JobRequest) {
         self.request = request
         switch request {
-        case .extract(let archive):
+        case .extract(let archive, _):
             title = archive.lastPathComponent
         case .extractEntries(let selection):
             title = selection.title
@@ -128,7 +141,7 @@ final class Job: Identifiable {
     /// The archive file a browser can open for this job, if there is one.
     var browsableArchive: URL? {
         switch request {
-        case .extract(let archive), .test(let archive): archive
+        case .extract(let archive, _), .test(let archive): archive
         default:                                         nil
         }
     }

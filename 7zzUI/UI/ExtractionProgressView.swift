@@ -324,7 +324,7 @@ private struct ExtractionProgressRow: View {
 
     private var icon: NSImage {
         switch job.request {
-        case .extract(let archive):
+        case .extract(let archive, _):
             let path = archive.path(percentEncoded: false)
             // An archive that is gone (moved mid-job, or a preview's) gets a
             // blank page from the Finder's icon call; its type's icon is

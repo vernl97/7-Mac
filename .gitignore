@@ -9,3 +9,7 @@ xcuserdata/
 
 # Engine build output, should it ever be pointed at the source tree
 Vendor/7zip/src/
+
+# Claude Code
+.claude/
+CLAUDE.md

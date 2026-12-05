@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Full-bleed foreground with wider, deeper U-shaped cutout -->
+  <path
+    id="zipper-cutout-body"
+    fill="#1C1C1E"
+    d="M 0,0
+       H 336
+       A 64,64 0 0 1 400,64
+       V 568
+       A 60,60 0 0 0 460,628
+       H 564
+       A 60,60 0 0 0 624,568
+       V 64
+       A 64,64 0 0 1 688,0
+       H 1024
+       V 1024
+       H 0
+       Z"
+  />
+</svg>

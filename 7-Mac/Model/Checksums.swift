@@ -279,6 +279,14 @@ nonisolated struct TestReport: Sendable, Identifiable {
         panel.nameFieldStringValue = String(localized: "\(archiveName) test report.txt")
         panel.canCreateDirectories = true
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        try? text.write(to: url, atomically: true, encoding: .utf8)
+        do {
+            try text.write(to: url, atomically: true, encoding: .utf8)
+        } catch {
+            // The panel has closed by now; without this the person would
+            // believe the report was saved.
+            let alert = NSAlert(error: error)
+            alert.messageText = String(localized: "The report could not be saved.")
+            alert.runModal()
+        }
     }
 }

@@ -207,6 +207,7 @@ final class JobQueue {
             : folder
 
         var password = selection.password
+        var remember = false
         var retrying = false
         while true {
             do {
@@ -214,15 +215,25 @@ final class JobQueue {
                     selection.indexes,
                     to: destination,
                     relativeToCommonParent: selection.indexes != nil,
-                    overwrite: retrying ? .overwrite : preferences.overwritePolicy,
+                    // Replacing the failed attempt's files is only safe when
+                    // the destination is the job's own new folder. A selection
+                    // goes into a folder that already existed, where a
+                    // same-named file belongs to the person, so the retry
+                    // keeps their overwrite policy.
+                    overwrite: retrying && selection.indexes == nil
+                        ? .overwrite : preferences.overwritePolicy,
                     password: provider(password),
                     onProgress: progressSink(job))
+                if remember, let password {
+                    PasswordStore.save(password, for: URL(filePath: selection.archiveName))
+                }
                 return (outcome, destination)
             } catch where error.isPasswordProblem {
                 guard let answer = await askPassword(for: URL(filePath: selection.archiveName), job: job,
                                                      incorrect: password != nil)
                 else { throw CancellationError() }
                 password = answer.password
+                remember = answer.remember
                 retrying = true
                 job.restartMeasurement()
             }
@@ -238,6 +249,7 @@ final class JobQueue {
         defer { if scoped { archiveURL.stopAccessingSecurityScopedResource() } }
 
         var password = preferences.offersKeychain ? PasswordStore.password(for: archiveURL) : nil
+        var remember = false
         var archive: Archive
         while true {
             do {
@@ -248,6 +260,7 @@ final class JobQueue {
                                                      incorrect: password != nil)
                 else { throw CancellationError() }
                 password = answer.password
+                remember = answer.remember
             }
         }
 
@@ -255,6 +268,7 @@ final class JobQueue {
             guard let answer = await askPassword(for: archiveURL, job: job, incorrect: false)
             else { throw CancellationError() }
             password = answer.password
+            remember = answer.remember
         }
 
         while true {
@@ -269,11 +283,13 @@ final class JobQueue {
                     throw NSError(domain: SZKErrorDomain, code: SZKError.Code.passwordWrong.rawValue)
                 }
                 job.testReport = testReport
+                if remember, let password { PasswordStore.save(password, for: archiveURL) }
                 return (ArchiveOutcome(files: report.files, bytes: report.bytes), archiveURL)
             } catch where error.isPasswordProblem {
                 guard let answer = await askPassword(for: archiveURL, job: job, incorrect: true)
                 else { throw CancellationError() }
                 password = answer.password
+                remember = answer.remember
                 job.restartMeasurement()
             }
         }

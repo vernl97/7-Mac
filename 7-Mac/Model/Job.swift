@@ -167,6 +167,10 @@ final class Job: Identifiable {
     }
 
     func record(_ progress: ArchiveProgress) {
+        // Updates travel as separate main-actor tasks, so one can land after
+        // finish() or fail() and would put a stale file name or "time
+        // remaining" back on a row that is done.
+        guard state == .running else { return }
         totalBytes = progress.totalBytes
         completedBytes = progress.completedBytes
         currentPath = progress.currentPath

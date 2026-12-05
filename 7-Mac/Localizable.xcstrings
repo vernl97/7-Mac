@@ -4,6 +4,98 @@
     "" : {
 
     },
+    "Enter the password for “%@”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte gib das Passwort für „%@“ ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduce la contraseña de «%@»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez le mot de passe de « %@ »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci la password per «%@»."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voer het wachtwoord in voor ‘%@’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wprowadź hasło do „%@”."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduza a palavra-passe de «%@»."
+          }
+        }
+      }
+    },
+    "The password for “%@” is incorrect. Try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Passwort für „%@“ ist falsch. Versuche es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La contraseña de «%@» no es correcta. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mot de passe de « %@ » est incorrect. Réessayez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La password per «%@» non è corretta. Riprova."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het wachtwoord voor ‘%@’ is onjuist. Probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasło do „%@” jest nieprawidłowe. Spróbuj ponownie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A palavra-passe de «%@» está incorreta. Tente novamente."
+          }
+        }
+      }
+    },
     "—" : {
       "localizations" : {
         "de" : {
@@ -17169,48 +17261,48 @@
         }
       }
     },
-    "Remember this password in my keychain" : {
+    "Remember in Keychain" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Passwort in meinem Schlüsselbund sichern"
+            "value" : "Passwort im Schlüsselbund sichern"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recordar esta contraseña en mi llavero"
+            "value" : "Recordar en el llavero"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mémoriser ce mot de passe dans mon trousseau"
+            "value" : "Mémoriser dans le trousseau"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ricorda questa password nel mio portachiavi"
+            "value" : "Ricorda nel portachiavi"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewaar dit wachtwoord in mijn sleutelhanger"
+            "value" : "Bewaar in sleutelhanger"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zachowaj to hasło w moim pęku kluczy"
+            "value" : "Zachowaj w pęku kluczy"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memorizar esta palavra-passe no meu porta-chaves"
+            "value" : "Memorizar no porta-chaves"
           }
         }
       }

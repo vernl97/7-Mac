@@ -479,22 +479,35 @@ final class AppModel: JobInteraction {
             show(.main)
         }
         if let app = NSApp { app.activate() }
-        return await withCheckedContinuation { continuation in
-            let prompt = PasswordPrompt(archiveName: archive.lastPathComponent,
-                                        incorrect: incorrect,
-                                        offersKeychain: preferences.offersKeychain) { [weak self] answer in
-                if useProgressWindow {
-                    self?.progressPasswordPrompt = nil
-                } else {
-                    self?.mainPasswordPrompt = nil
+        // Cancelling the job must close the sheet: jobs run one at a time, so
+        // a sheet nobody dismisses would hold the whole queue. `cancel()` is
+        // idempotent, which keeps the continuation to a single resume however
+        // the sheet and the cancellation race.
+        let holder = PromptHolder()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                let prompt = PasswordPrompt(archiveName: archive.lastPathComponent,
+                                            incorrect: incorrect,
+                                            offersKeychain: preferences.offersKeychain) { [weak self] answer in
+                    if useProgressWindow {
+                        self?.progressPasswordPrompt = nil
+                    } else {
+                        self?.mainPasswordPrompt = nil
+                    }
+                    continuation.resume(returning: answer)
                 }
-                continuation.resume(returning: answer)
+                holder.prompt = prompt
+                if useProgressWindow {
+                    progressPasswordPrompt = prompt
+                } else {
+                    mainPasswordPrompt = prompt
+                }
+                // Cancelled before the sheet existed: the handler found no
+                // prompt to close, so close it here.
+                if Task.isCancelled { prompt.cancel() }
             }
-            if useProgressWindow {
-                progressPasswordPrompt = prompt
-            } else {
-                mainPasswordPrompt = prompt
-            }
+        } onCancel: {
+            Task { @MainActor in holder.prompt?.cancel() }
         }
     }
 
@@ -512,6 +525,12 @@ final class AppModel: JobInteraction {
         FolderAccess.shared.grant(chosen)
         return chosen
     }
+}
+
+/// Hands the prompt to a cancellation handler, which cannot see inside the
+/// continuation that creates it. Only touched on the main actor.
+private nonisolated final class PromptHolder: @unchecked Sendable {
+    var prompt: PasswordPrompt?
 }
 
 /// A sheet's worth of state, with exactly one way out.

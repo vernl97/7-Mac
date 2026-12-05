@@ -70,7 +70,15 @@ final class ArchiveEditor {
             throw error
         }
 
-        let snapshot = try await snapshotOfCurrent()
+        // The snapshot can fail too (disk full, copy error); the finished
+        // `incoming` file must not be left beside the person's archive then.
+        let snapshot: URL
+        do {
+            snapshot = try await snapshotOfCurrent()
+        } catch {
+            try? FileManager.default.removeItem(at: incoming)
+            throw error
+        }
         do {
             try swapIn(incoming)
         } catch {

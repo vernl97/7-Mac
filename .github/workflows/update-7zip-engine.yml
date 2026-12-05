@@ -28,7 +28,7 @@ jobs:
       - name: Build SevenZipKit (universal Release)
         if: steps.bump.outputs.updated == 'true'
         run: |
-          xcodebuild -project 7-Mac.xcodeproj \
+          xcodebuild -project 7zzUI.xcodeproj \
             -target SevenZipKit \
             -configuration Release \
             -destination 'generic/platform=macOS' \

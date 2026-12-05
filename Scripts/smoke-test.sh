@@ -30,8 +30,8 @@ check() {  # check <description> <expected> <actual>
 # `xcodebuild -scheme` with no destination resolves to this Mac and narrows
 # ARCHS to the native one, so a Release build comes out arm64-only. The generic
 # destination is what produces the universal binary we ship.
-printf 'building 7-Mac (%s)\n' "$CONFIG"
-xcodebuild -project "$REPO_ROOT/7-Mac.xcodeproj" -scheme 7-Mac -configuration "$CONFIG" \
+printf 'building 7zzUI (%s)\n' "$CONFIG"
+xcodebuild -project "$REPO_ROOT/7zzUI.xcodeproj" -scheme 7zzUI -configuration "$CONFIG" \
            -destination 'generic/platform=macOS' \
            -derivedDataPath "$WORK/dd" build >"$WORK/build.log" 2>&1 || {
     tail -40 "$WORK/build.log" >&2
@@ -50,7 +50,7 @@ check "the framework is embedded"   "yes" "$([ -f "$BINARY" ] && echo yes || ech
 check "the framework is signed"     "yes" "$(codesign -v "$FRAMEWORKS/SevenZipKit.framework" 2>/dev/null && echo yes || echo no)"
 check "licence texts ship with it"  "3"   "$(find "$FRAMEWORKS/SevenZipKit.framework/Versions/A/Resources" -name '7-Zip-*' 2>/dev/null | wc -l | tr -d ' ')"
 # The About window shows all four; the app's own is a copy of LICENSE.
-check "the app's licence ships"     "yes" "$(cmp -s "$APP/Contents/Resources/7-Mac-License.txt" "$REPO_ROOT/LICENSE" && echo yes || echo no)"
+check "the app's licence ships"     "yes" "$(cmp -s "$APP/Contents/Resources/7zzUI-License.txt" "$REPO_ROOT/LICENSE" && echo yes || echo no)"
 
 printf '\nlinkage\n'
 # Roadmap risk 2: upstream's dylib is born as b/m_arm64/7z.so, which the app
@@ -121,7 +121,7 @@ check "the embedded copy is the one that loads" \
 printf '\nfinder integration\n'
 # M2 puts the app in front of the Finder: double-clicking an archive and the
 # two Services entries. All three live in Info.plist, which is generated at
-# build time from 7-Mac/Info.plist plus the INFOPLIST_KEY_* settings -- so
+# build time from 7zzUI/Info.plist plus the INFOPLIST_KEY_* settings -- so
 # checking the built bundle is the only check worth making.
 plist="$APP/Contents/Info.plist"
 handler() {  # handler <uti> -> the rank we claim for it, or "none"
@@ -177,9 +177,9 @@ extension_point() {  # extension_point <appex> -> its NSExtensionPointIdentifier
     /usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' \
         "$plugins/$1.appex/Contents/Info.plist" 2>/dev/null
 }
-check "the preview extension is embedded"   "com.apple.quicklook.preview"   "$(extension_point 7-MacPreview)"
-check "the thumbnail extension is embedded" "com.apple.quicklook.thumbnail" "$(extension_point 7-MacThumbnail)"
-check "both extensions are signed and sandboxed" "2" "$(for x in 7-MacPreview 7-MacThumbnail; do
+check "the preview extension is embedded"   "com.apple.quicklook.preview"   "$(extension_point 7zzUIPreview)"
+check "the thumbnail extension is embedded" "com.apple.quicklook.thumbnail" "$(extension_point 7zzUIThumbnail)"
+check "both extensions are signed and sandboxed" "2" "$(for x in 7zzUIPreview 7zzUIThumbnail; do
         codesign -d --entitlements - --xml "$plugins/$x.appex" 2>/dev/null \
             | plutil -convert json -o - - \
             | python3 -c 'import json, sys; print(json.load(sys.stdin).get("com.apple.security.app-sandbox"))'
@@ -188,19 +188,19 @@ check "the extensions use the app's framework, not a copy" "" \
       "$(find "$plugins" -name 'SevenZipKit.framework' | tr '\n' ' ' | sed 's/ $//')"
 
 printf '\nfinder menu\n'
-# After M5: the 7-Mac submenu in the Finder. The extension carries no engine;
+# After M5: the 7zzUI submenu in the Finder. The extension carries no engine;
 # it passes the chosen item to the app through the app group they share.
-check "the Finder extension is embedded" "com.apple.FinderSync" "$(extension_point 7-MacFinder)"
+check "the Finder extension is embedded" "com.apple.FinderSync" "$(extension_point 7zzUIFinder)"
 group_of() {  # group_of <bundle> -> the app groups it is signed with
     codesign -d --entitlements - --xml "$1" 2>/dev/null \
         | plutil -convert json -o - - \
         | python3 -c 'import json, sys; print(" ".join(json.load(sys.stdin).get("com.apple.security.application-groups", [])))'
 }
-check "app and extension share one app group" "$(group_of "$APP")" "$(group_of "$plugins/7-MacFinder.appex")"
+check "app and extension share one app group" "$(group_of "$APP")" "$(group_of "$plugins/7zzUIFinder.appex")"
 check "the group the code reads is the one it is signed for" "$(group_of "$APP")" \
-      "$(/usr/libexec/PlistBuddy -c 'Print :SevenMacAppGroup' "$plugins/7-MacFinder.appex/Contents/Info.plist")"
+      "$(/usr/libexec/PlistBuddy -c 'Print :SevenZzUIAppGroup' "$plugins/7zzUIFinder.appex/Contents/Info.plist")"
 check "the Finder extension does not link the engine" "" \
-      "$(otool -L "$plugins/7-MacFinder.appex/Contents/MacOS/7-MacFinder" | grep SevenZipKit)"
+      "$(otool -L "$plugins/7zzUIFinder.appex/Contents/MacOS/7zzUIFinder" | grep SevenZipKit)"
 
 printf '\nlocalization\n'
 check "Italian ships" "yes" "$([ -f "$APP/Contents/Resources/it.lproj/Localizable.strings" ] && echo yes || echo no)"
@@ -213,7 +213,7 @@ printf '\nunit tests\n'
 # The checks above say the package is put together correctly. These say the
 # engine behaves: round trips through every writable format, encrypted and
 # split archives, partial extraction, cancellation.
-if xcodebuild test -project "$REPO_ROOT/7-Mac.xcodeproj" -scheme 7-Mac \
+if xcodebuild test -project "$REPO_ROOT/7zzUI.xcodeproj" -scheme 7zzUI \
         -configuration Debug -destination 'platform=macOS' \
         -derivedDataPath "$WORK/dd" >"$WORK/test.log" 2>&1; then
     printf '  ok    %s\n' "$(grep -oE 'Executed [0-9]+ tests, with [0-9]+ failures' "$WORK/test.log" | tail -1)"

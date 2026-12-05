@@ -42,7 +42,7 @@ around it is MIT.
 
 That combination is only clean because the framework is *dynamic*: the user can
 relink a different build of the engine. Linking the engine statically into
-`7-Mac.app` would trigger the obligation to ship object files for relinking.
+`7zzUI.app` would trigger the obligation to ship object files for relinking.
 Keep the boundary where it is.
 
 The upstream `License.txt`, `copying.txt` and `unRarLicense.txt` are copied into

@@ -14,7 +14,7 @@
 #
 # Notarization credentials, one of:
 #   NOTARY_PROFILE      a keychain profile from `xcrun notarytool store-credentials`
-#                       (default "7-Mac", the local route)
+#                       (default "7zzUI", the local route)
 #   NOTARY_KEY_PATH     an App Store Connect API key (.p8), with
 #   NOTARY_KEY_ID       NOTARY_KEY_ID and NOTARY_ISSUER_ID (the CI route; the same
 #   NOTARY_ISSUER_ID    key also lets Xcode fetch Developer ID profiles)
@@ -29,7 +29,7 @@ VERSION=${1:?usage: Scripts/release.sh <version> [--publish]}
 PUBLISH=${2:-}
 VERSION=${VERSION#v}
 TAG="v$VERSION"
-REPO=vernl97/7-Mac
+REPO=vernl97/7zzUI
 TEAM_ID=92TA78M2U2
 
 REPO_ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
@@ -57,7 +57,7 @@ fi
 
 step "resolving packages"
 # shellcheck disable=SC2086
-xcodebuild -resolvePackageDependencies -project "$REPO_ROOT/7-Mac.xcodeproj" -scheme 7-Mac \
+xcodebuild -resolvePackageDependencies -project "$REPO_ROOT/7zzUI.xcodeproj" -scheme 7zzUI \
            -clonedSourcePackagesDirPath "$SPM" >"$LOG" 2>&1 || fail
 
 if [ -z "${SPARKLE_PUBLIC_ED_KEY:-}" ]; then
@@ -71,9 +71,9 @@ step "archiving $VERSION ($BUILD)"
 # The public key goes in here rather than in the project, so that builds from
 # source and Debug builds -- always build 1 -- never offer an update.
 # shellcheck disable=SC2086
-xcodebuild archive -project "$REPO_ROOT/7-Mac.xcodeproj" -scheme 7-Mac -configuration Release \
+xcodebuild archive -project "$REPO_ROOT/7zzUI.xcodeproj" -scheme 7zzUI -configuration Release \
            -destination 'generic/platform=macOS' \
-           -archivePath "$OUT/7-Mac.xcarchive" \
+           -archivePath "$OUT/7zzUI.xcarchive" \
            -clonedSourcePackagesDirPath "$SPM" \
            -allowProvisioningUpdates $AUTH \
            MARKETING_VERSION="$VERSION" \
@@ -96,7 +96,7 @@ cat >"$OUT/ExportOptions.plist" <<EOF
 </plist>
 EOF
 # shellcheck disable=SC2086
-xcodebuild -exportArchive -archivePath "$OUT/7-Mac.xcarchive" \
+xcodebuild -exportArchive -archivePath "$OUT/7zzUI.xcarchive" \
            -exportOptionsPlist "$OUT/ExportOptions.plist" \
            -exportPath "$OUT/export" \
            -allowProvisioningUpdates $AUTH >>"$LOG" 2>&1 || fail
@@ -107,7 +107,7 @@ ditto -c -k --keepParent "$APP" "$OUT/notarize.zip"
 if [ -n "${NOTARY_KEY_PATH:-}" ]; then
     set -- --key "$NOTARY_KEY_PATH" --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID"
 else
-    set -- --keychain-profile "${NOTARY_PROFILE:-7-Mac}"
+    set -- --keychain-profile "${NOTARY_PROFILE:-7zzUI}"
 fi
 xcrun notarytool submit "$OUT/notarize.zip" "$@" --wait --timeout 30m | tee -a "$LOG"
 grep -q 'status: Accepted' "$LOG" || { printf 'notarization was not accepted\n' >&2; exit 1; }
@@ -140,5 +140,5 @@ printf '\n%s\n%s\n' "$OUT/$ZIP" "$OUT/appcast.xml"
 if [ "$PUBLISH" = "--publish" ]; then
     step "publishing $TAG"
     gh release create "$TAG" "$OUT/$ZIP" "$OUT/appcast.xml" \
-       --repo "$REPO" --title "7-Mac $VERSION" --generate-notes --verify-tag
+       --repo "$REPO" --title "7zzUI $VERSION" --generate-notes --verify-tag
 fi

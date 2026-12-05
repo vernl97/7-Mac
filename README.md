@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/images/icon.png" width="160" alt="7-Mac icon">
+<img src="docs/images/icon.png" width="160" alt="7zzUI icon">
 
-# 7-Mac
+# 7zzUI
 
 **A native Mac app for 7-Zip.**
 Open about 60 archive formats, create 7z and zip archives, and edit archives in place,
@@ -16,16 +16,16 @@ using the real 7-Zip engine built into the app.
 
 <br>
 
-<img src="docs/images/browser.png" width="820" alt="7-Mac browsing a zip archive">
+<img src="docs/images/browser.png" width="820" alt="7zzUI browsing a zip archive">
 
 </div>
 
 ---
 
-## Why 7-Mac
+## Why 7zzUI
 
 Most 7-Zip front ends on the Mac run the `7zz` command-line tool and read its text output.
-7-Mac builds the 7-Zip library from upstream source and calls it directly. This makes
+7zzUI builds the 7-Zip library from upstream source and calls it directly. This makes
 three things possible:
 
 - **Passwords stay out of the command line.** Each password goes from the app to the
@@ -55,7 +55,7 @@ You don't need Homebrew, a separate binary or a terminal.
 - Adds, deletes and renames items inside an existing archive, with undo/redo (⌘Z / ⇧⌘Z)
 
 **Fits into macOS**
-- Adds a 7-Mac submenu to the Finder context menu, plus a Services / Quick Action
+- Adds a 7zzUI submenu to the Finder context menu, plus a Services / Quick Action
 - Shows Quick Look previews and thumbnails for archives in the Finder
 - Can save passwords to the Keychain if you choose
 - Includes a hash panel (SHA-256/512/3, MD5, BLAKE2sp, CRC32/64, xxh64) with checksum comparison, and a test that checks archive integrity
@@ -64,12 +64,12 @@ You don't need Homebrew, a separate binary or a terminal.
 
 ## Install
 
-Download the signed and notarized `7-Mac-<version>.zip` from the
-[Releases](https://github.com/vernl97/7-Mac/releases) page, unzip it and move 7-Mac to
+Download the signed and notarized `7zzUI-<version>.zip` from the
+[Releases](https://github.com/vernl97/7zzUI/releases) page, unzip it and move 7zzUI to
 Applications. Or build the app from source as shown below.
 
 To show the Finder menu, enable it once in **System Settings → General → Login Items &
-Extensions → Finder**. Go to 7-Mac **Settings → General** to see whether it's enabled.
+Extensions → Finder**. Go to 7zzUI **Settings → General** to see whether it's enabled.
 
 ## Build from source
 
@@ -77,9 +77,9 @@ You need Xcode 26 or later. The 7-Zip source is vendored as a pinned release tar
 in `Vendor/7zip/`, and its checksum is verified when you build.
 
 ```sh
-git clone https://github.com/vernl97/7-Mac.git
-cd 7-Mac
-open 7-Mac.xcodeproj        # build and run the "7-Mac" scheme
+git clone https://github.com/vernl97/7zzUI.git
+cd 7zzUI
+open 7zzUI.xcodeproj        # build and run the "7zzUI" scheme
 ```
 
 To check that the engine the app carries actually works, run the smoke test:
@@ -94,7 +94,7 @@ builds skip that step unless the source, architectures or deployment target chan
 ## Releasing
 
 Releases update themselves through [Sparkle](https://sparkle-project.org). Each GitHub
-release carries the notarized `7-Mac-<version>.zip` and an `appcast.xml`. The app reads
+release carries the notarized `7zzUI-<version>.zip` and an `appcast.xml`. The app reads
 the appcast of the latest release.
 
 Push a tag and the [Release workflow](.github/workflows/release.yml) does the rest:
@@ -114,8 +114,8 @@ the vendored tarball, its pinned checksum and the version references.
 ## How it's built
 
 ```
-7-Mac.app
-├─ Contents/MacOS/7-Mac              Swift / SwiftUI app
+7zzUI.app
+├─ Contents/MacOS/7zzUI              Swift / SwiftUI app
 ├─ Contents/PlugIns/                 Finder menu, Quick Look preview, thumbnails
 └─ Contents/Frameworks/
    └─ SevenZipKit.framework          7-Zip engine + Obj-C++ shim (LGPL)
@@ -123,8 +123,7 @@ the vendored tarball, its pinned checksum and the version references.
 
 7-Zip's API is COM-style: abstract C++ vtables that keep their own reference counts.
 A thin Objective-C++ shim implements the engine's callbacks and exposes them to Swift as
-closures and `AsyncStream`s. [ROADMAP.md](ROADMAP.md) (in Italian) covers the full design,
-the milestones and what was verified along the way.
+closures and `AsyncStream`s.
 
 ## License
 
@@ -136,5 +135,5 @@ algorithm. All of the engine's code is linked dynamically through `SevenZipKit.f
 so you can replace it with your own build. The full license texts are in the app under
 **Help → Licenses**.
 
-7-Mac is an independent project. It is not affiliated with or endorsed by the 7-Zip
+7zzUI is an independent project. It is not affiliated with or endorsed by the 7-Zip
 project.

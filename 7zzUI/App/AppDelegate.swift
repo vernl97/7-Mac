@@ -1,0 +1,136 @@
+//
+//  AppDelegate.swift
+//  7zzUI
+//
+//  The two ways into the app that SwiftUI does not cover: files opened from
+//  the Finder, and the Services menu.
+//
+
+import AppKit
+import SwiftUI
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private let services = ServicesProvider()
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // Before any window opens, even one for a file the launch came with.
+        makeWindowsUnrestorable()
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.servicesProvider = services
+        AppModel.shared.preferences.applyAppearance()
+        // Whatever a browser window left behind when it could not clean up.
+        ArchiveBrowser.sweepAbandonedScratch()
+        // Without this the entries in Info.plist only appear after the system
+        // has re-scanned the app on its own schedule.
+        NSUpdateDynamicServices()
+        // Files opened from the Finder at launch arrive before this. If they
+        // asked for no window of their own, this is an ordinary launch.
+        if !AppModel.shared.hasRequestedWindow {
+            AppModel.shared.show(.main)
+        }
+    }
+
+    /// No window comes back at the next launch. A restored browser would
+    /// point at a file this launch has no sandbox access to, and a restored
+    /// main window would come back behind it. `restorationBehavior` says
+    /// this per scene, but only from macOS 15, and a scene builder has no
+    /// `else` for older systems. SwiftUI does not ask the delegate's
+    /// `shouldRestoreSecureApplicationState` either, so it is done window by
+    /// window, as each one comes on screen -- behind the others, too, where
+    /// it never becomes key.
+    private func makeWindowsUnrestorable() {
+        NotificationCenter.default.addObserver(forName: NSWindow.didChangeOcclusionStateNotification,
+                                               object: nil, queue: .main) { note in
+            MainActor.assumeIsolated {
+                (note.object as? NSWindow)?.isRestorable = false
+            }
+        }
+    }
+
+    /// The Dock icon with no window open: the main window, as ever — unless
+    /// the progress window was closed while its extractions carry on, in
+    /// which case that is what the click is looking for.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if !hasVisibleWindows {
+            AppModel.shared.show(AppModel.shared.hasActiveProgressJobs ? .progress : .main)
+        }
+        return false
+    }
+
+    /// Double-clicking a `.7z`, dropping one on the Dock icon — or an item of
+    /// the Finder's 7zzUI menu, which arrives as a `sevenzzui://` URL naming
+    /// the request it left in the app group.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls where url.scheme == FinderHandoff.scheme {
+            if let request = FinderHandoff.take(url) {
+                // Said now, not when `perform` gets round to it: the launch
+                // check for an ordinary start runs before the task does.
+                AppModel.shared.expectWindow()
+                Task { await AppModel.shared.perform(request) }
+            }
+        }
+        let files = urls.filter(\.isFileURL)
+        if !files.isEmpty { AppModel.shared.open(files) }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        false
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let queue = AppModel.shared.queue
+        guard queue.isBusy else { return .terminateNow }
+
+        let alert = NSAlert()
+        alert.messageText = String(localized: "A job is still running.")
+        alert.informativeText = String(localized: "Quitting now leaves a half-written folder or archive behind.")
+        alert.addButton(withTitle: String(localized: "Quit Anyway"))
+        alert.addButton(withTitle: String(localized: "Keep Going"))
+        alert.alertStyle = .warning
+
+        if alert.runModal() == .alertFirstButtonReturn {
+            queue.cancelAll()
+            return .terminateNow
+        }
+        return .terminateCancel
+    }
+}
+
+/// Backs the Finder's Services menu. The selectors are named in Info.plist
+/// under `NSServices` / `NSMessage`.
+@MainActor
+final class ServicesProvider: NSObject {
+    @objc
+    func extractArchives(_ pasteboard: NSPasteboard,
+                         userData: String?,
+                         error: AutoreleasingUnsafeMutablePointer<NSString?>) {
+        guard let urls = fileURLs(on: pasteboard) else {
+            error.pointee = String(localized: "7zzUI did not receive any files.") as NSString
+            return
+        }
+        NSApp.activate()
+        AppModel.shared.extract(urls, inProgressWindow: true, terminateWhenDone: true)
+    }
+
+    @objc
+    func compressItems(_ pasteboard: NSPasteboard,
+                       userData: String?,
+                       error: AutoreleasingUnsafeMutablePointer<NSString?>) {
+        guard let urls = fileURLs(on: pasteboard) else {
+            error.pointee = String(localized: "7zzUI did not receive any files.") as NSString
+            return
+        }
+        NSApp.activate()
+        AppModel.shared.beginCompression(of: urls)
+    }
+
+    private func fileURLs(on pasteboard: NSPasteboard) -> [URL]? {
+        let options: [NSPasteboard.ReadingOptionKey: Any] = [.urlReadingFileURLsOnly: true]
+        let urls = pasteboard.readObjects(forClasses: [NSURL.self],
+                                          options: options) as? [URL] ?? []
+        return urls.isEmpty ? nil : urls
+    }
+}

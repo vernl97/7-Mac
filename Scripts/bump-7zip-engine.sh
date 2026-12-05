@@ -52,7 +52,7 @@ req = urllib.request.Request(
     "https://api.github.com/repos/ip7z/7zip/releases/latest",
     headers={
         "Accept": "application/vnd.github+json",
-        "User-Agent": "7-Mac-engine-updater",
+        "User-Agent": "7zzUI-engine-updater",
     },
 )
 token = os.environ.get("GITHUB_TOKEN", "").strip()
@@ -249,8 +249,8 @@ def update_readme(text):
 
 update_file("Scripts/upstream-pin.sh", update_upstream_pin)
 update_file("Vendor/7zip/UPSTREAM.txt", update_upstream_txt)
-update_file("7-Mac.xcodeproj/project.pbxproj", update_pbxproj)
-update_file("7-MacTests/EngineTests.swift", update_engine_tests)
+update_file("7zzUI.xcodeproj/project.pbxproj", update_pbxproj)
+update_file("7zzUITests/EngineTests.swift", update_engine_tests)
 update_file("Scripts/smoke-test.sh", update_smoke_test)
 update_file("README.md", update_readme)
 PY

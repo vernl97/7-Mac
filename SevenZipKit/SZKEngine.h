@@ -19,10 +19,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// first use.
 @interface SZKEngine : NSObject
 
-/// Upstream 7-Zip version, e.g. `26.04`.
+/// Upstream 7-Zip version, e.g. `26.06`.
 @property (class, nonatomic, readonly) NSString *upstreamVersion;
 
-/// Upstream release date, e.g. `2026-10-05`.
+/// Upstream release date, e.g. `2026-11-06`.
 @property (class, nonatomic, readonly) NSString *upstreamDate;
 
 /// Every format handler the engine registers, in engine order.

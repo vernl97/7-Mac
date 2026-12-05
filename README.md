@@ -10,7 +10,7 @@ using the real 7-Zip engine built into the app.
 
 ![macOS 14.4+](https://img.shields.io/badge/macOS-14.4%2B-black?logo=apple)
 ![Swift](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)
-![7-Zip 26.04](https://img.shields.io/badge/7--Zip-26.04-blue)
+![7-Zip 26.06](https://img.shields.io/badge/7--Zip-26.06-blue)
 ![Universal](https://img.shields.io/badge/Apple%20Silicon%20%2B%20Intel-universal-lightgrey)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 

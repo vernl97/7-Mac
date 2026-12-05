@@ -50,10 +50,10 @@ struct FormatInfo {
 /// Built once and cached.
 const std::vector<FormatInfo> &AllFormats();
 
-/// Upstream 7-Zip version, e.g. "26.04".
+/// Upstream 7-Zip version, e.g. "26.06".
 std::string UpstreamVersion();
 
-/// Upstream release date, e.g. "2026-10-05".
+/// Upstream release date, e.g. "2026-11-06".
 std::string UpstreamDate();
 
 }  // namespace szk

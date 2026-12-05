@@ -1,10 +1,10 @@
 7-Zip source, vendored as the pinned release tarball (not a submodule:
 ip7z/7zip on GitHub mirrors releases, it is not the development repository).
 
-    version:  26.04  (2026-10-05)
-    file:     7z2604-src.tar.xz
-    origin:   https://7-zip.org/a/7z2604-src.tar.xz
-    sha256:   9691944c0fe0d01bb49373a704fb983fd33bc98b1738695179dfbf99ac1734f6
+    version:  26.06  (2026-11-06)
+    file:     7z2606-src.tar.xz
+    origin:   https://7-zip.org/a/7z2606-src.tar.xz
+    sha256:   a4e374c8f864f51df48c2cfd0e1413ec3b2ea030deae852d6a655402ebb61ac4
 
 The hash is re-verified on every build by Scripts/build-7zip-engine.sh against
 the pin in Scripts/upstream-pin.sh. Bumping the upstream must be an explicit,

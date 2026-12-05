@@ -4,7 +4,7 @@ GUI nativa macOS per 7-Zip, con il motore 7-Zip **incorporato nell'app** come fr
 
 - **Stato:** M0–M5 completi e verificati, tranne la notarizzazione (rinviata); dopo M5, trascinamento verso il Finder, crediti e menu nel Finder
 - **Ultimo aggiornamento:** 2026-10-15
-- **Upstream:** [ip7z/7zip](https://github.com/ip7z/7zip) 26.04 (2026-10-05)
+- **Upstream:** [ip7z/7zip](https://github.com/ip7z/7zip) 26.06 (2026-11-06)
 
 ---
 
@@ -116,7 +116,7 @@ pe/exe, elf, macho, swf, flv, base64, uuencode, split, z, …
 **Criterio di uscita: raggiunto.** `Scripts/smoke-test.sh Release` parte da un albero
 pulito e verifica 14 asserzioni: `.app` universale e firmata, framework incorporato con
 `install_name` `@rpath`, nessuna dipendenza fuori da `/usr/lib` e `/System`, motore che
-riporta `26.04`, **60 formati**, i **7 scrivibili** attesi, zstd read-only, e che a
+riporta `26.06`, **60 formati**, i **7 scrivibili** attesi, zstd read-only, e che a
 caricarsi sia davvero la copia dentro il bundle.
 
 Struttura prodotta:
@@ -717,8 +717,8 @@ dei rilasci, non il repository di sviluppo.
 
 | Artefatto | SHA-256 |
 |---|---|
-| `7z2604-src.tar.xz` | `9691944c0fe0d01bb49373a704fb983fd33bc98b1738695179dfbf99ac1734f6` |
-| `7z2604-mac.tar.xz` (solo riferimento) | `bee04358cbcbc7106273cee0e8d72916db2696c48067a3538c34d8cd6fd16578` |
+| `7z2606-src.tar.xz` | `a4e374c8f864f51df48c2cfd0e1413ec3b2ea030deae852d6a655402ebb61ac4` |
+| `7z2606-mac.tar.xz` (solo riferimento) | `b6f17920b4240940461dac8ef4009891881ac44d2a5ead625ede2ec8472185dd` |
 
 L'hash va verificato in fase di build: un aggiornamento dell'upstream deve essere una
 modifica esplicita e revisionata, mai silenziosa.

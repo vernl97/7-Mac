@@ -37,7 +37,7 @@ There is no linter configured.
 
 | Layer | Where | License |
 |---|---|---|
-| 7-Zip engine, from `Vendor/7zip/7z2604-src.tar.xz` | built by `Scripts/build-7zip-engine.sh` into a fat `lib7zip.a` | LGPL |
+| 7-Zip engine, from `Vendor/7zip/7z2606-src.tar.xz` | built by `Scripts/build-7zip-engine.sh` into a fat `lib7zip.a` | LGPL |
 | C++ core implementing 7-Zip COM callbacks | `SevenZipKit/Internal/SZKEngineCore.{hpp,cpp}` — the only place that includes 7-Zip headers | LGPL |
 | Obj-C façade (`SZKEngine`, `SZKArchive`, `SZKFormat`, `SZKHash`, …) | `SevenZipKit/*.{h,mm}` | LGPL |
 | Swift façade (`SevenZip`, `Archive`) | `7-Mac/SevenZip/` in the **app** target | MIT |

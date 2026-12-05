@@ -345,7 +345,7 @@ std::unique_ptr<Archive> Archive::Open(const std::string &path,
         return nullptr;
     }
     return Finish(std::move(impl),
-                  callback.PasswordWasAsked && callback.PasswordWasSupplied, result);
+                  callback.PasswordWasAsked && callback.PasswordWasSupplied, progress, result);
 }
 
 std::unique_ptr<Archive> Archive::OpenEntry(std::uint32_t index,
@@ -411,11 +411,11 @@ std::unique_ptr<Archive> Archive::OpenEntry(std::uint32_t index,
         return nullptr;
     }
     return Finish(std::move(impl),
-                  callback.PasswordWasAsked && callback.PasswordWasSupplied, result);
+                  callback.PasswordWasAsked && callback.PasswordWasSupplied, progress, result);
 }
 
 std::unique_ptr<Archive> Archive::Finish(std::unique_ptr<Impl> impl, bool headerEncrypted,
-                                         Result &result)
+                                         const OpenProgressHandler &progress, Result &result)
 {
     CCodecs *codecs = SharedCodecs();
     std::unique_ptr<Archive> archive (new Archive(std::move(impl)));
@@ -456,6 +456,10 @@ std::unique_ptr<Archive> Archive::Finish(std::unique_ptr<Impl> impl, bool header
     constexpr UInt32 kMaxReserve = 1u << 20;
     archive->entries_.reserve(std::min(count, kMaxReserve));
     for (UInt32 i = 0; i < count; i++) {
+        if (progress && (i & 0xFFF) == 0 && !progress(i, count)) {
+            result.status = Status::cancelled;
+            return nullptr;
+        }
         EntryInfo entry;
         entry.index = i;
 

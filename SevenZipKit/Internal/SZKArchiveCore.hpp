@@ -282,7 +282,9 @@ private:
 
     /// Reads the archive-level facts and the entry list once the link is open.
     static std::unique_ptr<Archive> Finish(std::unique_ptr<Impl> impl,
-                                           bool headerEncrypted, Result &result);
+                                           bool headerEncrypted,
+                                           const OpenProgressHandler &progress,
+                                           Result &result);
 
     std::unique_ptr<Impl> impl_;
     ArchiveInfo info_;

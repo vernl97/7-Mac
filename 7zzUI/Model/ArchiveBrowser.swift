@@ -129,6 +129,11 @@ final class ArchiveBrowser {
     let scratch: URL
     /// Level id + node id → extracted copy, so a second look is instant.
     private var extracted: [String: URL] = [:]
+    /// Password retrieved from Keychain when opening the root archive, so a
+    /// later entry-level failure on an unencrypted-header archive can drop it.
+    private var loadedKeychainPassword: String?
+    /// Scratch subfolders queued for deletion once active drags finish reading.
+    private var deferredDeletions: [URL] = []
 
     init(url: URL, preferences: Preferences, queue: JobQueue,
          interaction: (any JobInteraction)? = nil) {
@@ -169,7 +174,7 @@ final class ArchiveBrowser {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
         var password = preferences.offersKeychain ? await PasswordStore.load(for: url) : nil
-        let loaded = password
+        loadedKeychainPassword = password
         var incorrect = password != nil
         var remember = false
         while true {
@@ -193,7 +198,7 @@ final class ArchiveBrowser {
             } catch where error.isPasswordProblem {
                 // A saved password the archive refused is stale; drop it so
                 // it does not fail again on every open.
-                if let loaded, loaded == password { await PasswordStore.discard(for: url) }
+                await discardStaleKeychainPassword(password)
                 guard let answer = await askPassword(for: url.lastPathComponent, incorrect: incorrect,
                                                      offersKeychain: preferences.offersKeychain)
                 else {
@@ -441,6 +446,12 @@ final class ArchiveBrowser {
     /// why.
     /// Forgets what was unpacked and deletes it: after an edit its indexes
     /// mean other entries, and nothing would ever reference the files again.
+    private func discardStaleKeychainPassword(_ rejected: String?) async {
+        guard let rejected, rejected == loadedKeychainPassword else { return }
+        loadedKeychainPassword = nil
+        await PasswordStore.discard(for: url)
+    }
+
     private func discardExtracted() {
         let root = scratch.standardizedFileURL.pathComponents
         let folders = Set(extracted.values.compactMap { url -> URL? in
@@ -450,6 +461,10 @@ final class ArchiveBrowser {
         })
         extracted = [:]
         guard !folders.isEmpty else { return }
+        if readers > 0 {
+            deferredDeletions.append(contentsOf: folders)
+            return
+        }
         Task.detached { for folder in folders { try? FileManager.default.removeItem(at: folder) } }
     }
 
@@ -522,6 +537,9 @@ final class ArchiveBrowser {
                 problem = String(localized: "“\(node.name)” could not be unpacked: \(reason).")
                 return nil
             case .failure(let error) where error.isPasswordProblem:
+                if level.id == levels.first?.id {
+                    await discardStaleKeychainPassword(password)
+                }
                 incorrect = true
                 guard let answer = await askPassword(for: node.name, incorrect: incorrect) else { return nil }
                 password = answer.password
@@ -546,8 +564,8 @@ final class ArchiveBrowser {
     /// show, and an edit swaps the file a drag would read.
     func fileForDrag(_ node: ArchiveNode, from level: Level.ID) async -> URL? {
         await serialized {
-            guard !self.isClosing,
-                  let level = self.levels.first(where: { $0.id == level }),
+            guard !self.isClosing else { return nil }
+            guard let level = self.levels.first(where: { $0.id == level }),
                   level.tree.node(node.id) === node
             else {
                 self.problem = String(localized: "“\(node.name)” is no longer where it was: the archive has changed since the drag began.")
@@ -640,6 +658,9 @@ final class ArchiveBrowser {
             case .success(let report):
                 let failures = report.failures.filter(\.isPasswordProblem)
                 if !failures.isEmpty, failures.count == report.failures.count {
+                    if level.id == levels.first?.id {
+                        await discardStaleKeychainPassword(password)
+                    }
                     incorrect = true
                     guard let answer = await askPassword(for: level.title, incorrect: incorrect)
                     else { return }
@@ -650,6 +671,9 @@ final class ArchiveBrowser {
                 shownTestReport = TestReport(archiveName: level.title, report: report)
                 return
             case .failure(let error) where error.isPasswordProblem:
+                if level.id == levels.first?.id {
+                    await discardStaleKeychainPassword(password)
+                }
                 incorrect = true
                 guard let answer = await askPassword(for: level.title, incorrect: incorrect) else { return }
                 password = answer.password
@@ -886,6 +910,7 @@ final class ArchiveBrowser {
             backHistory = []
             forwardHistory = []
             selection = []
+            previewURL = nil
             discardExtracted()
             refreshMatches()
         } catch {
@@ -941,24 +966,41 @@ final class ArchiveBrowser {
 
     func endReading() {
         readers -= 1
-        if isClosing { removeScratchWhenIdle() }
+        if readers == 0 {
+            if isClosing {
+                removeScratchWhenIdle()
+            } else if !deferredDeletions.isEmpty {
+                let folders = deferredDeletions
+                deferredDeletions = []
+                Task.detached { for folder in folders { try? FileManager.default.removeItem(at: folder) } }
+            }
+        }
     }
 
     /// Deletes the scratch folder (and the undo history in it) once nothing
     /// reads it: edits have wound down after being cancelled, and no drag
     /// is still copying. Deleting at once raced both.
     private func removeScratchWhenIdle() {
-        // Nothing reading: delete now, as the window goes.
+        // Nothing reading: move aside at once (so `scratch` is gone as the
+        // window closes) and delete the tree off the main actor.
         if readers == 0, pendingEdits == 0 {
+            let doomed = Self.scratchRoot.appending(component: ".removing-\(UUID().uuidString)",
+                                                    directoryHint: .isDirectory)
+            let moved = (try? FileManager.default.moveItem(at: scratch, to: doomed)) != nil
             editor?.discardHistory()
-            try? FileManager.default.removeItem(at: scratch)
+            deferredDeletions = []
+            if moved {
+                Task.detached { try? FileManager.default.removeItem(at: doomed) }
+            }
             return
         }
-        let chain = editChain
-        Task { @MainActor [weak self] in
-            await chain?.value
-            guard let self, self.readers == 0 else { return }
+        Task { @MainActor in
+            while pendingEdits > 0, let chain = editChain {
+                await chain.value
+            }
+            guard self.readers == 0, self.pendingEdits == 0 else { return }
             self.editor?.discardHistory()
+            self.deferredDeletions = []
             let root = self.scratch
             await Task.detached { try? FileManager.default.removeItem(at: root) }.value
         }

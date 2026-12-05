@@ -296,8 +296,12 @@ bool IsEmptySelection(NSIndexSet *_Nullable indexes)
 
 - (NSString *)reasonNotModifiable
 {
-    const std::string why = szk::WhyNotModifiable(*_archive);
-    return why.empty() ? nil : @(why.c_str());
+    try {
+        const std::string why = szk::WhyNotModifiable(*_archive);
+        return why.empty() ? nil : @(why.c_str());
+    } catch (...) {
+        return nil;
+    }
 }
 
 static szk::ModifyOptions ModifyOptionsFor(NSURL *destinationURL, NSString *password)
@@ -310,13 +314,16 @@ static szk::ModifyOptions ModifyOptionsFor(NSURL *destinationURL, NSString *pass
     return options;
 }
 
-/// Passwords were copied into std::strings for the engine; scrub them.
-static void WipePassword(std::string &password)
-{
-    if (!password.empty()) {
-        memset_s(&password[0], password.size(), 0, password.size());
+/// Passwords were copied into std::strings for the engine; scrub them on any exit.
+struct ScopedPasswordWipe {
+    std::string &password;
+    ~ScopedPasswordWipe() noexcept
+    {
+        if (!password.empty()) {
+            memset_s(&password[0], password.size(), 0, password.size());
+        }
     }
-}
+};
 
 /// Shared tail of the three rewrites: box the outcome, map the result.
 static BOOL FinishRewrite(const szk::Result &result, const szk::CreateOutcome &coreOutcome,
@@ -347,10 +354,9 @@ static BOOL FinishRewrite(const szk::Result &result, const szk::CreateOutcome &c
     szk::CreateOutcome coreOutcome;
     const szk::Result result = SZKGuarded([&] {
         szk::ModifyOptions options = ModifyOptionsFor(destinationURL, password);
-        const szk::Result done = szk::DeleteEntries(*_archive, IndicesFromIndexSet(indexes), options,
-                                                    SZKMakeProgressHandler(progress), coreOutcome);
-        WipePassword(options.password);
-        return done;
+        ScopedPasswordWipe wipe{options.password};
+        return szk::DeleteEntries(*_archive, IndicesFromIndexSet(indexes), options,
+                                  SZKMakeProgressHandler(progress), coreOutcome);
     });
     return FinishRewrite(result, coreOutcome, outcome, error);
 }
@@ -364,16 +370,19 @@ static BOOL FinishRewrite(const szk::Result &result, const szk::CreateOutcome &c
 {
     szk::CreateOutcome coreOutcome;
     const szk::Result result = SZKGuarded([&] {
+        szk::ModifyOptions options = ModifyOptionsFor(destinationURL, password);
+        ScopedPasswordWipe wipe{options.password};
         std::vector<std::pair<std::uint32_t, std::string>> renames;
         renames.reserve(newPaths.count);
         for (NSNumber *index in newPaths) {
-            renames.emplace_back(index.unsignedIntValue, SZKUTF8(newPaths[index]));
+            const long long raw = index.longLongValue;
+            if (raw < 0 || static_cast<unsigned long long>(raw) > UINT32_MAX) {
+                throw std::out_of_range("entry index out of range");
+            }
+            renames.emplace_back(static_cast<std::uint32_t>(raw), SZKUTF8(newPaths[index]));
         }
-        szk::ModifyOptions options = ModifyOptionsFor(destinationURL, password);
-        const szk::Result done = szk::RenameEntries(*_archive, renames, options,
-                                                    SZKMakeProgressHandler(progress), coreOutcome);
-        WipePassword(options.password);
-        return done;
+        return szk::RenameEntries(*_archive, renames, options,
+                                  SZKMakeProgressHandler(progress), coreOutcome);
     });
     return FinishRewrite(result, coreOutcome, outcome, error);
 }
@@ -389,19 +398,18 @@ static BOOL FinishRewrite(const szk::Result &result, const szk::CreateOutcome &c
 {
     szk::CreateOutcome coreOutcome;
     const szk::Result result = SZKGuarded([&] {
+        szk::ModifyOptions options = ModifyOptionsFor(destinationURL, password);
+        ScopedPasswordWipe wipe{options.password};
         std::vector<std::string> inputs;
         inputs.reserve(sourceURLs.count);
         for (NSURL *source in sourceURLs) {
             inputs.push_back(PathFromURL(source));
         }
-        szk::ModifyOptions options = ModifyOptionsFor(destinationURL, password);
-        const szk::Result done = szk::AddFiles(*_archive, inputs, SZKUTF8(folderPath),
-                                               onlyIfNewer ? szk::AddPolicy::onlyIfNewer
-                                                           : szk::AddPolicy::replace,
-                                               options, SZKMakeProgressHandler(progress),
-                                               coreOutcome);
-        WipePassword(options.password);
-        return done;
+        return szk::AddFiles(*_archive, inputs, SZKUTF8(folderPath),
+                             onlyIfNewer ? szk::AddPolicy::onlyIfNewer
+                                         : szk::AddPolicy::replace,
+                             options, SZKMakeProgressHandler(progress),
+                             coreOutcome);
     });
     return FinishRewrite(result, coreOutcome, outcome, error);
 }
@@ -418,6 +426,7 @@ static BOOL FinishRewrite(const szk::Result &result, const szk::CreateOutcome &c
     szk::CreateOutcome coreOutcome;
     const szk::Result result = SZKGuarded([&] {
         szk::CreateOptions coreOptions;
+        ScopedPasswordWipe wipe{coreOptions.password};
         coreOptions.archivePath = PathFromURL(url);
         if (options.formatName) {
             coreOptions.formatName = SZKUTF8(options.formatName);
@@ -443,10 +452,8 @@ static BOOL FinishRewrite(const szk::Result &result, const szk::CreateOutcome &c
         for (NSURL *source in sourceURLs) {
             inputs.push_back(PathFromURL(source));
         }
-        const szk::Result done = szk::Create(inputs, coreOptions,
-                                             SZKMakeProgressHandler(progress), coreOutcome);
-        WipePassword(coreOptions.password);
-        return done;
+        return szk::Create(inputs, coreOptions,
+                           SZKMakeProgressHandler(progress), coreOutcome);
     });
 
     if (outcome) {

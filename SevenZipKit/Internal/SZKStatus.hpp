@@ -45,14 +45,19 @@ inline void Wipe(UString &text)
     }
 }
 
+template <typename T>
+struct ScopedWipe {
+    T &value;
+    ~ScopedWipe() noexcept { Wipe(value); }
+};
+
 /// Hands the password to the engine as a BSTR, wiping our own copies.
 inline HRESULT PasswordToBstr(std::string &supplied, BSTR *password)
 {
+    ScopedWipe<std::string> wipeSupplied{supplied};
     UString wide = GetUnicodeString(supplied.c_str(), CP_UTF8);
-    Wipe(supplied);
-    const HRESULT hr = StringToBstr(wide, password);
-    Wipe(wide);
-    return hr;
+    ScopedWipe<UString> wipeWide{wide};
+    return StringToBstr(wide, password);
 }
 
 }  // namespace szk

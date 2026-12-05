@@ -32,7 +32,12 @@ final class FolderAccess {
     private var opened: [String: URL] = [:]
 
     private init() {
-        bookmarks = UserDefaults.standard.dictionary(forKey: defaultsKey) as? [String: Data] ?? [:]
+        let raw = UserDefaults.standard.dictionary(forKey: defaultsKey) as? [String: Data] ?? [:]
+        var normalized: [String: Data] = [:]
+        for (path, data) in raw {
+            normalized[Self.key(for: path)] = data
+        }
+        bookmarks = normalized
     }
 
     /// Makes `folder` writable if we can, and says whether it worked.
@@ -42,7 +47,7 @@ final class FolderAccess {
     /// stored bookmark for it or for a folder above it.
     @discardableResult
     func prepare(_ folder: URL) -> Bool {
-        let path = folder.standardized.path(percentEncoded: false)
+        let path = Self.key(for: folder)
         if isWritable(path) { return true }
 
         for candidate in selfAndAncestors(of: folder) {
@@ -71,7 +76,7 @@ final class FolderAccess {
     /// filesystem check runs off the main actor, and only a folder that
     /// fails it falls through to the bookmark lookup.
     func prepareOffMain(_ folder: URL) async -> Bool {
-        let path = folder.standardized.path(percentEncoded: false)
+        let path = Self.key(for: folder)
         if await Task.detached(operation: { Self.probeWritable(path) }).value { return true }
         return prepare(folder)
     }
@@ -79,7 +84,7 @@ final class FolderAccess {
     /// Records a folder the user just handed us through a panel, so the next
     /// job into it does not ask again.
     func grant(_ folder: URL) {
-        let path = folder.standardized.path(percentEncoded: false)
+        let path = Self.key(for: folder)
         do {
             let bookmark = try folder.bookmarkData(options: .withSecurityScope,
                                                    includingResourceValuesForKeys: nil,
@@ -111,7 +116,7 @@ final class FolderAccess {
     }
 
     func forget(_ folder: URL) {
-        let path = folder.standardized.path(percentEncoded: false)
+        let path = Self.key(for: folder)
         bookmarks[path] = nil
         UserDefaults.standard.set(bookmarks, forKey: defaultsKey)
         if let url = opened.removeValue(forKey: path) {
@@ -139,11 +144,19 @@ final class FolderAccess {
         return FileManager.default.isWritableFile(atPath: path)
     }
 
+    private nonisolated static func key(for path: String) -> String {
+        path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
+    }
+
+    private nonisolated static func key(for folder: URL) -> String {
+        key(for: folder.standardized.path(percentEncoded: false))
+    }
+
     private func selfAndAncestors(of folder: URL) -> [String] {
         var result: [String] = []
         var current = folder.standardized
         while current.pathComponents.count > 1 {
-            result.append(current.path(percentEncoded: false))
+            result.append(Self.key(for: current))
             current = current.deletingLastPathComponent()
         }
         return result

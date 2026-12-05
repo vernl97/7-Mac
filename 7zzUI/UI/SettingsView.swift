@@ -121,6 +121,7 @@ struct SettingsView: View {
                         }
                     ))
                     .labelsHidden()
+                    .disabled(isApplying)
                 }
                 .width(24)
                 TableColumn("Format", value: \.name)
@@ -138,7 +139,9 @@ struct SettingsView: View {
             }
             HStack {
                 Button("Select All") { picked = Set(DefaultArchiveApp.allFormats.map(\.id)) }
+                    .disabled(isApplying)
                 Button("Deselect All") { picked = [] }
+                    .disabled(isApplying)
                 Spacer()
                 Button("Apply") { applyPicked() }
                     .disabled(picked == alreadyOurs || isApplying)
@@ -216,6 +219,7 @@ struct SettingsView: View {
                         set: { preferences.wrappedValue.excludedNames = Self.names(from: $0) }),
                               axis: .vertical)
                         .labelsHidden()
+                    .disabled(isApplying)
                         .lineLimit(2...4)
                     HStack {
                         Spacer()

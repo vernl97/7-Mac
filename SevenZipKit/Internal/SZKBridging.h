@@ -13,6 +13,9 @@
 
 #import <Foundation/Foundation.h>
 
+#include <exception>
+#include <new>
+
 #import "SZKArchiveCore.hpp"
 #import "SZKError.h"
 #import "SZKOptions.h"
@@ -48,12 +51,23 @@ inline std::string SZKUTF8(NSString *_Nullable string)
 /// Runs `body` (which returns an szk::Result) so that nothing C++ can throw
 /// leaves it: an exception unwinding into Objective-C or Swift is
 /// std::terminate. bad_alloc and the rest become a failed Result.
-szk::Result SZKGuardedImpl(const std::function<szk::Result()> &body) noexcept;
-
 template <typename Body>
 inline szk::Result SZKGuarded(Body &&body) noexcept
 {
-    return SZKGuardedImpl(std::function<szk::Result()>(std::forward<Body>(body)));
+    szk::Result failed;
+    failed.status = szk::Status::failed;
+    try {
+        return body();
+    } catch (const SZKInvalidText &) {
+        try { failed.message = "a string contains characters that cannot be encoded"; } catch (...) {}
+    } catch (const std::bad_alloc &) {
+        try { failed.message = "out of memory"; } catch (...) {}
+    } catch (const std::exception &exception) {
+        try { failed.message = exception.what(); } catch (...) {}
+    } catch (...) {
+        try { failed.message = "unexpected engine exception"; } catch (...) {}
+    }
+    return failed;
 }
 
 /// Builds the C++ handlers from the Objective-C blocks. The returned

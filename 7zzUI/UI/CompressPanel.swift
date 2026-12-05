@@ -51,18 +51,30 @@ struct CompressPanelPresenter: NSViewRepresentable {
 
     final class Coordinator {
         var presented: CompressPanel?
+        var scheduledDraft: CompressionDraft?
         var draft: CompressionDraft?
         var model: AppModel?
 
         func present(in view: NSView) {
             guard let draft, let model, model.compressionDraft === draft,
                   presented?.draft !== draft,
-                  let window = view.window
+                  scheduledDraft !== draft,
+                  view.window != nil
             else { return }
-            let panel = CompressPanel(draft: draft, model: model)
-            presented = panel
-            panel.begin(on: window) { [weak self] in
-                if self?.presented === panel { self?.presented = nil }
+            scheduledDraft = draft
+            DispatchQueue.main.async { [weak self, weak view] in
+                guard let self else { return }
+                if self.scheduledDraft === draft { self.scheduledDraft = nil }
+                guard let view, let window = view.window,
+                      self.draft === draft,
+                      let model = self.model, model.compressionDraft === draft,
+                      self.presented?.draft !== draft
+                else { return }
+                let panel = CompressPanel(draft: draft, model: model)
+                self.presented = panel
+                panel.begin(on: window) { [weak self] in
+                    if self?.presented === panel { self?.presented = nil }
+                }
             }
         }
     }

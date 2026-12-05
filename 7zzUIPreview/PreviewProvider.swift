@@ -70,11 +70,15 @@ struct ArchiveListing {
         }
 
         let entries = archive.entries
-        let sorted = entries.prefix(Self.maximumSorted).sorted {
-            $0.path.localizedStandardCompare($1.path) == .orderedAscending
+        let visible: [SZKArchiveEntry] = if entries.count <= Self.maximumSorted {
+            Array(entries.sorted {
+                $0.path.localizedStandardCompare($1.path) == .orderedAscending
+            }.prefix(Self.maximumRows))
+        } else {
+            Array(entries.prefix(Self.maximumRows))
         }
         var rows = ""
-        for entry in sorted.prefix(Self.maximumRows) {
+        for entry in visible {
             let depth = entry.path.split(separator: "/").count - 1
             let leaf = (entry.path as NSString).lastPathComponent
             let icon = entry.isDirectory ? "📁" : (entry.isEncrypted ? "🔒" : "📄")

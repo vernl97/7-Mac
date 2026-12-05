@@ -28,36 +28,13 @@ struct ChecksumWindow: View {
             // onDrop rather than dropDestination: the providers carry the
             // sandbox extension for a Finder drop, which a decoded URL loses.
             .onDrop(of: [.fileURL], isTargeted: nil) { providers in
-                Self.load(providers) { model.replace(with: $0) }
+                Task {
+                    let urls = await fileURLs(from: providers)
+                    if !urls.isEmpty { model.replace(with: urls) }
+                }
                 return !providers.isEmpty
             }
     }
-}
-
-extension ChecksumWindow {
-    /// Reads the file URLs out of dropped providers, keeping their order.
-    private static func load(_ providers: [NSItemProvider], then done: @escaping @MainActor ([URL]) -> Void) {
-        let group = DispatchGroup()
-        let slots = LockedSlots(count: providers.count)
-        for (position, provider) in providers.enumerated() {
-            group.enter()
-            _ = provider.loadObject(ofClass: URL.self) { url, _ in
-                if let url, url.isFileURL { slots.set(position, url) }
-                group.leave()
-            }
-        }
-        group.notify(queue: .main) {
-            MainActor.assumeIsolated { done(slots.values) }
-        }
-    }
-}
-
-private nonisolated final class LockedSlots: @unchecked Sendable {
-    private let lock = NSLock()
-    private var items: [URL?]
-    init(count: Int) { items = Array(repeating: nil, count: count) }
-    func set(_ position: Int, _ url: URL) { lock.withLock { items[position] = url } }
-    var values: [URL] { lock.withLock { items.compactMap { $0 } } }
 }
 
 /// What File ▸ Save Checksums… acts on.

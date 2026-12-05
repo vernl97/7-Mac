@@ -91,8 +91,8 @@ static NSArray<NSString *> *SZKStrings(const std::vector<std::string> &strings)
     const szk::Result result = SZKGuarded([&] {
         std::vector<std::string> inputs;
         for (NSURL *url in urls) {
-            if (!url.isFileURL) {
-                throw std::invalid_argument("not a file URL");
+            if (!url.isFileURL || url.path.length == 0) {
+                throw std::invalid_argument("not a file URL with a path");
             }
             inputs.push_back(SZKUTF8(url.path));
         }

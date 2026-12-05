@@ -5,9 +5,6 @@
 
 #import "SZKBridging.h"
 
-#include <exception>
-#include <new>
-
 NSErrorDomain const SZKErrorDomain = @"SevenZipKitErrorDomain";
 
 #pragma mark - Text and dates
@@ -114,24 +111,6 @@ szk::PasswordProvider SZKMakePasswordProvider(SZKPasswordProvider provider)
         password = bytes;
         return true;
     };
-}
-
-szk::Result SZKGuardedImpl(const std::function<szk::Result()> &body) noexcept
-{
-    szk::Result failed;
-    failed.status = szk::Status::failed;
-    try {
-        return body();
-    } catch (const SZKInvalidText &) {
-        failed.message = "a string contains characters that cannot be encoded";
-    } catch (const std::bad_alloc &) {
-        failed.message = "out of memory";
-    } catch (const std::exception &exception) {
-        failed.message = exception.what();
-    } catch (...) {
-        failed.message = "unexpected engine exception";
-    }
-    return failed;
 }
 
 szk::OpenProgressHandler SZKMakeOpenCancellation(SZKCancellationCheck isCancelled)

@@ -146,9 +146,8 @@ HRESULT CUpdateCallback::CryptoGetTextPassword2(Int32 *passwordIsDefined, BSTR *
     }
     *passwordIsDefined = BoolToInt(true);
     UString wide = GetUnicodeString(password_.c_str(), CP_UTF8);
-    const HRESULT hr = StringToBstr(wide, password);
-    Wipe(wide);
-    return hr;
+    ScopedWipe<UString> wipeWide{wide};
+    return StringToBstr(wide, password);
 }
 
 HRESULT CUpdateCallback::CryptoGetTextPassword(BSTR *password)
@@ -160,9 +159,8 @@ HRESULT CUpdateCallback::CryptoGetTextPassword(BSTR *password)
         return E_ABORT;
     }
     UString wide = GetUnicodeString(password_.c_str(), CP_UTF8);
-    const HRESULT hr = StringToBstr(wide, password);
-    Wipe(wide);
-    return hr;
+    ScopedWipe<UString> wipeWide{wide};
+    return StringToBstr(wide, password);
 }
 
 HRESULT CUpdateCallback::OpenFileError(const FString &path, DWORD systemError)

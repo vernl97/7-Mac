@@ -82,4 +82,27 @@ final class EngineSafetyTests: XCTestCase {
             XCTAssertTrue(error is CancellationError, "\(error)")
         }
     }
+
+    func testObjCCancellationHookStopsOpen() async throws {
+        let url = fixtures.path("hook-cancel.7z")
+        try await Archive.create(at: url, from: [fixtures.tree])
+        var called = false
+        do {
+            _ = try SZKArchive(at: url, passwordProvider: nil) {
+                called = true
+                return true
+            }
+            XCTFail("expected cancellation")
+        } catch {
+            XCTAssertTrue(called)
+            XCTAssertEqual(error.sevenZipCode, .cancelled)
+        }
+    }
+
+    func testEmptyFileURLIsRefusedByHasher() {
+        let empty = URL(string: "file://")!
+        XCTAssertThrowsError(try SZKHasher.hashURLs([empty], methods: ["CRC32"], progress: nil)) { error in
+            XCTAssertEqual(error.sevenZipCode, .failed)
+        }
+    }
 }

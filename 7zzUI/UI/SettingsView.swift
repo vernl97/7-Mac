@@ -124,6 +124,9 @@ struct SettingsView: View {
                 TableColumn("Extensions", value: \.extensions)
             }
             .tableStyle(.bordered(alternatesRowBackgrounds: true))
+            // The enclosing form disables scrolling (environment values
+            // reach children), which also froze this table's own list.
+            .scrollDisabled(false)
             .frame(height: 320)
             HStack {
                 Button("Select All") { picked = Set(DefaultArchiveApp.allFormats.map(\.id)) }

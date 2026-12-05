@@ -169,6 +169,7 @@ final class ArchiveBrowser {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
 
         var password = preferences.offersKeychain ? await PasswordStore.load(for: url) : nil
+        let loaded = password
         var incorrect = password != nil
         var remember = false
         while true {
@@ -190,6 +191,9 @@ final class ArchiveBrowser {
                 if editor == nil { editor = ArchiveEditor(url: url, scratch: scratch) }
                 break
             } catch where error.isPasswordProblem {
+                // A saved password the archive refused is stale; drop it so
+                // it does not fail again on every open.
+                if let loaded, loaded == password { await PasswordStore.discard(for: url) }
                 guard let answer = await askPassword(for: url.lastPathComponent, incorrect: incorrect,
                                                      offersKeychain: preferences.offersKeychain)
                 else {
@@ -435,6 +439,20 @@ final class ArchiveBrowser {
     /// folder the folder with everything beneath it. `nil` means it did not
     /// happen, and when that was not the person's own choice, `problem` says
     /// why.
+    /// Forgets what was unpacked and deletes it: after an edit its indexes
+    /// mean other entries, and nothing would ever reference the files again.
+    private func discardExtracted() {
+        let root = scratch.standardizedFileURL.pathComponents
+        let folders = Set(extracted.values.compactMap { url -> URL? in
+            let parts = url.standardizedFileURL.pathComponents
+            guard parts.count > root.count, Array(parts.prefix(root.count)) == root else { return nil }
+            return scratch.appending(component: parts[root.count], directoryHint: .isDirectory)
+        })
+        extracted = [:]
+        guard !folders.isEmpty else { return }
+        Task.detached { for folder in folders { try? FileManager.default.removeItem(at: folder) } }
+    }
+
     private func extractForViewing(_ node: ArchiveNode, in level: Level) async -> URL? {
         let indexes = level.tree.entryIndexes(for: [node.id])
         guard node.isDirectory || !indexes.isEmpty else { return nil }
@@ -528,7 +546,8 @@ final class ArchiveBrowser {
     /// show, and an edit swaps the file a drag would read.
     func fileForDrag(_ node: ArchiveNode, from level: Level.ID) async -> URL? {
         await serialized {
-            guard let level = self.levels.first(where: { $0.id == level }),
+            guard !self.isClosing,
+                  let level = self.levels.first(where: { $0.id == level }),
                   level.tree.node(node.id) === node
             else {
                 self.problem = String(localized: "“\(node.name)” is no longer where it was: the archive has changed since the drag began.")
@@ -867,7 +886,7 @@ final class ArchiveBrowser {
             backHistory = []
             forwardHistory = []
             selection = []
-            extracted = [:]
+            discardExtracted()
             refreshMatches()
         } catch {
             phase = .failed(error.archiveDescription)
@@ -877,8 +896,10 @@ final class ArchiveBrowser {
     @discardableResult
     private func serialized<T: Sendable>(_ work: @escaping @MainActor () async -> T) async -> T {
         let previous = editChain
+        pendingEdits += 1
         let next = Task { @MainActor in
             await previous?.value
+            defer { pendingEdits -= 1 }
             return await work()
         }
         editChain = Task { _ = await next.value }
@@ -899,8 +920,48 @@ final class ArchiveBrowser {
         passwordPrompt?.cancel()
         previewURL = nil
         undoManager?.removeAllActions(withTarget: self)
-        editor?.discardHistory()
-        try? FileManager.default.removeItem(at: scratch)
+        isClosing = true
+        removeScratchWhenIdle()
+    }
+
+    /// Drags in flight, each still reading a file from the scratch folder.
+    private var readers = 0
+    /// Serialized operations (edits, drags) queued or running.
+    private var pendingEdits = 0
+    private var isClosing = false
+
+    /// A drag calls this before asking for its file and `endReading()` once
+    /// it has copied it, so closing the window cannot pull the file away.
+    /// `false` when the window is already closing.
+    func beginReading() -> Bool {
+        guard !isClosing else { return false }
+        readers += 1
+        return true
+    }
+
+    func endReading() {
+        readers -= 1
+        if isClosing { removeScratchWhenIdle() }
+    }
+
+    /// Deletes the scratch folder (and the undo history in it) once nothing
+    /// reads it: edits have wound down after being cancelled, and no drag
+    /// is still copying. Deleting at once raced both.
+    private func removeScratchWhenIdle() {
+        // Nothing reading: delete now, as the window goes.
+        if readers == 0, pendingEdits == 0 {
+            editor?.discardHistory()
+            try? FileManager.default.removeItem(at: scratch)
+            return
+        }
+        let chain = editChain
+        Task { @MainActor [weak self] in
+            await chain?.value
+            guard let self, self.readers == 0 else { return }
+            self.editor?.discardHistory()
+            let root = self.scratch
+            await Task.detached { try? FileManager.default.removeItem(at: root) }.value
+        }
     }
 
     /// Scratch folders of windows that never got to clean up — a crash, a
@@ -969,12 +1030,29 @@ final class ArchiveBrowser {
     /// keyed to a path inside a scratch folder would be forgotten at once.
     private func askPassword(for name: String, incorrect: Bool,
                              offersKeychain: Bool = false) async -> PasswordAnswer? {
-        await withCheckedContinuation { continuation in
-            passwordPrompt = PasswordPrompt(archiveName: name, incorrect: incorrect,
-                                            offersKeychain: offersKeychain) { [weak self] answer in
-                self?.passwordPrompt = nil
-                continuation.resume(returning: answer)
+        // A second prompt must not overwrite a pending one: the first
+        // continuation would never resume. Cancelling answers it with nil.
+        passwordPrompt?.cancel()
+        let holder = PromptHolder()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                let prompt = PasswordPrompt(archiveName: name, incorrect: incorrect,
+                                            offersKeychain: offersKeychain) { [weak self, weak holder] answer in
+                    // Only clear our own sheet: a cancelled older prompt
+                    // finishing late must not close its replacement.
+                    if let self, let prompt = holder?.prompt, self.passwordPrompt === prompt {
+                        self.passwordPrompt = nil
+                    }
+                    continuation.resume(returning: answer)
+                }
+                holder.prompt = prompt
+                passwordPrompt = prompt
+                // Cancelled before the sheet existed: the handler found no
+                // prompt to close, so close it here.
+                if Task.isCancelled { prompt.cancel() }
             }
+        } onCancel: {
+            Task { @MainActor in holder.prompt?.cancel() }
         }
     }
 

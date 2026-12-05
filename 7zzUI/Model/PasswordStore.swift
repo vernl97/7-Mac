@@ -85,6 +85,10 @@ nonisolated enum PasswordStore {
         await Task.detached { password(for: archive) }.value
     }
 
+    static func discard(for archive: URL) async {
+        await Task.detached { forget(archive) }.value
+    }
+
     static func store(_ password: String, for archive: URL) async {
         await Task.detached { save(password, for: archive) }.value
     }

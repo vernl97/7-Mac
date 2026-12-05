@@ -68,6 +68,6 @@ extension AppModel {
 
 /// Hands the prompt to a cancellation handler, which cannot see inside the
 /// continuation that creates it. Only touched on the main actor.
-private nonisolated final class PromptHolder: @unchecked Sendable {
+nonisolated final class PromptHolder: @unchecked Sendable {
     var prompt: PasswordPrompt?
 }

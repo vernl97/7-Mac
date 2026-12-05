@@ -136,11 +136,14 @@ private struct ExtractionProgressRow: View {
     @State private var headlineWidth: CGFloat?
 
     var body: some View {
-        if job.isFinished {
-            problem
-        } else {
-            progress
+        Group {
+            if job.isFinished {
+                problem
+            } else {
+                progress
+            }
         }
+        .task(id: job.id) { await loadIcon() }
     }
 
     /// Spacing measured against the Finder's copy window: SwiftUI's
@@ -322,24 +325,40 @@ private struct ExtractionProgressRow: View {
         return "\(amount) - \(Display.approximately(secondsRemaining))"
     }
 
-    private var icon: NSImage {
-        switch job.request {
+    /// The icon is looked up once, off the main actor: the file check and
+    /// `icon(forFile:)` are disk I/O, and this view redraws on every
+    /// progress tick. Until it arrives the type's icon stands in.
+    @State private var fileIcon: NSImage?
+
+    private var icon: NSImage { fileIcon ?? Self.typeIcon(for: job.request) }
+
+    private static func typeIcon(for request: JobRequest) -> NSImage {
+        switch request {
         case .extract(let archive, _):
-            let path = archive.path(percentEncoded: false)
-            // An archive that is gone (moved mid-job, or a preview's) gets a
-            // blank page from the Finder's icon call; its type's icon is
-            // what the Finder's window would show.
-            guard FileManager.default.fileExists(atPath: path) else {
-                return NSWorkspace.shared.icon(for: UTType(filenameExtension: archive.pathExtension) ?? .archive)
-            }
-            return NSWorkspace.shared.icon(forFile: path)
+            NSWorkspace.shared.icon(for: UTType(filenameExtension: archive.pathExtension) ?? .archive)
         case .extractEntries(let selection):
-            let type = UTType(filenameExtension: (selection.archiveName as NSString).pathExtension)
-            return NSWorkspace.shared.icon(for: type ?? .archive)
+            NSWorkspace.shared.icon(for: UTType(filenameExtension: (selection.archiveName as NSString).pathExtension) ?? .archive)
         default:
-            return NSWorkspace.shared.icon(for: .archive)
+            NSWorkspace.shared.icon(for: .archive)
         }
     }
+
+    private func loadIcon() async {
+        guard case .extract(let archive, _) = job.request else { return }
+        let box = await Task.detached { () -> IconBox? in
+            let path = archive.path(percentEncoded: false)
+            // An archive that is gone (moved mid-job, or a preview's) gets a
+            // blank page from the Finder's icon call; keep the type's icon,
+            // which is what the Finder's window would show.
+            guard FileManager.default.fileExists(atPath: path) else { return nil }
+            return IconBox(image: NSWorkspace.shared.icon(forFile: path))
+        }.value
+        if let box { fileIcon = box.image }
+    }
+}
+
+private struct IconBox: @unchecked Sendable {
+    let image: NSImage
 }
 
 #if DEBUG

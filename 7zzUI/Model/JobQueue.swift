@@ -123,6 +123,7 @@ final class JobQueue {
         defer { if scoped { archiveURL.stopAccessingSecurityScopedResource() } }
 
         var password = preferences.offersKeychain ? await PasswordStore.load(for: archiveURL) : nil
+        let loaded = password
         var remember = false
 
         // Opening is itself a password step: a 7z with an encrypted header
@@ -133,6 +134,7 @@ final class JobQueue {
                 archive = try await Archive.open(archiveURL, password: provider(password))
                 break
             } catch where error.isPasswordProblem {
+                await discardStale(loaded, ifStill: password, for: archiveURL)
                 guard let answer = await askPassword(for: archiveURL, job: job,
                                                      incorrect: password != nil)
                 else { throw CancellationError() }
@@ -177,7 +179,11 @@ final class JobQueue {
                 if remember, let password { await PasswordStore.store(password, for: archiveURL) }
                 return (outcome, destination)
             } catch where error.isPasswordProblem {
-                guard let answer = await askPassword(for: archiveURL, job: job, incorrect: true)
+                await discardStale(loaded, ifStill: password, for: archiveURL)
+                // Only "incorrect" when a password was actually tried: an
+                // archive without encrypted headers fails the first time
+                // with none, and that is a plain request.
+                guard let answer = await askPassword(for: archiveURL, job: job, incorrect: password != nil)
                 else { throw CancellationError() }
                 password = answer.password
                 remember = answer.remember
@@ -258,6 +264,7 @@ final class JobQueue {
         defer { if scoped { archiveURL.stopAccessingSecurityScopedResource() } }
 
         var password = preferences.offersKeychain ? await PasswordStore.load(for: archiveURL) : nil
+        let loaded = password
         var remember = false
         var archive: Archive
         while true {
@@ -265,6 +272,7 @@ final class JobQueue {
                 archive = try await Archive.open(archiveURL, password: provider(password))
                 break
             } catch where error.isPasswordProblem {
+                await discardStale(loaded, ifStill: password, for: archiveURL)
                 guard let answer = await askPassword(for: archiveURL, job: job,
                                                      incorrect: password != nil)
                 else { throw CancellationError() }
@@ -295,7 +303,11 @@ final class JobQueue {
                 if remember, let password { await PasswordStore.store(password, for: archiveURL) }
                 return (ArchiveOutcome(files: report.files, bytes: report.bytes), archiveURL)
             } catch where error.isPasswordProblem {
-                guard let answer = await askPassword(for: archiveURL, job: job, incorrect: true)
+                await discardStale(loaded, ifStill: password, for: archiveURL)
+                // Only "incorrect" when a password was actually tried: an
+                // archive without encrypted headers fails the first time
+                // with none, and that is a plain request.
+                guard let answer = await askPassword(for: archiveURL, job: job, incorrect: password != nil)
                 else { throw CancellationError() }
                 password = answer.password
                 remember = answer.remember
@@ -351,7 +363,9 @@ final class JobQueue {
         // A source macOS will not let us read at all — the Photos library is
         // the usual one, behind its own privacy switch — would go in as an
         // empty folder. Leave it out, and say so.
-        let (sources, unreadable) = Self.partitionReadable(request.sources)
+        // Probing opens files and lists folders: off the main actor.
+        let candidates = request.sources
+        let (sources, unreadable) = await Task.detached { Self.partitionReadable(candidates) }.value
         guard !sources.isEmpty else { throw unreadable[0] }
 
         let outcome = try await Archive.create(at: output,
@@ -451,6 +465,14 @@ final class JobQueue {
             suggesting: suggestion)
         else { throw CancellationError() }
         return chosen
+    }
+
+    /// A password the Keychain handed us that the archive then refused is
+    /// stale. Dropping it now keeps it from failing again on every open when
+    /// the person does not tick "Remember" for the replacement.
+    private func discardStale(_ loaded: String?, ifStill password: String?, for archive: URL) async {
+        guard let loaded, loaded == password else { return }
+        await PasswordStore.discard(for: archive)
     }
 
     private func askPassword(for archive: URL, job: Job, incorrect: Bool,

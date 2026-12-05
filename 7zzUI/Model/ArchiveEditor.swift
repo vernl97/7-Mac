@@ -119,8 +119,16 @@ final class ArchiveEditor {
     private func step(back: Bool) async throws -> String? {
         guard let step = back ? undoSteps.last : redoSteps.last else { return nil }
         // The present becomes the other side's snapshot before it is replaced.
-        let present = try await snapshotOfCurrent()
+        // Checked first: if the folder is not writable there is nothing to
+        // swap, and a snapshot taken beforehand would be left behind.
         let incoming = try temporarySibling()
+        let present: URL
+        do {
+            present = try await snapshotOfCurrent()
+        } catch {
+            try? FileManager.default.removeItem(at: incoming)
+            throw error
+        }
         do {
             try await clone(step.snapshot, to: incoming)
             try swapIn(incoming)

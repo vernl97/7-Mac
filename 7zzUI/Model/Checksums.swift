@@ -41,7 +41,13 @@ final class ChecksumModel {
     private(set) var completedBytes: UInt64 = 0
     private(set) var totalBytes: UInt64 = 0
     private(set) var problem: String?
+    /// The person pressed Stop: there is no report and no error, but the
+    /// window must offer a way to start again instead of "Reading…" forever.
+    private(set) var wasStopped = false
     private var task: Task<Void, Never>?
+    /// Identifies the current run. A cancelled run finishes after its
+    /// replacement has begun, and must not touch the replacement's state.
+    private var generation = 0
 
     init(source: ChecksumSource) {
         self.source = source
@@ -99,8 +105,11 @@ final class ChecksumModel {
 
     func run() {
         task?.cancel()
+        generation += 1
+        let run = generation
         report = nil
         problem = nil
+        wasStopped = false
         completedBytes = 0
         totalBytes = 0
         isRunning = true
@@ -111,27 +120,32 @@ final class ChecksumModel {
         let progress: ProgressObserver = { progress in
             guard throttle.allow() else { return }
             Task { @MainActor in
+                guard model.generation == run else { return }
                 model.completedBytes = progress.completedBytes
                 model.totalBytes = progress.totalBytes
             }
         }
         task = Task {
-            defer { isRunning = false }
+            defer { if generation == run { isRunning = false } }
             do {
                 switch source {
                 case .files(let urls):
                     let scoped = urls.filter { $0.startAccessingSecurityScopedResource() }
                     defer { scoped.forEach { $0.stopAccessingSecurityScopedResource() } }
-                    report = try await SevenZip.hash(urls, methods: methods, onProgress: progress)
+                    let result = try await SevenZip.hash(urls, methods: methods, onProgress: progress)
+                    if generation == run { report = result }
                 case .entries(let archive, let indexes, _, let password):
                     let provider: PasswordProvider? = password.map { value in { @Sendable in value } }
-                    report = try await archive.hash(indexes, methods: methods,
-                                                    password: provider, onProgress: progress)
+                    let result = try await archive.hash(indexes, methods: methods,
+                                                        password: provider, onProgress: progress)
+                    if generation == run { report = result }
                 }
             } catch is CancellationError {
+                if generation == run { wasStopped = true }
             } catch where error.sevenZipCode == .cancelled {
+                if generation == run { wasStopped = true }
             } catch {
-                problem = error.archiveDescription
+                if generation == run { problem = error.archiveDescription }
             }
         }
     }

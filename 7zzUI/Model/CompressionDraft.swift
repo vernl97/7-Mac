@@ -22,7 +22,13 @@ final class CompressionDraft: Identifiable {
     /// which the Advanced section may have moved away from it.
     private(set) var profileID: UUID
     var profile: CompressionProfile
-    var output: URL
+    var output: URL {
+        didSet {
+            if output.deletingLastPathComponent() != oldValue.deletingLastPathComponent() {
+                refreshPermission()
+            }
+        }
+    }
     var password = ""
     var encryptsHeader = false
     /// Bytes per volume; 0 for one file.
@@ -50,6 +56,7 @@ final class CompressionDraft: Identifiable {
         self.profile = profile
         output = ArchiveNaming.unique(
             folder.appending(component: "\(name).\(Self.fileExtension(for: chosen))"))
+        refreshPermission()
     }
 
     // MARK: Profiles
@@ -135,8 +142,20 @@ final class CompressionDraft: Identifiable {
 
     /// Whether the job will have to stop and ask before it can write here.
     /// Saying so in the sheet is better than a panel appearing later.
-    var needsPermission: Bool {
-        !FolderAccess.shared.prepare(output.deletingLastPathComponent())
+    ///
+    /// Stored, not computed: the check touches the disk, and the sheet's body
+    /// runs on every keystroke. It is redone only when the folder changes.
+    private(set) var needsPermission = false
+    @ObservationIgnored private var permissionCheck: Task<Void, Never>?
+
+    private func refreshPermission() {
+        permissionCheck?.cancel()
+        let folder = output.deletingLastPathComponent()
+        permissionCheck = Task {
+            let allowed = await FolderAccess.shared.prepareOffMain(folder)
+            guard !Task.isCancelled else { return }
+            needsPermission = !allowed
+        }
     }
 
     var request: CompressionRequest {

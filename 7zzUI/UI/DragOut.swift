@@ -178,9 +178,14 @@ final class DragOutController: NSObject, NSDraggingSource, NSFilePromiseProvider
         Task { @MainActor [weak self] in
             // A window closed before the drop, or an unpacking that did not
             // happen: the browser has already said why, if there was a why.
-            guard let browser = self?.browser,
-                  let source = await browser.fileForDrag(node, from: level)
-            else {
+            guard let browser = self?.browser, browser.beginReading() else {
+                completionHandler(CocoaError(.userCancelled))
+                return
+            }
+            // Held until the copy is made: closing the window meanwhile
+            // would delete the file from under it.
+            guard let source = await browser.fileForDrag(node, from: level) else {
+                browser.endReading()
                 completionHandler(CocoaError(.userCancelled))
                 return
             }
@@ -192,6 +197,7 @@ final class DragOutController: NSObject, NSDraggingSource, NSFilePromiseProvider
                     return error
                 }
             }.value
+            browser.endReading()
             completionHandler(error)
         }
     }

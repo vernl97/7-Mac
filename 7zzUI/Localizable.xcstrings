@@ -4,6 +4,52 @@
     "" : {
 
     },
+    "Based on 7-Mac by Michediana. Thank you for the original work." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basiert auf 7-Mac von Michediana. Danke für die ursprüngliche Arbeit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basado en 7-Mac de Michediana. Gracias por el trabajo original."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basé sur 7-Mac de Michediana. Merci pour le travail d'origine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basato su 7-Mac di Michediana. Grazie per il lavoro originale."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebaseerd op 7-Mac van Michediana. Bedankt voor het oorspronkelijke werk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oparte na 7-Mac autorstwa Michediana. Dziękuję za oryginalną pracę."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baseado no 7-Mac de Michediana. Obrigado pelo trabalho original."
+          }
+        }
+      }
+    },
     "—" : {
       "localizations" : {
         "de" : {
@@ -2620,48 +2666,48 @@
         }
       }
     },
-    "© 2026 Michediana. 7zzUI is free software under the MIT License." : {
+    "© 2026 Vernes Lahloh. 7zzUI is free software under the MIT License." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. 7zzUI ist freie Software unter der MIT-Lizenz."
+            "value" : "© 2026 Vernes Lahloh. 7zzUI ist freie Software unter der MIT-Lizenz."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. 7zzUI es software libre con licencia MIT."
+            "value" : "© 2026 Vernes Lahloh. 7zzUI es software libre con licencia MIT."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. 7zzUI est un logiciel libre sous licence MIT."
+            "value" : "© 2026 Vernes Lahloh. 7zzUI est un logiciel libre sous licence MIT."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. 7zzUI è software libero con licenza MIT."
+            "value" : "© 2026 Vernes Lahloh. 7zzUI è software libero con licenza MIT."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. 7zzUI is vrije software onder de MIT-licentie."
+            "value" : "© 2026 Vernes Lahloh. 7zzUI is vrije software onder de MIT-licentie."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. 7zzUI to wolne oprogramowanie na licencji MIT."
+            "value" : "© 2026 Vernes Lahloh. 7zzUI to wolne oprogramowanie na licencji MIT."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "© 2026 Michediana. O 7zzUI é software livre sob a Licença MIT."
+            "value" : "© 2026 Vernes Lahloh. O 7zzUI é software livre sob a Licença MIT."
           }
         }
       }

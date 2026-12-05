@@ -1312,7 +1312,7 @@
 				INFOPLIST_FILE = "7zzUI/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "7zzUI";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Michediana. MIT License. 7-Zip engine © Igor Pavlov, GNU LGPL.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Vernes Lahloh. MIT License. 7-Zip engine © Igor Pavlov, GNU LGPL.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -1351,7 +1351,7 @@
 				INFOPLIST_FILE = "7zzUI/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "7zzUI";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Michediana. MIT License. 7-Zip engine © Igor Pavlov, GNU LGPL.";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Vernes Lahloh. MIT License. 7-Zip engine © Igor Pavlov, GNU LGPL.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

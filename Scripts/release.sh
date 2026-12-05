@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 #
 # Build a release the way Sparkle will receive it: archive, sign with
 # Developer ID, notarize, staple, zip, and write a signed appcast.xml that
@@ -23,7 +23,7 @@
 #   SPARKLE_PUBLIC_ED_KEY   default: read from the login keychain by generate_keys -p
 #   SPARKLE_PRIVATE_KEY     default: the login keychain, where generate_keys left it
 #
-set -eu
+set -euo pipefail
 
 VERSION=${1:?usage: Scripts/release.sh <version> [--publish]}
 PUBLISH=${2:-}
@@ -39,6 +39,10 @@ SPARKLE_BIN="$SPM/artifacts/sparkle/Sparkle/bin"
 BUILD=$(git -C "$REPO_ROOT" rev-list --count HEAD)
 
 if [ -n "$(git -C "$REPO_ROOT" status --porcelain)" ]; then
+    if [ "$PUBLISH" = "--publish" ]; then
+        printf 'error: refusing to publish from a dirty working tree\n' >&2
+        exit 1
+    fi
     printf 'warning: the working tree has uncommitted changes; build %s will not match its commit\n' "$BUILD" >&2
 fi
 
@@ -50,13 +54,14 @@ fail() { tail -40 "$LOG" >&2; printf 'failed; full log at %s\n' "$LOG" >&2; exit
 
 # Xcode signs, and fetches the Developer ID profiles the app group needs,
 # with the API key when there is one, else with the account in Xcode.
-AUTH=""
+AUTH=()
 if [ -n "${NOTARY_KEY_PATH:-}" ]; then
-    AUTH="-authenticationKeyPath $NOTARY_KEY_PATH -authenticationKeyID $NOTARY_KEY_ID -authenticationKeyIssuerID $NOTARY_ISSUER_ID"
+    : "${NOTARY_KEY_ID:?NOTARY_KEY_ID must be set when NOTARY_KEY_PATH is set}"
+    : "${NOTARY_ISSUER_ID:?NOTARY_ISSUER_ID must be set when NOTARY_KEY_PATH is set}"
+    AUTH=(-authenticationKeyPath "$NOTARY_KEY_PATH" -authenticationKeyID "$NOTARY_KEY_ID" -authenticationKeyIssuerID "$NOTARY_ISSUER_ID")
 fi
 
 step "resolving packages"
-# shellcheck disable=SC2086
 xcodebuild -resolvePackageDependencies -project "$REPO_ROOT/7zzUI.xcodeproj" -scheme 7zzUI \
            -clonedSourcePackagesDirPath "$SPM" >"$LOG" 2>&1 || fail
 
@@ -70,12 +75,11 @@ fi
 step "archiving $VERSION ($BUILD)"
 # The public key goes in here rather than in the project, so that builds from
 # source and Debug builds -- always build 1 -- never offer an update.
-# shellcheck disable=SC2086
 xcodebuild archive -project "$REPO_ROOT/7zzUI.xcodeproj" -scheme 7zzUI -configuration Release \
            -destination 'generic/platform=macOS' \
            -archivePath "$OUT/7zzUI.xcarchive" \
            -clonedSourcePackagesDirPath "$SPM" \
-           -allowProvisioningUpdates $AUTH \
+           -allowProvisioningUpdates "${AUTH[@]}" \
            MARKETING_VERSION="$VERSION" \
            CURRENT_PROJECT_VERSION="$BUILD" \
            SPARKLE_PUBLIC_ED_KEY="$SPARKLE_PUBLIC_ED_KEY" >>"$LOG" 2>&1 || fail
@@ -95,11 +99,10 @@ cat >"$OUT/ExportOptions.plist" <<EOF
 </dict>
 </plist>
 EOF
-# shellcheck disable=SC2086
 xcodebuild -exportArchive -archivePath "$OUT/7zzUI.xcarchive" \
            -exportOptionsPlist "$OUT/ExportOptions.plist" \
            -exportPath "$OUT/export" \
-           -allowProvisioningUpdates $AUTH >>"$LOG" 2>&1 || fail
+           -allowProvisioningUpdates "${AUTH[@]}" >>"$LOG" 2>&1 || fail
 APP="$OUT/export/7zzUI.app"
 
 step "notarizing"
@@ -109,9 +112,10 @@ if [ -n "${NOTARY_KEY_PATH:-}" ]; then
 else
     set -- --keychain-profile "${NOTARY_PROFILE:-7zzUI}"
 fi
-xcrun notarytool submit "$OUT/notarize.zip" "$@" --wait --timeout 30m | tee -a "$LOG"
-grep -q 'status: Accepted' "$LOG" || { printf 'notarization was not accepted\n' >&2; exit 1; }
+xcrun notarytool submit "$OUT/notarize.zip" "$@" --wait --timeout 30m | tee "$OUT/notary.log" | tee -a "$LOG"
+grep -q 'status: Accepted' "$OUT/notary.log" || { printf 'notarization was not accepted\n' >&2; exit 1; }
 xcrun stapler staple "$APP" >>"$LOG" 2>&1 || fail
+codesign --verify --deep --strict "$APP" || { printf 'code signature check failed\n' >&2; exit 1; }
 spctl --assess --type execute "$APP" || { printf 'Gatekeeper rejects the app\n' >&2; exit 1; }
 
 step "packaging"

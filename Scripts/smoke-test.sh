@@ -12,6 +12,7 @@ set -eu
 
 CONFIG=${1:-Release}
 REPO_ROOT=$(cd -- "$(dirname -- "$0")/.." && pwd)
+. "$REPO_ROOT/Scripts/upstream-pin.sh"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
@@ -46,6 +47,7 @@ BINARY="$FRAMEWORKS/SevenZipKit.framework/Versions/A/SevenZipKit"
 
 printf '\nbundle layout\n'
 check "the app exists"              "yes" "$([ -d "$APP" ] && echo yes || echo no)"
+check "the app signature is valid"  "yes" "$(codesign --verify --deep --strict "$APP" 2>/dev/null && echo yes || echo no)"
 check "the framework is embedded"   "yes" "$([ -f "$BINARY" ] && echo yes || echo no)"
 check "the framework is signed"     "yes" "$(codesign -v "$FRAMEWORKS/SevenZipKit.framework" 2>/dev/null && echo yes || echo no)"
 check "licence texts ship with it"  "3"   "$(find "$FRAMEWORKS/SevenZipKit.framework/Versions/A/Resources" -name '7-Zip-*' 2>/dev/null | wc -l | tr -d ' ')"
@@ -71,6 +73,9 @@ check "no non-system dependencies" "" "$foreign"
 if [ "$CONFIG" = "Release" ]; then
     check "the framework is universal" "x86_64 arm64" "$(lipo -archs "$BINARY")"
     check "the app is universal"       "x86_64 arm64" "$(lipo -archs "$APP/Contents/MacOS/7zzUI")"
+    for x in 7zzUIFinder 7zzUIPreview 7zzUIThumbnail; do
+        check "$x is universal" "x86_64 arm64" "$(lipo -archs "$APP/Contents/PlugIns/$x.appex/Contents/MacOS/$x")"
+    done
 fi
 
 printf '\nengine\n'
@@ -109,7 +114,7 @@ clang -fobjc-arc -o "$WORK/probe" "$WORK/probe.m" \
 }
 "$WORK/probe" > "$WORK/probe.out"
 
-check "engine reports its version"  "26.06" "$(sed -n 1p "$WORK/probe.out")"
+check "engine reports its version"  "$SEVENZIP_VERSION" "$(sed -n 1p "$WORK/probe.out")"
 check "60 formats are registered"   "60"    "$(sed -n 2p "$WORK/probe.out")"
 check "the 7 writable formats"      "7z bzip2 gzip tar wim xz zip" "$(sed -n 3p "$WORK/probe.out")"
 check "gzip unwraps .tgz to tar"    "tar"  "$(sed -n 4p "$WORK/probe.out")"
@@ -179,7 +184,7 @@ extension_point() {  # extension_point <appex> -> its NSExtensionPointIdentifier
 }
 check "the preview extension is embedded"   "com.apple.quicklook.preview"   "$(extension_point 7zzUIPreview)"
 check "the thumbnail extension is embedded" "com.apple.quicklook.thumbnail" "$(extension_point 7zzUIThumbnail)"
-check "both extensions are signed and sandboxed" "2" "$(for x in 7zzUIPreview 7zzUIThumbnail; do
+check "all three extensions are signed and sandboxed" "3" "$(for x in 7zzUIFinder 7zzUIPreview 7zzUIThumbnail; do
         codesign -d --entitlements - --xml "$plugins/$x.appex" 2>/dev/null \
             | plutil -convert json -o - - \
             | python3 -c 'import json, sys; print(json.load(sys.stdin).get("com.apple.security.app-sandbox"))'
@@ -196,8 +201,10 @@ group_of() {  # group_of <bundle> -> the app groups it is signed with
         | plutil -convert json -o - - \
         | python3 -c 'import json, sys; print(" ".join(json.load(sys.stdin).get("com.apple.security.application-groups", [])))'
 }
-check "app and extension share one app group" "$(group_of "$APP")" "$(group_of "$plugins/7zzUIFinder.appex")"
-check "the group the code reads is the one it is signed for" "$(group_of "$APP")" \
+app_group=$(group_of "$APP")
+check "app has an app group" "yes" "$([ -n "$app_group" ] && echo yes || echo no)"
+check "app and extension share one app group" "$app_group" "$(group_of "$plugins/7zzUIFinder.appex")"
+check "the group the code reads is the one it is signed for" "$app_group" \
       "$(/usr/libexec/PlistBuddy -c 'Print :SevenZzUIAppGroup' "$plugins/7zzUIFinder.appex/Contents/Info.plist")"
 check "the Finder extension does not link the engine" "" \
       "$(otool -L "$plugins/7zzUIFinder.appex/Contents/MacOS/7zzUIFinder" | grep SevenZipKit)"

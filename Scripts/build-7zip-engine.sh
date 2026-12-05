@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 #
 # Builds the 7-Zip engine from the vendored source tarball and leaves a fat
 # static library where the SevenZipKit target can link it.
@@ -14,7 +14,7 @@
 #     licenses/            upstream licence texts, copied into the framework
 #     .stamp               inputs this tree was built from
 #
-set -eu
+set -euo pipefail
 
 SCRIPT_DIR=$(cd -- "$(dirname -- "$0")" && pwd)
 REPO_ROOT=$(dirname -- "$SCRIPT_DIR")
@@ -88,7 +88,7 @@ cp "$SCRIPT_DIR/engine/kit_gcc.mak" \
 #    user can swap out (see SevenZipKit/README.md on the LGPL boundary).
 # ---------------------------------------------------------------------------
 jobs=$(sysctl -n hw.ncpu 2>/dev/null || echo 4)
-slices=""
+slices=()
 
 for arch in $ARCHS; do
     case "$arch" in
@@ -102,7 +102,7 @@ for arch in $ARCHS; do
     # target and SDK without patching upstream.
     my_arch="-arch $arch"
     [ -n "$DEPLOY" ] && my_arch="$my_arch -mmacosx-version-min=$DEPLOY"
-    [ -n "${SDKROOT:-}" ] && my_arch="$my_arch -isysroot $SDKROOT"
+    [ -n "${SDKROOT:-}" ] && my_arch="$my_arch -isysroot \"$SDKROOT\""
 
     note "  $arch ..."
     ( cd "$BUNDLE" && make -j"$jobs" -f "$mak" MY_ARCH="$my_arch" ) >"$ENGINE_DIR/build-$arch.log" 2>&1 || {
@@ -113,13 +113,16 @@ for arch in $ARCHS; do
 
     slice="$ENGINE_DIR/lib/lib7zip-$arch.a"
     # "has no symbols" is expected: a few translation units are empty on macOS.
-    libtool -static -o "$slice" "$BUNDLE/$objdir"/*.o 2>&1 | grep -v 'has no symbols' >&2 || true
+    if ! libtool -static -o "$slice" "$BUNDLE/$objdir"/*.o 2>"$ENGINE_DIR/libtool-$arch.log"; then
+        cat "$ENGINE_DIR/libtool-$arch.log" >&2
+        die "libtool failed for $arch"
+    fi
+    grep -v 'has no symbols' "$ENGINE_DIR/libtool-$arch.log" >&2 || true
     [ -f "$slice" ] || die "libtool produced no archive for $arch"
-    slices="$slices $slice"
+    slices+=("$slice")
 done
 
-# shellcheck disable=SC2086
-lipo -create $slices -output "$ENGINE_DIR/lib/lib7zip.a"
+lipo -create "${slices[@]}" -output "$ENGINE_DIR/lib/lib7zip.a"
 
 # ---------------------------------------------------------------------------
 # 5. Licence texts, shipped inside the framework.

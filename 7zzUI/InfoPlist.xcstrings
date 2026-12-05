@@ -662,6 +662,7 @@
       }
     },
     "Split archive" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1140,6 +1141,7 @@
       }
     },
     "Compressed cpio archive" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1186,6 +1188,7 @@
       }
     },
     "XAR archive" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1232,6 +1235,7 @@
       }
     },
     "XIP archive" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1278,6 +1282,7 @@
       }
     },
     "ZIPX archive" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1324,6 +1329,7 @@
       }
     },
     "Compiled HTML Help" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1370,6 +1376,7 @@
       }
     },
     "ar archive" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1416,6 +1423,7 @@
       }
     },
     "CramFS image" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1462,6 +1470,7 @@
       }
     },
     "Windows Installer package" : {
+      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {

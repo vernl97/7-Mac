@@ -10362,6 +10362,52 @@
         }
       }
     },
+    "Extra 7-Zip -m switches separated by spaces, e.g. f=BCJ2 hc=off or tc=on" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusätzliche 7-Zip--m-Parameter durch Leerzeichen getrennt, z. B. f=BCJ2 hc=off oder tc=on"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones -m adicionales de 7-Zip separadas por espacios, p. ej. f=BCJ2 hc=off o tc=on"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options -m 7-Zip supplémentaires séparées par des espaces, par ex. f=BCJ2 hc=off ou tc=on"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parametri -m aggiuntivi di 7-Zip separati da spazi, es. f=BCJ2 hc=off o tc=on"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra 7-Zip -m-parameters gescheiden door spaties, bijv. f=BCJ2 hc=off of tc=on"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodatkowe przełączniki -m programu 7-Zip rozdzielone spacjami, np. f=BCJ2 hc=off lub tc=on"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parâmetros -m adicionais do 7-Zip separados por espaços, ex. f=BCJ2 hc=off ou tc=on"
+          }
+        }
+      }
+    },
     "Extract" : {
       "localizations" : {
         "de" : {
@@ -16382,6 +16428,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comprimido"
+          }
+        }
+      }
+    },
+    "Parameters:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parameter:"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parámetros:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paramètres :"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parametri:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parameters:"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parametry:"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parâmetros:"
           }
         }
       }

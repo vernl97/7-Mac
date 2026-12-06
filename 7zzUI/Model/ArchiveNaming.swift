@@ -82,27 +82,44 @@ nonisolated enum ArchiveNaming {
         return directory.appending(component: "\(base) \(UUID().uuidString)")
     }
 
-    /// Where the contents of `archive` should go, given a writable `base`.
+    struct ExtractionTarget: Equatable, Sendable {
+        var destination: URL
+        var result: URL
+    }
+
+    /// Where the contents of `archive` should go, given a writable `base`,
+    /// along with the URL to reveal in Finder once extraction finishes.
     ///
     /// An archive with a single top-level entry unpacks straight into `base`:
     /// wrapping `project/` in a folder called `project` is the "double folder"
-    /// everyone complains about. Anything else gets a folder named after the
-    /// archive, so a tarbomb cannot scatter forty files over the Desktop.
+    /// everyone complains about. In that case `destination` is `base` while
+    /// `result` is the unpacked item inside `base`, so revealing `result`
+    /// highlights it inside `base` rather than opening `base`'s parent.
+    /// Anything else gets a folder named after the archive, so a tarbomb
+    /// cannot scatter forty files over the Desktop.
     ///
     /// The single-root shortcut is dropped when the name is already taken —
     /// merging into an existing tree is not something to do silently.
-    static func extractionDestination(entries: [SZKArchiveEntry],
-                                      archive: URL,
-                                      in base: URL) -> URL {
+    static func extractionTarget(entries: [SZKArchiveEntry],
+                                 archive: URL,
+                                 in base: URL) -> ExtractionTarget {
         let roots = Set(entries.compactMap {
             $0.path.split(separator: "/").first.map(String.init)
         })
         if roots.count == 1, let root = roots.first {
+            let item = base.appending(component: root)
             let occupied = FileManager.default.fileExists(
-                atPath: base.appending(component: root).path(percentEncoded: false))
-            if !occupied { return base }
+                atPath: item.path(percentEncoded: false))
+            if !occupied { return ExtractionTarget(destination: base, result: item) }
         }
-        return unique(base.appending(component: stem(of: archive)))
+        let folder = unique(base.appending(component: stem(of: archive)))
+        return ExtractionTarget(destination: folder, result: folder)
+    }
+
+    static func extractionDestination(entries: [SZKArchiveEntry],
+                                      archive: URL,
+                                      in base: URL) -> URL {
+        extractionTarget(entries: entries, archive: archive, in: base).destination
     }
 
     /// A suggested archive name for `sources`: the item's own name for one

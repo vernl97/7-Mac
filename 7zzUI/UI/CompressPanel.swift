@@ -224,7 +224,7 @@ private struct CompressOptions: View {
     /// Every label either grid can show.
     static let labels: [LocalizedStringKey] = [
         "Format:", "Preset:", "Password:", "Level:", "Method:", "Dictionary:",
-        "Model size:", "Solid blocks:", "Threads:", "Volumes:",
+        "Model size:", "Solid blocks:", "Threads:", "Volumes:", "Parameters:",
     ]
     let layout: PanelLayout
 
@@ -322,6 +322,14 @@ private struct CompressOptions: View {
                         }
                     }
                 }
+                FormRow("Parameters:") {
+                    TextField("Parameters:", text: parametersBinding,
+                              prompt: Text(verbatim: "f=BCJ2 hc=off"))
+                        .textFieldStyle(.roundedBorder)
+                        .font(.body.monospaced())
+                        .labelsHidden()
+                        .help("Extra 7-Zip -m switches separated by spaces, e.g. f=BCJ2 hc=off or tc=on")
+                }
                 FormRow { MemoryLine(estimate: draft.memory) }
             } else if draft.memory?.isExcessive() == true {
                 // Collapsed, the estimate stays out of the way unless it
@@ -398,6 +406,13 @@ private struct CompressOptions: View {
     private func applyCustomVolume() {
         guard usesCustomVolume else { return }
         draft.volumeSize = VolumeSize.parse(customVolumeText, unit: customVolumeUnit) ?? 0
+    }
+
+    private var parametersBinding: Binding<String> {
+        Binding(
+            get: { draft.profile.parameters ?? "" },
+            set: { draft.profile.parameters = $0.isEmpty ? nil : $0 }
+        )
     }
 
     private func withoutAnimation(_ change: () -> Void) {

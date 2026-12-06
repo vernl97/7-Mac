@@ -91,7 +91,7 @@ final class JobQueue {
             do {
                 let (outcome, url) = try await perform(job)
                 job.finish(outcome, at: url)
-                if preferences.revealWhenDone, !job.isTest {
+                if preferences.revealWhenDone, job.shouldRevealWhenDone {
                     job.revealResult()
                 }
             } catch {
@@ -104,7 +104,7 @@ final class JobQueue {
 
     private func perform(_ job: Job) async throws -> (ArchiveOutcome, URL) {
         switch job.request {
-        case .extract(let archive, let placement):
+        case .extract(let archive, let placement, _):
             try await extract(archive, placement: placement, for: job)
         case .extractEntries(let selection):
             try await extract(selection, for: job)
@@ -147,11 +147,15 @@ final class JobQueue {
         job.destinationFolder = base
         // "Extract to Folder" is the one placement that never shares the
         // folder: even a lone top-level entry goes inside its own.
-        let destination = placement == .besideInFolder
-            ? ArchiveNaming.unique(base.appending(component: ArchiveNaming.stem(of: archiveURL)))
-            : ArchiveNaming.extractionDestination(entries: archive.entries,
-                                                  archive: archiveURL,
-                                                  in: base)
+        let target: ArchiveNaming.ExtractionTarget
+        if placement == .besideInFolder {
+            let folder = ArchiveNaming.unique(base.appending(component: ArchiveNaming.stem(of: archiveURL)))
+            target = .init(destination: folder, result: folder)
+        } else {
+            target = ArchiveNaming.extractionTarget(entries: archive.entries,
+                                                    archive: archiveURL,
+                                                    in: base)
+        }
 
         // Ask before starting rather than partway through. Encrypted entries
         // usually sit behind unencrypted ones, and discovering the password
@@ -168,7 +172,7 @@ final class JobQueue {
         while true {
             do {
                 let outcome = try await archive.extract(
-                    to: destination,
+                    to: target.destination,
                     // A retry replaces what the failed attempt already wrote.
                     // With the usual "keep both" policy it would instead leave
                     // a shadow copy of every entry extracted before the
@@ -178,7 +182,7 @@ final class JobQueue {
                     pauseGate: job.pauseGate,
                     onProgress: progressSink(job))
                 if remember, let password { await PasswordStore.store(password, for: archiveURL) }
-                return (outcome, destination)
+                return (outcome, target.result)
             } catch where error.isPasswordProblem {
                 await discardStale(loaded, ifStill: password, for: archiveURL)
                 // Only "incorrect" when a password was actually tried: an
@@ -213,11 +217,11 @@ final class JobQueue {
         // A selection goes straight into the folder, the way a file dragged
         // out of a window would. The whole archive is a drop by another name,
         // and gets a drop's destination.
-        let destination = selection.indexes == nil
-            ? ArchiveNaming.extractionDestination(entries: selection.archive.entries,
-                                                  archive: URL(filePath: selection.archiveName),
-                                                  in: folder)
-            : folder
+        let target: ArchiveNaming.ExtractionTarget = selection.indexes == nil
+            ? ArchiveNaming.extractionTarget(entries: selection.archive.entries,
+                                             archive: URL(filePath: selection.archiveName),
+                                             in: folder)
+            : .init(destination: folder, result: folder)
 
         var password = selection.password
         var remember = false
@@ -226,7 +230,7 @@ final class JobQueue {
             do {
                 let outcome = try await selection.archive.extract(
                     selection.indexes,
-                    to: destination,
+                    to: target.destination,
                     relativeToCommonParent: selection.indexes != nil,
                     // Replacing the failed attempt's files is only safe when
                     // the destination is the job's own new folder. A selection
@@ -243,7 +247,7 @@ final class JobQueue {
                 if remember, let password, let keychainURL = selection.keychainURL {
                     await PasswordStore.store(password, for: keychainURL)
                 }
-                return (outcome, destination)
+                return (outcome, target.result)
             } catch where error.isPasswordProblem {
                 guard let answer = await askPassword(for: selection.keychainURL ?? URL(filePath: selection.archiveName),
                                                      job: job, incorrect: password != nil,

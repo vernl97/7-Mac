@@ -55,9 +55,11 @@ final class JobQueueTests: XCTestCase {
 
         XCTAssertEqual(job.state, .finished)
         let destination = try XCTUnwrap(job.resultURL)
+        XCTAssertEqual(destination.lastPathComponent, "tree")
         XCTAssertEqual(Fixtures.differences(between: fixtures.tree,
-                                            and: destination.appendingPathComponent("tree")),
+                                            and: destination),
                        [])
+        XCTAssertTrue(job.shouldRevealWhenDone)
         XCTAssertEqual(interaction.passwordAsks, 0, "a plain archive must not ask for anything")
     }
 
@@ -267,6 +269,47 @@ final class JobQueueTests: XCTestCase {
 
         XCTAssertEqual(job.state, .cancelled)
         XCTAssertFalse(queue.isBusy)
+    }
+
+    // MARK: - Reveal when done
+
+    func testBesidePlacementsDoNotAutoReveal() async throws {
+        let archive = try await makeArchive()
+
+        let besideInFolder = try XCTUnwrap(
+            queue.enqueue([.extract(archive: archive, placement: .besideInFolder, fromFinder: true)]).first)
+        try await finish(besideInFolder)
+        XCTAssertEqual(besideInFolder.state, .finished, besideInFolder.statusLine)
+        XCTAssertFalse(besideInFolder.shouldRevealWhenDone)
+
+        let beside = try XCTUnwrap(
+            queue.enqueue([.extract(archive: archive, placement: .beside, fromFinder: true)]).first)
+        try await finish(beside)
+        XCTAssertEqual(beside.state, .finished, beside.statusLine)
+        XCTAssertFalse(beside.shouldRevealWhenDone)
+
+        let inApp = try XCTUnwrap(
+            queue.enqueue([.extract(archive: archive, placement: .beside, fromFinder: false)]).first)
+        try await finish(inApp)
+        XCTAssertEqual(inApp.state, .finished, inApp.statusLine)
+        XCTAssertTrue(inApp.shouldRevealWhenDone)
+    }
+
+    func testDifferentDestinationAutoRevealsExtractedRoot() async throws {
+        let archive = try await makeArchive()
+        let otherFolder = fixtures.path("other-dest-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: otherFolder, withIntermediateDirectories: true)
+
+        preferences.destinationPolicy = .fixedFolder
+        preferences.fixedDestination = otherFolder
+
+        let job = try XCTUnwrap(queue.enqueue([.extract(archive: archive, fromFinder: true)]).first)
+        try await finish(job)
+
+        XCTAssertEqual(job.state, .finished, job.statusLine)
+        XCTAssertTrue(job.shouldRevealWhenDone)
+        XCTAssertEqual(job.resultURL?.path(percentEncoded: false),
+                       otherFolder.appending(component: "tree").path(percentEncoded: false))
     }
 
     func testCompressionJobCannotPause() throws {

@@ -61,7 +61,7 @@ nonisolated enum ExtractPlacement: Sendable {
 }
 
 nonisolated enum JobRequest: Sendable {
-    case extract(archive: URL, placement: ExtractPlacement = .preference)
+    case extract(archive: URL, placement: ExtractPlacement = .preference, fromFinder: Bool = false)
     case extractEntries(EntrySelection)
     case compress(CompressionRequest)
     /// Decode everything, write nothing, report what was found.
@@ -114,7 +114,7 @@ final class Job: Identifiable {
     init(_ request: JobRequest) {
         self.request = request
         switch request {
-        case .extract(let archive, _):
+        case .extract(let archive, _, _):
             title = archive.lastPathComponent
         case .extractEntries(let selection):
             title = selection.title
@@ -143,9 +143,31 @@ final class Job: Identifiable {
     /// The archive file a browser can open for this job, if there is one.
     var browsableArchive: URL? {
         switch request {
-        case .extract(let archive, _), .test(let archive): archive
+        case .extract(let archive, _, _), .test(let archive): archive
         default:                                         nil
         }
+    }
+
+    /// Whether finishing this job should open Finder when "Show in Finder" is
+    /// enabled. Tests produce no file; extractions started from the Finder that
+    /// land beside the archive are already in the folder the person is looking
+    /// at, so only a different destination warrants opening another window.
+    /// Extractions started inside 7zzUI always reveal when enabled.
+    var shouldRevealWhenDone: Bool {
+        switch request {
+        case .test:
+            return false
+        case .compress, .extractEntries:
+            return true
+        case .extract(let archive, _, let fromFinder):
+            guard fromFinder, let destinationFolder else { return true }
+            return !Self.sameFolder(destinationFolder, archive.deletingLastPathComponent())
+        }
+    }
+
+    private static func sameFolder(_ a: URL, _ b: URL) -> Bool {
+        a.resolvingSymlinksInPath().standardizedFileURL.pathComponents
+            == b.resolvingSymlinksInPath().standardizedFileURL.pathComponents
     }
 
     /// Shows the result in Finder. Entries picked in a browser land straight

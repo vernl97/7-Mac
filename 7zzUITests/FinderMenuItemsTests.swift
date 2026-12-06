@@ -73,7 +73,7 @@ final class FinderMenuItemRoutingTests: XCTestCase {
     }
 
     private func placement(of job: Job) -> ExtractPlacement? {
-        if case .extract(_, let placement) = job.request { placement } else { nil }
+        if case .extract(_, let placement, _) = job.request { placement } else { nil }
     }
 
     func testEachExtractItemQueuesAnExtractionWithItsOwnPlacement() async {

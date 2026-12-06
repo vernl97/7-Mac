@@ -102,6 +102,8 @@ nonisolated struct CompressionProfile: Codable, Hashable, Identifiable, Sendable
     var solid: SolidMode = .automatic
     /// `nil` for as many as the machine has.
     var threads: Int?
+    /// Extra 7-Zip `-m` parameters, space-separated (e.g. `f=BCJ2 hc=off`).
+    var parameters: String? = nil
 
     /// The built-in three, which cannot be edited or deleted.
     var isBuiltIn: Bool { Self.builtIn.contains { $0.id == id } }
@@ -178,7 +180,32 @@ nonisolated struct CompressionProfile: Codable, Hashable, Identifiable, Sendable
         if let threads {
             properties["mt"] = "\(threads)"
         }
+        for (key, value) in Self.parseParameters(parameters) {
+            properties[key] = value
+        }
         return properties
+    }
+
+    /// Parses space-separated 7-Zip `-m` parameters into key/value pairs.
+    /// Accepts `key=value`, bare flags (`qs`), and optional `-m` prefixes.
+    static func parseParameters(_ text: String?) -> [(String, String)] {
+        guard let text else { return [] }
+        var result: [(String, String)] = []
+        for rawToken in text.split(whereSeparator: \.isWhitespace) {
+            var token = String(rawToken)
+            if token.hasPrefix("-m"), token.count > 2 {
+                token.removeFirst(2)
+            }
+            if let equals = token.firstIndex(of: "=") {
+                let key = String(token[..<equals])
+                guard !key.isEmpty else { continue }
+                let value = String(token[token.index(after: equals)...])
+                result.append((key, value))
+            } else if !token.isEmpty {
+                result.append((token, ""))
+            }
+        }
+        return result
     }
 
     var compressionLevel: SZKCompressionLevel {

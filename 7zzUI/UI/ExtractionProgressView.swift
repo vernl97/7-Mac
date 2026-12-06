@@ -353,7 +353,7 @@ private struct ExtractionProgressRow: View {
 
     private static func typeIcon(for request: JobRequest) -> NSImage {
         switch request {
-        case .extract(let archive, _):
+        case .extract(let archive, _, _):
             NSWorkspace.shared.icon(for: UTType(filenameExtension: archive.pathExtension) ?? .archive)
         case .extractEntries(let selection):
             NSWorkspace.shared.icon(for: UTType(filenameExtension: (selection.archiveName as NSString).pathExtension) ?? .archive)
@@ -363,7 +363,7 @@ private struct ExtractionProgressRow: View {
     }
 
     private func loadIcon() async {
-        guard case .extract(let archive, _) = job.request else { return }
+        guard case .extract(let archive, _, _) = job.request else { return }
         let box = await Task.detached { () -> IconBox? in
             let path = archive.path(percentEncoded: false)
             // An archive that is gone (moved mid-job, or a preview's) gets a

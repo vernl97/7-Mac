@@ -249,4 +249,49 @@ final class ProfileTests: XCTestCase {
         XCTAssertEqual(VolumeSize.decompose(512 << 10).0, "512")
         XCTAssertEqual(VolumeSize.decompose(512 << 10).1, .kb)
     }
+
+    // MARK: - Custom Parameters
+
+    func testCustomParametersParseIntoMethodProperties() {
+        var profile = CompressionProfile(name: "Custom", format: "7z", level: 5,
+                                         method: .lzma2, dictionary: 1 << 20, solid: .wholeArchive)
+        profile.parameters = "f=BCJ2 -mfb=64 qs =bad s=off d=64k"
+
+        let props = profile.methodProperties
+        XCTAssertEqual(props["m"], "LZMA2")
+        XCTAssertEqual(props["f"], "BCJ2")
+        XCTAssertEqual(props["fb"], "64")
+        XCTAssertEqual(props["qs"], "")
+        XCTAssertEqual(props["s"], "off", "custom parameters should override solid setting")
+        XCTAssertEqual(props["d"], "64k", "custom parameters should override dictionary")
+        XCTAssertNil(props[""])
+
+        profile.parameters = nil
+        XCTAssertEqual(profile.methodProperties["s"], "on")
+
+        profile.parameters = "   \t  "
+        XCTAssertEqual(profile.methodProperties["s"], "on")
+    }
+
+    func testProfileDecodingWithoutParametersKey() throws {
+        let data = try JSONEncoder().encode(CompressionProfile.normal)
+        var raw = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        raw.removeValue(forKey: "parameters")
+        let legacyData = try JSONSerialization.data(withJSONObject: raw)
+        let decoded = try JSONDecoder().decode(CompressionProfile.self, from: legacyData)
+        XCTAssertEqual(decoded.name, CompressionProfile.normal.name)
+        XCTAssertNil(decoded.parameters)
+    }
+
+    func testCustomParametersReachTheArchive() async throws {
+        let profile = CompressionProfile(name: "Custom", format: "7z", level: 5,
+                                         parameters: "m=PPMd s=off")
+        let output = fixtures.path("custom-params.7z")
+        try await Archive.create(at: output, from: [fixtures.tree], format: "7z",
+                                 level: profile.compressionLevel,
+                                 methodProperties: profile.methodProperties)
+        let archive = try await Archive.open(output)
+        let method = archive.entries.first { $0.path == "tree/hello.txt" }?.method ?? ""
+        XCTAssertTrue(method.uppercased().hasPrefix("PPMD"), method)
+    }
 }

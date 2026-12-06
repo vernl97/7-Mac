@@ -162,6 +162,34 @@ final class ArchiveNamingTests: XCTestCase {
                        base.appendingPathComponent("loose"))
     }
 
+    func testExtractionTargetPointsToExtractedItemForSingleRootAndFolderForMultiRoot() async throws {
+        let singleArchive = fixtures.path("tree.7z")
+        try await Archive.create(at: singleArchive, from: [fixtures.tree])
+        let singleOpened = try await Archive.open(singleArchive)
+
+        let multiArchive = fixtures.path("loose.7z")
+        try await Archive.create(at: multiArchive, from: [
+            fixtures.tree.appendingPathComponent("hello.txt"),
+            fixtures.tree.appendingPathComponent("blob.bin"),
+        ])
+        let multiOpened = try await Archive.open(multiArchive)
+
+        let base = fixtures.path("landing")
+        try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+
+        let singleTarget = ArchiveNaming.extractionTarget(entries: singleOpened.entries,
+                                                          archive: singleArchive,
+                                                          in: base)
+        XCTAssertEqual(singleTarget.destination, base)
+        XCTAssertEqual(singleTarget.result, base.appendingPathComponent("tree"))
+
+        let multiTarget = ArchiveNaming.extractionTarget(entries: multiOpened.entries,
+                                                         archive: multiArchive,
+                                                         in: base)
+        XCTAssertEqual(multiTarget.destination, base.appendingPathComponent("loose"))
+        XCTAssertEqual(multiTarget.result, base.appendingPathComponent("loose"))
+    }
+
     // MARK: - Common parent
 
     func testCommonParentOfASelectionInOneFolder() {

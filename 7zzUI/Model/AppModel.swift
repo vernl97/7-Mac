@@ -98,7 +98,7 @@ final class AppModel: JobInteraction {
         guard !urls.isEmpty else { return }
 
         if urls.allSatisfy(ArchiveNaming.looksLikeArchive) {
-            extract(urls, inProgressWindow: true, terminateWhenDone: true)
+            extract(urls, inProgressWindow: true, terminateWhenDone: true, fromFinder: true)
         } else {
             beginCompression(of: urls)
         }
@@ -132,13 +132,13 @@ final class AppModel: JobInteraction {
         guard !urls.isEmpty, await reachFolders(around: urls) else { return }
         switch request.action {
         case .extract:
-            extract(urls, inProgressWindow: true, terminateWhenDone: true)
+            extract(urls, inProgressWindow: true, terminateWhenDone: true, fromFinder: true)
         case .extractTo:
-            extract(urls, placement: .ask, inProgressWindow: true, terminateWhenDone: true)
+            extract(urls, placement: .ask, inProgressWindow: true, terminateWhenDone: true, fromFinder: true)
         case .extractHere:
-            extract(urls, placement: .beside, inProgressWindow: true, terminateWhenDone: true)
+            extract(urls, placement: .beside, inProgressWindow: true, terminateWhenDone: true, fromFinder: true)
         case .extractToFolder:
-            extract(urls, placement: .besideInFolder, inProgressWindow: true, terminateWhenDone: true)
+            extract(urls, placement: .besideInFolder, inProgressWindow: true, terminateWhenDone: true, fromFinder: true)
         case .browse:
             browse(urls)
         case .test:
@@ -315,12 +315,13 @@ final class AppModel: JobInteraction {
     }
 
     func extract(_ urls: [URL], placement: ExtractPlacement = .preference,
-                 inProgressWindow: Bool? = nil, terminateWhenDone: Bool = false) {
+                 inProgressWindow: Bool? = nil, terminateWhenDone: Bool = false,
+                 fromFinder: Bool = false) {
         guard !urls.isEmpty else { return }
         if terminateWhenDone && !hasOtherVisibleWindows {
             shouldTerminateAfterProgress = true
         }
-        let jobs = queue.enqueue(urls.map { .extract(archive: $0, placement: placement) })
+        let jobs = queue.enqueue(urls.map { .extract(archive: $0, placement: placement, fromFinder: fromFinder) })
         if inProgressWindow ?? !isMainWindowOpen {
             presentInProgressWindow(jobs)
         }

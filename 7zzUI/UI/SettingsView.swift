@@ -111,27 +111,72 @@ struct SettingsView: View {
     }
 
     private var formatsTable: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Table(DefaultArchiveApp.allFormats) {
-                TableColumn("") { format in
-                    Toggle(format.name, isOn: Binding(
-                        get: { picked.contains(format.id) },
-                        set: { on in
-                            if on { picked.insert(format.id) } else { picked.remove(format.id) }
-                        }
-                    ))
-                    .labelsHidden()
-                    .disabled(isApplying)
+        let alternatingColors = NSColor.alternatingContentBackgroundColors
+        let formats = Array(DefaultArchiveApp.allFormats.enumerated())
+        return VStack(alignment: .leading, spacing: 12) {
+            // Form(.grouped) disables scrolling on any nested Table on macOS even
+            // with .scrollDisabled(false), so we render the table inside a
+            // ScrollView that reliably keeps its vertical scroller.
+            VStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    Color.clear.frame(width: 24, height: 1)
+                    Divider().frame(height: 14)
+                    Text("Format")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Divider().frame(height: 14)
+                    Text("Extensions")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 170, alignment: .leading)
                 }
-                .width(24)
-                TableColumn("Format", value: \.name)
-                TableColumn("Extensions", value: \.extensions)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .background(Color(nsColor: .controlBackgroundColor))
+
+                Divider()
+
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(formats, id: \.element.id) { index, format in
+                            HStack(spacing: 8) {
+                                Toggle(format.name, isOn: Binding(
+                                    get: { picked.contains(format.id) },
+                                    set: { on in
+                                        if on { picked.insert(format.id) } else { picked.remove(format.id) }
+                                    }
+                                ))
+                                .labelsHidden()
+                                .disabled(isApplying)
+                                .frame(width: 24, alignment: .center)
+
+                                Text(format.name)
+                                    .lineLimit(1)
+                                    .truncationMode(.tail)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                                Text(format.extensions)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                                    .truncationMode(.tail)
+                                    .frame(width: 170, alignment: .leading)
+                            }
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 5)
+                            .background(Color(nsColor: alternatingColors[index % alternatingColors.count]))
+                        }
+                    }
+                }
+                .scrollDisabled(false)
+                .scrollIndicators(.visible)
             }
-            .tableStyle(.bordered(alternatesRowBackgrounds: true))
-            // The enclosing form disables scrolling (environment values
-            // reach children), which also froze this table's own list.
-            .scrollDisabled(false)
             .frame(height: 320)
+            .clipShape(RoundedRectangle(cornerRadius: 6))
+            .overlay(
+                RoundedRectangle(cornerRadius: 6)
+                    .strokeBorder(Color(nsColor: .separatorColor), lineWidth: 1)
+            )
             if let refusal {
                 Label(refusal, systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)

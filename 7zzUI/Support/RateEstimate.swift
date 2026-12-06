@@ -44,6 +44,12 @@ nonisolated struct RateEstimate {
         lastTime = now
     }
 
+    /// Drops the elapsed-time anchor when pausing so the idle interval does not
+    /// skew throughput or ETA after resuming.
+    mutating func suspend() {
+        lastTime = nil
+    }
+
     func secondsRemaining(completed: UInt64, total: UInt64) -> TimeInterval? {
         guard let rate = bytesPerSecond, rate > 0, total > completed else { return nil }
         return Double(total - completed) / rate

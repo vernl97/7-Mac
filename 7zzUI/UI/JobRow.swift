@@ -27,8 +27,8 @@ struct JobRow: View {
 
             Spacer(minLength: 6)
 
-            if job.state == .running {
-                ProgressView(value: job.fractionCompleted)
+            if job.state == .running || job.state == .paused {
+                ProgressView(value: job.isPaused ? (job.fractionCompleted ?? 0) : job.fractionCompleted)
                     .progressViewStyle(.linear)
                     .controlSize(.small)
                     .frame(width: 80)
@@ -36,10 +36,22 @@ struct JobRow: View {
             }
 
             if !job.isFinished {
-                Button("Cancel", systemImage: "xmark.circle.fill") { job.cancel() }
-                    .buttonStyle(.borderless)
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(.secondary)
+                HStack(spacing: 4) {
+                    if job.canPause {
+                        Button(job.isPaused ? "Resume" : "Pause",
+                               systemImage: job.isPaused ? "play.circle.fill" : "pause.circle.fill") {
+                            job.togglePause()
+                        }
+                        .buttonStyle(.borderless)
+                        .labelStyle(.iconOnly)
+                        .foregroundStyle(.secondary)
+                    }
+
+                    Button("Cancel", systemImage: "xmark.circle.fill") { job.cancel() }
+                        .buttonStyle(.borderless)
+                        .labelStyle(.iconOnly)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .help(job.skippedDetail ?? (job.currentPath.isEmpty ? job.statusLine : job.currentPath))
@@ -49,6 +61,7 @@ struct JobRow: View {
         switch job.state {
         case .waiting:   "clock"
         case .running:   job.isTest ? "checkmark.shield" : (job.isExtraction ? "arrow.down.document" : "archivebox")
+        case .paused:    "pause.circle"
         case .finished where job.testReport?.isHealthy == false: "exclamationmark.shield.fill"
         case .finished where job.finishedWithSkips: "exclamationmark.circle.fill"
         case .finished:  job.isTest ? "checkmark.shield.fill" : "checkmark.circle.fill"

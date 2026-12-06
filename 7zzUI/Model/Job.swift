@@ -73,6 +73,7 @@ final class Job: Identifiable {
     enum State: Equatable {
         case waiting
         case running
+        case paused
         case finished
         case failed
         case cancelled
@@ -82,6 +83,7 @@ final class Job: Identifiable {
     let request: JobRequest
     /// The archive being read, or the archive being written.
     let title: String
+    let pauseGate = PauseGate()
 
     private(set) var state: State = .waiting
     var totalBytes: UInt64 = 0
@@ -158,6 +160,9 @@ final class Job: Identifiable {
             NSWorkspace.shared.activateFileViewerSelecting([resultURL])
         }
     }
+
+    var isPaused: Bool { state == .paused }
+    var canPause: Bool { isExtraction && (state == .running || state == .paused) }
 
     var isFinished: Bool {
         state == .finished || state == .failed || state == .cancelled
@@ -237,11 +242,32 @@ final class Job: Identifiable {
         self.task = task
     }
 
+    func pause() {
+        guard isExtraction, state == .running else { return }
+        state = .paused
+        bytesPerSecond = nil
+        secondsRemaining = nil
+        rate.suspend()
+        archiveRate.suspend()
+        pauseGate.pause()
+    }
+
+    func resume() {
+        guard state == .paused else { return }
+        state = .running
+        pauseGate.resume()
+    }
+
+    func togglePause() {
+        if isPaused { resume() } else { pause() }
+    }
+
     func cancel() {
         switch state {
         case .waiting:
             state = .cancelled
-        case .running:
+        case .running, .paused:
+            pauseGate.cancel()
             task?.cancel()
         default:
             break
@@ -289,6 +315,14 @@ final class Job: Identifiable {
                 parts.append(isExtraction || isTest ? String(localized: "Reading the archive") : String(localized: "Scanning"))
             }
             return parts.joined(separator: " · ")
+        case .paused:
+            if totalBytes > 0 {
+                return "\(String(localized: "Paused")) · \(String(localized: "\(Display.bytes(completedBytes)) of \(Display.bytes(totalBytes))"))"
+            }
+            if archiveSize > 0, archiveBytesRead > 0 {
+                return "\(String(localized: "Paused")) · \(String(localized: "\(Display.bytes(archiveBytesRead)) of \(Display.bytes(archiveSize))"))"
+            }
+            return String(localized: "Paused")
         case .finished:
             if let testReport { return testReport.summary }
             guard let outcome else { return String(localized: "Done") }

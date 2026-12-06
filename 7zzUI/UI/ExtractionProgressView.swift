@@ -170,15 +170,28 @@ private struct ExtractionProgressRow: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { headlineWidth = $0 }
 
                 HStack(spacing: 8) {
-                    ProgressView(value: job.fractionCompleted)
+                    ProgressView(value: job.isPaused ? (job.fractionCompleted ?? 0) : job.fractionCompleted)
                         .progressViewStyle(.linear)
                         .accessibilityLabel(headline(fitting: nil))
 
-                    Button("Cancel", systemImage: "xmark.circle.fill") { job.cancel() }
-                        .buttonStyle(.borderless)
-                        .labelStyle(.iconOnly)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 4) {
+                        if job.canPause {
+                            Button(job.isPaused ? "Resume" : "Pause",
+                                   systemImage: job.isPaused ? "play.circle.fill" : "pause.circle.fill") {
+                                job.togglePause()
+                            }
+                            .buttonStyle(.borderless)
+                            .labelStyle(.iconOnly)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                        }
+
+                        Button("Cancel", systemImage: "xmark.circle.fill") { job.cancel() }
+                            .buttonStyle(.borderless)
+                            .labelStyle(.iconOnly)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .frame(height: 14.5)
                 .padding(.top, 0.5)
@@ -305,7 +318,7 @@ private struct ExtractionProgressRow: View {
     /// "48 MB of 120 MB - About 10 seconds": the Finder's line, with
     /// its plain hyphen, and never the speed the main window's rows add.
     private var detail: String {
-        guard job.state == .running, job.note == nil else {
+        guard (job.state == .running || job.state == .paused), job.note == nil else {
             return job.statusLine
         }
         let amount: String
@@ -316,8 +329,14 @@ private struct ExtractionProgressRow: View {
             // amount, like the bar and the time left, is how much of the
             // archive has been read.
             amount = String(localized: "\(Display.bytes(job.archiveBytesRead)) of \(Display.bytes(job.archiveSize))")
+        } else if job.completedBytes > 0 {
+            let bytes = Display.bytes(job.completedBytes)
+            return job.state == .paused ? "\(bytes) - \(String(localized: "Paused"))" : bytes
         } else {
-            return job.completedBytes > 0 ? Display.bytes(job.completedBytes) : job.statusLine
+            return job.statusLine
+        }
+        if job.state == .paused {
+            return "\(amount) - \(String(localized: "Paused"))"
         }
         guard let secondsRemaining = job.secondsRemaining else { return amount }
         // The Finder's own words, "- Ungefähr 8 Minuten": the main window's

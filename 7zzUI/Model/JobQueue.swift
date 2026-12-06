@@ -47,7 +47,7 @@ final class JobQueue {
 
     // MARK: - Queue
 
-    var runningJob: Job? { jobs.first { $0.state == .running } }
+    var runningJob: Job? { jobs.first { $0.state == .running || $0.state == .paused } }
     var waitingCount: Int { jobs.count(where: { $0.state == .waiting }) }
     var hasFinishedJobs: Bool { jobs.contains(where: \.isFinished) }
     var isBusy: Bool { runningJob != nil || waitingCount > 0 }
@@ -175,6 +175,7 @@ final class JobQueue {
                     // password went wrong.
                     overwrite: retrying ? .overwrite : preferences.overwritePolicy,
                     password: provider(password),
+                    pauseGate: job.pauseGate,
                     onProgress: progressSink(job))
                 if remember, let password { await PasswordStore.store(password, for: archiveURL) }
                 return (outcome, destination)
@@ -235,6 +236,7 @@ final class JobQueue {
                     overwrite: retrying && selection.indexes == nil
                         ? .overwrite : preferences.overwritePolicy,
                     password: provider(password),
+                    pauseGate: job.pauseGate,
                     onProgress: progressSink(job))
                 // Keyed to the archive's real path: the name alone resolved
                 // against nothing, so a saved password was never found again.

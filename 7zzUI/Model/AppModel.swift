@@ -271,7 +271,7 @@ final class AppModel: JobInteraction {
         // Waiting ones first: cancelling the running job is asynchronous,
         // and the queue would otherwise start the next one in the meantime.
         for job in jobs where job.state == .waiting { job.cancel() }
-        for job in jobs where job.state == .running { job.cancel() }
+        for job in jobs where job.state == .running || job.state == .paused { job.cancel() }
     }
 
     /// A finished row's ⓧ in the progress window: it has been seen, so it

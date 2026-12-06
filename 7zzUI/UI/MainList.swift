@@ -316,6 +316,9 @@ struct MainList: View {
             if !files.isEmpty || hasCancellable {
                 Divider()
             }
+            if ids.count == 1, let job = jobs.first, job.canPause {
+                Button(job.isPaused ? "Resume" : "Pause") { job.togglePause() }
+            }
             if hasCancellable {
                 Button("Cancel") { jobs.forEach { $0.cancel() } }
             }

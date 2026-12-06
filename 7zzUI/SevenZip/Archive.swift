@@ -237,6 +237,7 @@ nonisolated public final class Archive: @unchecked Sendable {
                         relativeToCommonParent: Bool = false,
                         overwrite: SZKOverwritePolicy = .autoRename,
                         password: PasswordProvider? = nil,
+                        pauseGate: PauseGate? = nil,
                         onOverwrite: (@Sendable (SZKOverwriteRequest) -> SZKOverwriteDecision)? = nil,
                         onProgress: ProgressObserver? = nil) async throws -> ArchiveOutcome {
         let options = SZKExtractOptions(destinationDirectory: destination)
@@ -244,7 +245,7 @@ nonisolated public final class Archive: @unchecked Sendable {
         options.relativeToCommonParent = relativeToCommonParent
         options.overwrite = overwrite
 
-        return try await run { archive, progress in
+        return try await run(pauseGate: pauseGate) { archive, progress in
             var outcome: SZKOutcome?
             try archive.extractIndexes(selection,
                                        options: options,
@@ -389,17 +390,18 @@ nonisolated public final class Archive: @unchecked Sendable {
 
     // MARK: - Plumbing
 
-    private func run(_ body: @escaping @Sendable (SZKArchive, SZKProgressHandler?) throws -> SZKOutcome?,
+    private func run(pauseGate: PauseGate? = nil,
+                     _ body: @escaping @Sendable (SZKArchive, SZKProgressHandler?) throws -> SZKOutcome?,
                      onProgress: @escaping @Sendable (ArchiveProgress) -> Void)
         async throws -> ArchiveOutcome {
-        try await withTaskCancellationState { isCancelled in
+        try await withTaskCancellationState(pauseGate: pauseGate) { isCancelled in
             try await withCheckedThrowingContinuation { continuation in
                 // SZKArchive is not Sendable and does not need to be: this
                 // queue is serial, so only one operation touches it at a time.
                 nonisolated(unsafe) let archive = self.archive
                 queue.async {
                     do {
-                        let outcome = try body(archive, progressBridge(isCancelled, onProgress))
+                        let outcome = try body(archive, progressBridge(isCancelled, onProgress, pauseGate: pauseGate))
                         continuation.resume(returning: ArchiveOutcome(outcome ?? SZKOutcome()))
                     } catch {
                         continuation.resume(throwing: error)
@@ -435,7 +437,54 @@ public nonisolated extension SevenZip {
     }
 }
 
-// MARK: - Bridging Swift cancellation onto the engine's cooperative checks
+// MARK: - Bridging Swift cancellation and pause onto the engine's cooperative checks
+
+/// A condition gate that lets the UI pause and resume an extraction while
+/// the engine is running on its serial queue.
+public nonisolated final class PauseGate: @unchecked Sendable {
+    private let condition = NSCondition()
+    private var paused = false
+    private var cancelled = false
+
+    public init() {}
+
+    public var isPaused: Bool {
+        condition.lock()
+        defer { condition.unlock() }
+        return paused
+    }
+
+    public func pause() {
+        condition.lock()
+        paused = true
+        condition.unlock()
+    }
+
+    public func resume() {
+        condition.lock()
+        paused = false
+        condition.broadcast()
+        condition.unlock()
+    }
+
+    public func cancel() {
+        condition.lock()
+        cancelled = true
+        paused = false
+        condition.broadcast()
+        condition.unlock()
+    }
+
+    /// Blocks while paused until resumed or cancelled; returns `false` if cancelled.
+    func waitIfPaused(isCancelled: () -> Bool) -> Bool {
+        condition.lock()
+        defer { condition.unlock() }
+        while paused && !cancelled && !isCancelled() {
+            condition.wait()
+        }
+        return !cancelled && !isCancelled()
+    }
+}
 
 /// A flag the engine's progress callback can read from whichever thread it is
 /// running on. The engine stops at its next checkpoint, which is what makes
@@ -456,6 +505,7 @@ private nonisolated final class CancellationFlag: @unchecked Sendable {
 }
 
 private nonisolated func withTaskCancellationState<T: Sendable>(
+    pauseGate: PauseGate? = nil,
     _ body: (CancellationFlag) async throws -> T) async throws -> T {
     let flag = CancellationFlag()
     return try await withTaskCancellationHandler {
@@ -473,14 +523,19 @@ private nonisolated func withTaskCancellationState<T: Sendable>(
         }
     } onCancel: {
         flag.cancel()
+        pauseGate?.cancel()
     }
 }
 
 private nonisolated func progressBridge(_ flag: CancellationFlag,
-                            _ observer: (@Sendable (ArchiveProgress) -> Void)?)
+                            _ observer: (@Sendable (ArchiveProgress) -> Void)?,
+                            pauseGate: PauseGate? = nil)
     -> SZKProgressHandler {
     { progress in
         if flag.isCancelled { return false }
+        if let pauseGate, !pauseGate.waitIfPaused(isCancelled: { flag.isCancelled }) {
+            return false
+        }
         observer?(ArchiveProgress(progress))
         return true
     }

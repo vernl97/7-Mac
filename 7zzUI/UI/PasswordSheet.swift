@@ -15,6 +15,7 @@ import SwiftUI
 struct PasswordSheet: View {
     @Bindable var prompt: PasswordPrompt
     @FocusState private var focused: Bool
+    @State private var showPassword = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -29,12 +30,29 @@ struct PasswordSheet: View {
                     Text("Password:")
                     // Empty prompt: the label beside it already says "Password:",
                     // and the system sheet shows no placeholder.
-                    SecureField("Password", text: $prompt.password, prompt: Text(verbatim: ""))
-                        .labelsHidden()
-                        .textFieldStyle(.roundedBorder)
-                        .frame(maxWidth: .infinity)
-                        .focused($focused)
-                        .onSubmit(prompt.submit)
+                    Group {
+                        if showPassword {
+                            TextField("Password", text: $prompt.password, prompt: Text(verbatim: ""))
+                        } else {
+                            SecureField("Password", text: $prompt.password, prompt: Text(verbatim: ""))
+                        }
+                    }
+                    .labelsHidden()
+                    .textFieldStyle(.roundedBorder)
+                    .frame(maxWidth: .infinity)
+                    .focused($focused)
+                    .onSubmit(prompt.submit)
+                    // Swapping the field view drops first responder; take it back.
+                    .onChange(of: showPassword) { focused = true }
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("Password:").hidden().accessibilityHidden(true)
+                    Toggle(isOn: $showPassword) {
+                        Text("Show Password")
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .toggleStyle(.checkbox)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if prompt.offersKeychain {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {

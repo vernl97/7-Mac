@@ -350,7 +350,8 @@ final class JobQueueTests: XCTestCase {
         let box = fixtures.path("many-\(UUID().uuidString)")
         let folder = box.appendingPathComponent("payload")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let data = Data("payload\n".utf8)
+        // Large enough that extraction cannot finish before the test pauses it on fast arm64 machines.
+        let data = Data(repeating: 0x61, count: 4096)
         for index in 0..<fileCount {
             let filename = String(format: "file-%03d.txt", index)
             try data.write(to: folder.appendingPathComponent(filename))
@@ -362,7 +363,7 @@ final class JobQueueTests: XCTestCase {
 
     private func waitUntilRunning(_ job: Job, timeout: TimeInterval = 10) async throws {
         let deadline = Date().addingTimeInterval(timeout)
-        while job.state == .waiting || job.completedBytes == 0 {
+        while job.state == .waiting {
             if job.isFinished {
                 XCTFail("\(job.title) finished before pausing: \(job.statusLine)")
                 return
@@ -371,7 +372,7 @@ final class JobQueueTests: XCTestCase {
                 XCTFail("\(job.title) never started running: \(job.statusLine)")
                 return
             }
-            try await Task.sleep(for: .milliseconds(5))
+            try await Task.sleep(for: .milliseconds(1))
         }
     }
 

@@ -16,7 +16,7 @@ jobs:
     # actool crashes on it.
     runs-on: xcode-27
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - uses: maxim-lobanov/setup-xcode@v1
         with:
@@ -24,8 +24,13 @@ jobs:
 
       - name: Run unit tests
         run: |
+          # GitHub runners have no Mac Development certificate; ad-hoc signing lets
+          # the sandboxed test host build and run (app-group tests skip without a team ID).
           xcodebuild -project 7zzUI.xcodeproj \
             -scheme 7zzUI \
             -configuration Debug \
             -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_STYLE=Manual \
+            PROVISIONING_PROFILE_SPECIFIER="" \
             test

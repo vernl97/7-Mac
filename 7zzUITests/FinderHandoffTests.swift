@@ -6,8 +6,25 @@
 //  once, and never when it is old or the URL is not ours.
 //
 
+import Security
 import XCTest
 @testable import _7zzUI
+
+/// True when the test host is signed with a real team ID (local Xcode builds)
+/// rather than ad-hoc signed (CI without a development certificate). macOS
+/// denies writes to `<team>.com.lahloh.7zzUI` without a matching team ID.
+nonisolated func hasSignedTeamIdentifier() -> Bool {
+    var code: SecCode?
+    guard SecCodeCopySelf([], &code) == errSecSuccess, let code else { return false }
+    var staticCode: SecStaticCode?
+    guard SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode else { return false }
+    var info: CFDictionary?
+    guard SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess,
+          let dict = info as? [String: Any],
+          let team = dict[kSecCodeInfoTeamIdentifier as String] as? String
+    else { return false }
+    return !team.isEmpty
+}
 
 @MainActor
 final class FinderHandoffTests: XCTestCase {
@@ -21,6 +38,7 @@ final class FinderHandoffTests: XCTestCase {
     }
 
     func testARequestIsFoundByItsURLAndOnlyOnce() throws {
+        try XCTSkipUnless(hasSignedTeamIdentifier(), "app group container requires a team-signed build")
         let url = try FinderHandoff.post(.browse, for: [archive, folder])
         XCTAssertEqual(url.scheme, "sevenzzui")
 
@@ -31,6 +49,7 @@ final class FinderHandoffTests: XCTestCase {
     }
 
     func testTwoRequestsDoNotOverwriteEachOther() throws {
+        try XCTSkipUnless(hasSignedTeamIdentifier(), "app group container requires a team-signed build")
         let first = try FinderHandoff.post(.extract, for: [archive])
         let second = try FinderHandoff.post(.compress, for: [folder])
         XCTAssertEqual(FinderHandoff.take(second)?.action, .compress)
@@ -38,6 +57,7 @@ final class FinderHandoffTests: XCTestCase {
     }
 
     func testAStaleRequestIsDroppedAndRemoved() throws {
+        try XCTSkipUnless(hasSignedTeamIdentifier(), "app group container requires a team-signed build")
         let then = Date.now.addingTimeInterval(-FinderHandoff.lifetime - 1)
         let url = try FinderHandoff.post(.extract, for: [archive], now: then)
         XCTAssertNil(FinderHandoff.take(url))

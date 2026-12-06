@@ -34,12 +34,14 @@ final class PermissionsTests: XCTestCase {
     }
 
     func testTheHeartbeatIsSeenByTheApp() throws {
+        try XCTSkipUnless(hasSignedTeamIdentifier(), "app group container requires a team-signed build")
         FinderMenuHeartbeat.beat(always: true)
         let beat = try XCTUnwrap(FinderMenuHeartbeat.lastBeat)
         XCTAssertLessThan(abs(beat.timeIntervalSinceNow), 5)
     }
 
-    func testTheSharedContainerChecksOut() {
+    func testTheSharedContainerChecksOut() throws {
+        try XCTSkipUnless(hasSignedTeamIdentifier(), "app group container requires a team-signed build")
         let shared = PermissionReport.finderChecks().first { $0.id == "finder.group" }
         XCTAssertEqual(shared?.status, .ok)
     }

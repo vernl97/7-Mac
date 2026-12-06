@@ -218,6 +218,9 @@ private struct CompressOptions: View {
     @State private var showsAdvanced = false
     /// …and whether they have slid into it.
     @State private var revealsAdvanced = false
+    @State private var usesCustomVolume = false
+    @State private var customVolumeText = "50"
+    @State private var customVolumeUnit: VolumeUnit = .mb
     /// The widest label, shared by both grids.
     @State private var labelWidth = FormRow<EmptyView>.minLabelWidth
 
@@ -299,12 +302,39 @@ private struct CompressOptions: View {
                 Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 10) {
                     AdvancedSettings(draft: draft)
                     FormRow("Volumes:") {
-                        Picker("Volumes:", selection: $draft.volumeSize) {
+                        Picker("Volumes:", selection: volumeBinding) {
                             ForEach(VolumeSize.offered, id: \.bytes) { size in
-                                Text(size.title).tag(size.bytes)
+                                Text(size.title).tag(VolumeChoice.preset(size.bytes))
                             }
+                            Divider()
+                            Text("Custom…").tag(VolumeChoice.custom)
                         }
                         .labelsHidden()
+                    }
+                    if usesCustomVolume {
+                        FormRow {
+                            HStack(spacing: 6) {
+                                TextField("Size", text: $customVolumeText, prompt: Text("50"))
+                                    .textFieldStyle(.roundedBorder)
+                                    .labelsHidden()
+                                    .onChange(of: customVolumeText) { applyCustomVolume() }
+                                Picker("Unit", selection: $customVolumeUnit) {
+                                    ForEach(VolumeUnit.allCases) { unit in
+                                        Text(unit.title).tag(unit)
+                                    }
+                                }
+                                .labelsHidden()
+                                .fixedSize()
+                                .onChange(of: customVolumeUnit) { applyCustomVolume() }
+                            }
+                        }
+                        if VolumeSize.parse(customVolumeText, unit: customVolumeUnit) == nil {
+                            FormRow {
+                                Text("Enter a size greater than zero.")
+                                    .font(.caption)
+                                    .foregroundStyle(.orange)
+                            }
+                        }
                     }
                     FormRow { MemoryLine(estimate: draft.memory) }
                 }
@@ -370,6 +400,35 @@ private struct CompressOptions: View {
                         }
                     }
                 })
+    }
+
+    private var volumeBinding: Binding<VolumeChoice> {
+        Binding(
+            get: { usesCustomVolume ? .custom : .preset(draft.volumeSize) },
+            set: { choice in
+                switch choice {
+                case .preset(let bytes):
+                    usesCustomVolume = false
+                    draft.volumeSize = bytes
+                case .custom:
+                    if draft.volumeSize > 0 {
+                        let (text, unit) = VolumeSize.decompose(draft.volumeSize)
+                        customVolumeText = text
+                        customVolumeUnit = unit
+                    } else {
+                        customVolumeText = "50"
+                        customVolumeUnit = .mb
+                        draft.volumeSize = VolumeSize.parse(customVolumeText, unit: customVolumeUnit) ?? 0
+                    }
+                    usesCustomVolume = true
+                }
+            }
+        )
+    }
+
+    private func applyCustomVolume() {
+        guard usesCustomVolume else { return }
+        draft.volumeSize = VolumeSize.parse(customVolumeText, unit: customVolumeUnit) ?? 0
     }
 
     private func withoutAnimation(_ change: () -> Void) {
@@ -593,6 +652,35 @@ private struct MemoryLine: View {
     }
 }
 
+private enum VolumeChoice: Hashable {
+    case preset(UInt64)
+    case custom
+}
+
+nonisolated enum VolumeUnit: String, CaseIterable, Identifiable, Sendable {
+    case kb
+    case mb
+    case gb
+
+    var id: String { rawValue }
+
+    var multiplier: UInt64 {
+        switch self {
+        case .kb: 1 << 10
+        case .mb: 1 << 20
+        case .gb: 1 << 30
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .kb: "KB"
+        case .mb: "MB"
+        case .gb: "GB"
+        }
+    }
+}
+
 /// Volume sizes people actually need: media that still exists, and the
 /// FAT32 file size limit that still bites.
 nonisolated struct VolumeSize: Sendable {
@@ -609,5 +697,30 @@ nonisolated struct VolumeSize: Sendable {
         VolumeSize(bytes: 4095 << 20, title: "4 GB (FAT32 limit)"),
         VolumeSize(bytes: 4_480 << 20, title: "4.7 GB (DVD)"),
     ]
+
+    static func parse(_ text: String, unit: VolumeUnit) -> UInt64? {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let normalized = trimmed.replacingOccurrences(of: ",", with: ".")
+        guard let value = Double(normalized), value.isFinite, value > 0 else { return nil }
+        let raw = value * Double(unit.multiplier)
+        guard raw.isFinite, raw >= 1, raw < Double(UInt64.max) else { return nil }
+        return UInt64(raw.rounded())
+    }
+
+    static func decompose(_ bytes: UInt64) -> (String, VolumeUnit) {
+        let unit: VolumeUnit = if bytes.isMultiple(of: 1 << 30) {
+            .gb
+        } else if bytes >= (1 << 20) {
+            .mb
+        } else {
+            .kb
+        }
+        if bytes.isMultiple(of: unit.multiplier) {
+            return ("\(bytes / unit.multiplier)", unit)
+        }
+        let value = Double(bytes) / Double(unit.multiplier)
+        return (String(format: "%.2f", value), unit)
+    }
 }
 

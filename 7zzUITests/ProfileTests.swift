@@ -221,4 +221,32 @@ final class ProfileTests: XCTestCase {
         let method = archive.entries.first { $0.path == "tree/hello.txt" }?.method ?? ""
         XCTAssertTrue(method.uppercased().hasPrefix("PPMD"), method)
     }
+
+    // MARK: - Custom Volume Sizes
+
+    func testCustomVolumeSizeParsing() {
+        XCTAssertEqual(VolumeSize.parse("100", unit: .kb), 100 << 10)
+        XCTAssertEqual(VolumeSize.parse("50", unit: .mb), 50 << 20)
+        XCTAssertEqual(VolumeSize.parse("2", unit: .gb), 2 << 30)
+
+        XCTAssertEqual(VolumeSize.parse("1.5", unit: .gb), 1_610_612_736)
+        XCTAssertEqual(VolumeSize.parse("1,5", unit: .gb), 1_610_612_736)
+        XCTAssertEqual(VolumeSize.parse("  250  ", unit: .mb), 250 << 20)
+
+        XCTAssertNil(VolumeSize.parse("", unit: .mb))
+        XCTAssertNil(VolumeSize.parse("   ", unit: .mb))
+        XCTAssertNil(VolumeSize.parse("0", unit: .mb))
+        XCTAssertNil(VolumeSize.parse("-5", unit: .mb))
+        XCTAssertNil(VolumeSize.parse("abc", unit: .mb))
+        XCTAssertNil(VolumeSize.parse("1e30", unit: .mb))
+    }
+
+    func testCustomVolumeSizeDecompose() {
+        XCTAssertEqual(VolumeSize.decompose(1 << 30).0, "1")
+        XCTAssertEqual(VolumeSize.decompose(1 << 30).1, .gb)
+        XCTAssertEqual(VolumeSize.decompose(650 << 20).0, "650")
+        XCTAssertEqual(VolumeSize.decompose(650 << 20).1, .mb)
+        XCTAssertEqual(VolumeSize.decompose(512 << 10).0, "512")
+        XCTAssertEqual(VolumeSize.decompose(512 << 10).1, .kb)
+    }
 }

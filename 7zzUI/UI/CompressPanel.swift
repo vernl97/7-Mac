@@ -214,14 +214,11 @@ private struct CompressOptions: View {
     @Bindable var draft: CompressionDraft
     let formatChanged: () -> Void
     let nameProfile: () -> Void
-    /// Whether the advanced rows take up room in the accessory…
     @State private var showsAdvanced = false
-    /// …and whether they have slid into it.
-    @State private var revealsAdvanced = false
     @State private var usesCustomVolume = false
     @State private var customVolumeText = "50"
     @State private var customVolumeUnit: VolumeUnit = .mb
-    /// The widest label, shared by both grids.
+    /// The widest label, so opening Advanced never shifts the rows above it.
     @State private var labelWidth = FormRow<EmptyView>.minLabelWidth
 
     /// Every label either grid can show.
@@ -234,122 +231,107 @@ private struct CompressOptions: View {
     static let collapsedWidth: CGFloat = 460
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 10) {
-                FormRow("Format:") {
-                    Picker("Format:", selection: $draft.formatName) {
-                        ForEach(draft.availableFormats, id: \.self) { name in
-                            Text(name).tag(name)
-                        }
-                    }
-                    .labelsHidden()
-                    .onChange(of: draft.formatName) { formatChanged() }
-                }
-
-                FormRow("Preset:") { profilePicker }
-
-                FormRow("Password:") {
-                    if draft.supportsPassword {
-                        // The title stays for VoiceOver; on screen the field
-                        // is left blank like the panel's own, since the label
-                        // beside it already says "Password:".
-                        SecureField("Password:", text: $draft.password,
-                                    prompt: Text(verbatim: ""))
-                            .textFieldStyle(.roundedBorder)
-                            .labelsHidden()
-                    } else {
-                        Text("\(draft.formatName) archives cannot be encrypted.")
-                            .foregroundStyle(.secondary)
+        Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 10) {
+            FormRow("Format:") {
+                Picker("Format:", selection: $draft.formatName) {
+                    ForEach(draft.availableFormats, id: \.self) { name in
+                        Text(name).tag(name)
                     }
                 }
-                if draft.supportsHeaderEncryption {
-                    FormRow {
-                        Toggle("Also hide the list of files", isOn: $draft.encryptsHeader)
-                            .disabled(draft.password.isEmpty)
-                    }
-                }
+                .labelsHidden()
+                .onChange(of: draft.formatName) { formatChanged() }
+            }
 
-                if draft.needsPermission {
-                    FormRow {
-                        Label("7zzUI will ask for permission to write here.",
-                              systemImage: "lock.open")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
+            FormRow("Preset:") { profilePicker }
 
+            FormRow("Password:") {
+                if draft.supportsPassword {
+                    // The title stays for VoiceOver; on screen the field
+                    // is left blank like the panel's own, since the label
+                    // beside it already says "Password:".
+                    SecureField("Password:", text: $draft.password,
+                                prompt: Text(verbatim: ""))
+                        .textFieldStyle(.roundedBorder)
+                        .labelsHidden()
+                } else {
+                    Text("\(draft.formatName) archives cannot be encrypted.")
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if draft.supportsHeaderEncryption {
                 FormRow {
-                    // A disclosure, not a second chevron: the panel's own
-                    // chevron already means "show the browser".
-                    DisclosureGroup(isExpanded: advancedBinding) {} label: {
-                        // The title toggles too, not only the arrow.
-                        Text("Advanced")
-                            .contentShape(.rect)
-                            .onTapGesture { advancedBinding.wrappedValue.toggle() }
-                    }
+                    Toggle("Also hide the list of files", isOn: $draft.encryptsHeader)
+                        .disabled(draft.password.isEmpty)
                 }
+            }
 
-                if !showsAdvanced, draft.memory?.isExcessive() == true {
-                    // Collapsed, the estimate stays out of the way unless it
-                    // is a warning the person needs to see.
-                    FormRow { MemoryLine(estimate: draft.memory) }
+            if draft.needsPermission {
+                FormRow {
+                    Label("7zzUI will ask for permission to write here.",
+                          systemImage: "lock.open")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            FormRow {
+                // A disclosure, not a second chevron: the panel's own
+                // chevron already means "show the browser".
+                DisclosureGroup(isExpanded: advancedBinding) {} label: {
+                    // The title toggles too, not only the arrow.
+                    Text("Advanced")
+                        .contentShape(.rect)
+                        .onTapGesture { advancedBinding.wrappedValue.toggle() }
                 }
             }
 
             if showsAdvanced {
-                // A grid of its own so it can slide as one piece; the fixed
-                // column widths keep it in line with the one above.
-                Grid(alignment: .leading, horizontalSpacing: 8, verticalSpacing: 10) {
-                    AdvancedSettings(draft: draft)
-                    FormRow("Volumes:") {
-                        Picker("Volumes:", selection: volumeBinding) {
-                            ForEach(VolumeSize.offered, id: \.bytes) { size in
-                                Text(size.title).tag(VolumeChoice.preset(size.bytes))
-                            }
-                            Divider()
-                            Text("Custom…").tag(VolumeChoice.custom)
+                AdvancedSettings(draft: draft)
+                FormRow("Volumes:") {
+                    Picker("Volumes:", selection: volumeBinding) {
+                        ForEach(VolumeSize.offered, id: \.bytes) { size in
+                            Text(size.title).tag(VolumeChoice.preset(size.bytes))
                         }
-                        .labelsHidden()
+                        Divider()
+                        Text("Custom…").tag(VolumeChoice.custom)
                     }
-                    if usesCustomVolume {
-                        FormRow {
-                            HStack(spacing: 6) {
-                                TextField("Size", text: $customVolumeText, prompt: Text("50"))
-                                    .textFieldStyle(.roundedBorder)
-                                    .labelsHidden()
-                                    .onChange(of: customVolumeText) { applyCustomVolume() }
-                                Picker("Unit", selection: $customVolumeUnit) {
-                                    ForEach(VolumeUnit.allCases) { unit in
-                                        Text(unit.title).tag(unit)
-                                    }
-                                }
+                    .labelsHidden()
+                }
+                if usesCustomVolume {
+                    FormRow {
+                        HStack(spacing: 6) {
+                            TextField("Size", text: $customVolumeText, prompt: Text("50"))
+                                .textFieldStyle(.roundedBorder)
                                 .labelsHidden()
-                                .fixedSize()
-                                .onChange(of: customVolumeUnit) { applyCustomVolume() }
+                                .onChange(of: customVolumeText) { applyCustomVolume() }
+                            Picker("Unit", selection: $customVolumeUnit) {
+                                ForEach(VolumeUnit.allCases) { unit in
+                                    Text(unit.title).tag(unit)
+                                }
                             }
-                        }
-                        if VolumeSize.parse(customVolumeText, unit: customVolumeUnit) == nil {
-                            FormRow {
-                                Text("Enter a size greater than zero.")
-                                    .font(.caption)
-                                    .foregroundStyle(.orange)
-                            }
+                            .labelsHidden()
+                            .fixedSize()
+                            .onChange(of: customVolumeUnit) { applyCustomVolume() }
                         }
                     }
-                    FormRow { MemoryLine(estimate: draft.memory) }
+                    if VolumeSize.parse(customVolumeText, unit: customVolumeUnit) == nil {
+                        FormRow {
+                            Text("Enter a size greater than zero.")
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        }
+                    }
                 }
-                // Slides out from under the Advanced row: an offset, not a
-                // change of size, so the panel resizes only once.
-                .visualEffect { [revealsAdvanced] content, proxy in
-                    content.offset(y: revealsAdvanced ? 0 : -proxy.size.height - 12)
-                }
-                .opacity(revealsAdvanced ? 1 : 0)
-                .clipped()
+                FormRow { MemoryLine(estimate: draft.memory) }
+            } else if draft.memory?.isExcessive() == true {
+                // Collapsed, the estimate stays out of the way unless it
+                // is a warning the person needs to see.
+                FormRow { MemoryLine(estimate: draft.memory) }
             }
         }
-        // Measures every label, the advanced ones too while hidden, so both
-        // grids share one label column and opening Advanced never shifts the
-        // rows above it.
+        // Measures every label, the advanced ones too while hidden, so the
+        // grid keeps a stable label column and opening Advanced never shifts
+        // the rows above it.
         .background(alignment: .topLeading) {
             ZStack {
                 ForEach(Self.labels.indices, id: \.self) { index in
@@ -377,29 +359,16 @@ private struct CompressOptions: View {
     }
 
     /// The panel lives in another process and resizes for the accessory in
-    /// jumps, so animating the accessory's height made the whole sheet
-    /// judder. Instead the room is made (or given back) in one step, and only
-    /// the rows' offset is animated inside it.
+    /// jumps, so animating the accessory's height makes the whole sheet
+    /// judder. Toggling without animation lets the panel resize once with
+    /// the rows already in place.
     private var advancedBinding: Binding<Bool> {
-        Binding(get: { showsAdvanced },
-                set: { shown in
-                    if shown {
-                        withoutAnimation { showsAdvanced = true }
-                        // Next turn of the run loop, once the panel has grown.
-                        DispatchQueue.main.async {
-                            withAnimation(.easeOut(duration: 0.2)) { revealsAdvanced = true }
-                        }
-                    } else {
-                        withAnimation(.easeIn(duration: 0.15)) {
-                            revealsAdvanced = false
-                        } completion: {
-                            // Unless it was opened again meanwhile.
-                            if !revealsAdvanced {
-                                withoutAnimation { showsAdvanced = false }
-                            }
-                        }
-                    }
-                })
+        Binding(
+            get: { showsAdvanced },
+            set: { shown in
+                withoutAnimation { showsAdvanced = shown }
+            }
+        )
     }
 
     private var volumeBinding: Binding<VolumeChoice> {
